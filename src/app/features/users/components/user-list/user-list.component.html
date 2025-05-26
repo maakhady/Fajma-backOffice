@@ -1,0 +1,234 @@
+<!-- src/app/features/users/components/user-list/user-list.component.html -->
+<div class="user-list-container">
+  <!-- Vue Tableau -->
+  <div class="table-section" *ngIf="viewMode === 'table'">
+    <mat-card class="table-card">
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="users-table">
+          <!-- Colonne Sélection -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                (change)="onSelectAll()"
+                [checked]="isAllSelected"
+                [indeterminate]="isIndeterminate">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let user">
+              <mat-checkbox
+                (change)="toggleSelection(user)"
+                [checked]="isSelected(user)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Avatar -->
+          <ng-container matColumnDef="avatar">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let user">
+              <div class="user-avatar">
+                <span class="avatar-initials">{{ getUserInitials(user) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Nom -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="user-name-cell">
+                <span class="user-name">{{ getFullName(user) }}</span>
+                <span class="user-email">{{ user.email }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Email Contact -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Email Contact</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="user-contact-email">{{ user.contact_email || 'Non défini' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Téléphone -->
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>Téléphone</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="user-phone">{{ user.phone || 'Non défini' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Rôle -->
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Rôle</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="role-text">{{ user.role | titlecase }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Statut -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+            <td mat-cell *matCellDef="let user">
+              <mat-chip [color]="getStatusColor(user)">
+                {{ getStatusText(user) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let user">
+              <button mat-icon-button [matMenuTriggerFor]="actionsMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionsMenu="matMenu">
+                <button mat-menu-item (click)="onUserAction('view', user)">
+                  <mat-icon>visibility</mat-icon>
+                  Voir
+                </button>
+                <button mat-menu-item (click)="onUserAction('edit', user)">
+                  <mat-icon>edit</mat-icon>
+                  Modifier
+                </button>
+                <button mat-menu-item (click)="onUserAction('activate', user)" *ngIf="!user.is_active">
+                  <mat-icon>check_circle</mat-icon>
+                  Activer
+                </button>
+                <button mat-menu-item (click)="onUserAction('suspend', user)" *ngIf="user.is_active">
+                  <mat-icon>block</mat-icon>
+                  Suspendre
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
+                  <mat-icon>delete</mat-icon>
+                  Supprimer
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="user-row"></tr>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        showFirstLastButtons
+        class="table-paginator">
+      </mat-paginator>
+    </mat-card>
+  </div>
+
+  <!-- Vue Cartes -->
+  <div class="cards-section" *ngIf="viewMode === 'cards'">
+    <div class="users-grid">
+      <mat-card *ngFor="let user of dataSource.data" class="user-card">
+        <mat-card-header>
+          <div mat-card-avatar class="user-card-avatar">
+            <span class="avatar-initials">{{ getUserInitials(user) }}</span>
+          </div>
+          <mat-card-title>{{ getFullName(user) }}</mat-card-title>
+          <mat-card-subtitle>{{ user.email }}</mat-card-subtitle>
+          <div class="card-actions">
+            <mat-checkbox
+              (change)="toggleSelection(user)"
+              [checked]="isSelected(user)">
+            </mat-checkbox>
+          </div>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <div class="user-card-info">
+            <div class="info-row">
+              <mat-icon>phone</mat-icon>
+              <span>{{ user.phone || 'Non défini' }}</span>
+            </div>
+            <div class="info-row">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ user.city || 'Non définie' }}, {{ user.country || 'Sénégal' }}</span>
+            </div>
+            <div class="info-row">
+              <mat-icon>email</mat-icon>
+              <span>{{ user.contact_email || 'Non défini' }}</span>
+            </div>
+            <div class="info-row">
+              <mat-icon>person</mat-icon>
+              <span class="role-display">{{ user.role | titlecase }}</span>
+            </div>
+          </div>
+
+          <div class="user-card-status">
+            <mat-chip [color]="getStatusColor(user)">
+              {{ getStatusText(user) }}
+            </mat-chip>
+            <span class="role-text-card">{{ user.role | titlecase }}</span>
+          </div>
+
+          <div class="user-card-meta">
+            <small>Inscrit le {{ formatDate(user.created_at) }}</small>
+            <small>Dernière activité: {{ getLastLoginText(user) }}</small>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="onUserAction('view', user)">
+            <mat-icon>visibility</mat-icon>
+            Voir
+          </button>
+          <button mat-button (click)="onUserAction('edit', user)">
+            <mat-icon>edit</mat-icon>
+            Modifier
+          </button>
+          <button mat-button [matMenuTriggerFor]="cardActionsMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #cardActionsMenu="matMenu">
+            <button mat-menu-item (click)="onUserAction('activate', user)" *ngIf="!user.is_active">
+              <mat-icon>check_circle</mat-icon>
+              Activer
+            </button>
+            <button mat-menu-item (click)="onUserAction('suspend', user)" *ngIf="user.is_active">
+              <mat-icon>block</mat-icon>
+              Suspendre
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
+              <mat-icon>delete</mat-icon>
+              Supprimer
+            </button>
+          </mat-menu>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- État de chargement -->
+  <div class="loading-section" *ngIf="isLoading">
+    <mat-card class="loading-card">
+      <mat-card-content>
+        <div class="loading-content">
+          <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+          <p>Chargement des utilisateurs...</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- État vide -->
+  <div class="empty-section" *ngIf="!isLoading && !hasUsers">
+    <mat-card class="empty-card">
+      <mat-card-content>
+        <div class="empty-content">
+          <mat-icon class="empty-icon">people_outline</mat-icon>
+          <h3>Aucun utilisateur trouvé</h3>
+          <p>Il n'y a aucun utilisateur correspondant à vos critères de recherche.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

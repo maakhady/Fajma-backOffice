@@ -1,0 +1,188 @@
+<!-- src/app/layout/main-layout/main-layout.component.html -->
+<div class="fajma-layout">
+  <!-- Header Toolbar -->
+  <mat-toolbar class="fajma-header" color="primary">
+    <!-- Menu Toggle -->
+    <button
+      mat-icon-button
+      (click)="toggleSidenav()"
+      matTooltip="Menu"
+      class="menu-toggle">
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <!-- Logo & Title -->
+    <div class="fajma-logo-section">
+      <!-- <img
+        src="fajmalogo0back.png"
+        alt="Fajma Logo"
+        class="fajma-logo"> -->
+      <div class="fajma-title-section">
+        <h1 class="fajma-title">FAJ'MA</h1>
+        <span class="fajma-subtitle">Back Office</span>
+      </div>
+    </div>
+
+    <!-- Spacer -->
+    <div class="header-spacer"></div>
+
+    <!-- Search (Hidden on mobile) -->
+    <div class="search-section" *ngIf="!isMobile">
+      <mat-icon class="search-icon">search</mat-icon>
+      <span class="search-placeholder">Rechercher...</span>
+    </div>
+
+    <!-- Notifications -->
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="notificationMenu"
+      matTooltip="Notifications"
+      class="notification-btn">
+      <mat-icon
+        [matBadge]="unreadNotificationCount"
+        [matBadgeHidden]="unreadNotificationCount === 0"
+        matBadgeColor="accent">
+        notifications
+      </mat-icon>
+    </button>
+
+    <!-- User Menu -->
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="userMenu"
+      matTooltip="Profil utilisateur"
+      class="user-btn">
+      <mat-icon>account_circle</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <!-- Sidebar Container -->
+  <mat-sidenav-container class="fajma-sidenav-container">
+    <!-- Sidebar -->
+    <mat-sidenav
+      #sidenav
+      [mode]="isMobile ? 'over' : 'side'"
+      [opened]="sidenavOpened"
+      class="fajma-sidenav">
+
+      <!-- Sidebar Header -->
+      <div class="sidenav-header">
+        <div class="user-info">
+          <div class="user-avatar">
+            <mat-icon>account_circle</mat-icon>
+          </div>
+          <div class="user-details">
+            <span class="user-name">{{ currentUser.name }}</span>
+            <span class="user-role">Administrateur</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <mat-nav-list class="fajma-nav-list">
+        <a
+          mat-list-item
+          *ngFor="let item of navigationItems"
+          [routerLink]="item.route"
+          [class.active-nav-item]="isActiveRoute(item.route)"
+          (click)="isMobile && sidenav.close()">
+
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+
+          <!-- Badge pour notifications -->
+          <span
+            *ngIf="item.badge && item.badge > 0"
+            class="nav-badge"
+            matListItemMeta>
+            {{ item.badge }}
+          </span>
+        </a>
+
+        <!-- Divider -->
+        <mat-divider class="nav-divider"></mat-divider>
+
+        <!-- Logout -->
+        <a
+          mat-list-item
+          (click)="logout()"
+          class="logout-item">
+          <mat-icon matListItemIcon>logout</mat-icon>
+          <span matListItemTitle>Déconnexion</span>
+        </a>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <!-- Main Content -->
+    <mat-sidenav-content class="fajma-main-content">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- Footer -->
+      <footer class="fajma-footer">
+        <div class="footer-content">
+          <span>&copy; 2025 Fajma - Votre santé à portée de main</span>
+          <span class="footer-version">v1.0.0</span>
+        </div>
+      </footer>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+
+  <!-- Notification Menu -->
+  <mat-menu #notificationMenu="matMenu" class="notification-menu">
+    <div class="notification-header" mat-menu-item disabled>
+      <h3>Notifications</h3>
+      <span class="notification-count">{{ unreadNotificationCount }} nouvelles</span>
+    </div>
+
+    <div
+      *ngFor="let notification of notifications"
+      mat-menu-item
+      [class.notification-unread]="!notification.read"
+      (click)="markNotificationAsRead(notification.id)">
+
+      <div class="notification-item">
+        <mat-icon [class]="'notification-icon ' + notification.type">
+          {{ notification.icon }}
+        </mat-icon>
+        <div class="notification-content">
+          <p class="notification-message">{{ notification.message }}</p>
+          <span class="notification-time">{{ notification.time }}</span>
+        </div>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+    <div mat-menu-item class="notification-footer">
+      <button mat-button color="primary">Voir toutes les notifications</button>
+    </div>
+  </mat-menu>
+
+  <!-- User Menu -->
+  <mat-menu #userMenu="matMenu">
+    <div class="user-menu-header" mat-menu-item disabled>
+      <div class="user-menu-info">
+        <strong>{{ currentUser.name }}</strong>
+        <span>{{ currentUser.email }}</span>
+      </div>
+    </div>
+
+    <button mat-menu-item (click)="navigateToProfile()">
+      <mat-icon>person</mat-icon>
+      <span>Mon Profil</span>
+    </button>
+
+    <button mat-menu-item>
+      <mat-icon>security</mat-icon>
+      <span>Sécurité</span>
+    </button>
+
+    <mat-divider></mat-divider>
+
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Déconnexion</span>
+    </button>
+  </mat-menu>
+</div>

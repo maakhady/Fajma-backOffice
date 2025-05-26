@@ -1,1 +1,295 @@
-/* You can add global styles to this file, and also import other style files */
+/* src/styles.css - Thème Global Fajma */
+
+/* Thème personnalisé Fajma basé sur votre logo */
+
+/* Variables CSS personnalisées Fajma basées sur votre logo */
+:root {
+  /* Couleurs principales du logo Fajma */
+  --fajma-primary: #2E7D32;        /* Vert des mains protectrices */
+  --fajma-primary-light: #66BB6A;
+  --fajma-primary-dark: #1B5E20;
+  --fajma-accent: #D32F2F;         /* Rouge de la croix médicale */
+  --fajma-accent-light: #EF5350;
+  --fajma-accent-dark: #B71C1C;
+
+  /* Couleurs neutres */
+  --fajma-white: #FFFFFF;
+  --fajma-gray-50: #FAFAFA;
+  --fajma-gray-100: #F5F5F5;
+  --fajma-gray-200: #EEEEEE;
+  --fajma-gray-300: #E0E0E0;
+  --fajma-gray-400: #BDBDBD;
+  --fajma-gray-500: #9E9E9E;
+  --fajma-gray-600: #757575;
+  --fajma-gray-700: #616161;
+  --fajma-gray-800: #424242;
+  --fajma-gray-900: #212121;
+
+  /* Ombres Fajma - inspirées du logo protecteur */
+  --fajma-shadow-light: 0 2px 4px rgba(46, 125, 50, 0.1);
+  --fajma-shadow-medium: 0 4px 12px rgba(46, 125, 50, 0.15);
+  --fajma-shadow-strong: 0 8px 24px rgba(46, 125, 50, 0.2);
+  --fajma-shadow-protective: 0 6px 20px rgba(46, 125, 50, 0.12);
+
+  /* Espacements */
+  --fajma-spacing-xs: 4px;
+  --fajma-spacing-sm: 8px;
+  --fajma-spacing-md: 16px;
+  --fajma-spacing-lg: 24px;
+  --fajma-spacing-xl: 32px;
+
+  /* Border radius */
+  --fajma-radius-sm: 4px;
+  --fajma-radius-md: 8px;
+  --fajma-radius-lg: 12px;
+  --fajma-radius-xl: 16px;
+}
+
+/* Reset et base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  background-color: var(--fajma-gray-50);
+  color: var(--fajma-gray-800);
+  line-height: 1.5;
+}
+
+/* Classes utilitaires Fajma */
+.fajma-primary { color: var(--fajma-primary) !important; }
+.fajma-accent { color: var(--fajma-accent) !important; }
+.fajma-white { color: var(--fajma-white) !important; }
+
+.bg-fajma-primary { background-color: var(--fajma-primary) !important; }
+.bg-fajma-accent { background-color: var(--fajma-accent) !important; }
+.bg-fajma-white { background-color: var(--fajma-white) !important; }
+
+/* Composants Fajma réutilisables */
+.fajma-card {
+  background: var(--fajma-white);
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
+  border: 1px solid var(--fajma-gray-200);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.fajma-card:hover {
+  box-shadow: var(--fajma-shadow-protective);
+  transform: translateY(-2px);
+}
+
+.fajma-card-header {
+  padding: var(--fajma-spacing-lg);
+  border-bottom: 1px solid var(--fajma-gray-200);
+  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
+}
+
+.fajma-card-content {
+  padding: var(--fajma-spacing-lg);
+}
+
+.fajma-btn-primary {
+  background: var(--fajma-primary);
+  color: var(--fajma-white);
+  border: none;
+  border-radius: var(--fajma-radius-md);
+  padding: 12px 24px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fajma-spacing-sm);
+}
+
+.fajma-btn-primary:hover {
+  background: var(--fajma-primary-dark);
+  box-shadow: var(--fajma-shadow-medium);
+  transform: translateY(-1px);
+}
+
+.fajma-btn-accent {
+  background: var(--fajma-accent);
+  color: var(--fajma-white);
+  border: none;
+  border-radius: var(--fajma-radius-md);
+  padding: 12px 24px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fajma-btn-accent:hover {
+  background: var(--fajma-accent-dark);
+  box-shadow: var(--fajma-shadow-medium);
+}
+
+/* Badge Fajma */
+.fajma-badge {
+  background: var(--fajma-accent);
+  color: var(--fajma-white);
+  border-radius: 12px;
+  padding: 4px 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+  display: inline-block;
+}
+
+.fajma-badge-success {
+  background: #4CAF50;
+}
+
+.fajma-badge-warning {
+  background: #FF9800;
+}
+
+.fajma-badge-info {
+  background: #2196F3;
+}
+
+/* Override Material Components pour le thème Fajma */
+.mat-toolbar.mat-primary {
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
+  color: var(--fajma-white) !important;
+  box-shadow: var(--fajma-shadow-medium);
+}
+
+.mat-sidenav {
+  background: var(--fajma-white) !important;
+  border-right: 2px solid var(--fajma-gray-200) !important;
+}
+
+.mat-list-item {
+  color: var(--fajma-gray-800) !important;
+}
+
+.mat-list-item:hover {
+  background: rgba(46, 125, 50, 0.08) !important;
+}
+
+.mat-list-item.active-link {
+  background: rgba(46, 125, 50, 0.12) !important;
+  color: var(--fajma-primary) !important;
+  border-left: 4px solid var(--fajma-primary);
+  font-weight: 500;
+}
+
+.mat-list-item.active-link .mat-icon {
+  color: var(--fajma-primary) !important;
+}
+
+.mat-card {
+  border-radius: var(--fajma-radius-lg) !important;
+  box-shadow: var(--fajma-shadow-light) !important;
+  border: 1px solid var(--fajma-gray-200);
+}
+
+.mat-raised-button.mat-primary {
+  background: var(--fajma-primary) !important;
+  box-shadow: var(--fajma-shadow-light);
+}
+
+.mat-raised-button.mat-primary:hover {
+  background: var(--fajma-primary-dark) !important;
+  box-shadow: var(--fajma-shadow-medium);
+}
+
+.mat-raised-button.mat-accent {
+  background: var(--fajma-accent) !important;
+}
+
+.mat-raised-button.mat-accent:hover {
+  background: var(--fajma-accent-dark) !important;
+}
+
+/* Styles pour les chips Material */
+.mat-chip.mat-primary {
+  background-color: var(--fajma-primary) !important;
+  color: var(--fajma-white) !important;
+}
+
+.mat-chip.mat-accent {
+  background-color: var(--fajma-accent) !important;
+  color: var(--fajma-white) !important;
+}
+
+/* Progress bar personnalisée */
+.mat-progress-bar-fill::after {
+  background-color: var(--fajma-primary) !important;
+}
+
+.mat-progress-bar.mat-accent .mat-progress-bar-fill::after {
+  background-color: var(--fajma-accent) !important;
+}
+
+/* Tables Material */
+.mat-table {
+  background: var(--fajma-white);
+  box-shadow: var(--fajma-shadow-light);
+  border-radius: var(--fajma-radius-md);
+  overflow: hidden;
+}
+
+.mat-header-cell {
+  background: var(--fajma-gray-50);
+  color: var(--fajma-gray-800);
+  font-weight: 600;
+}
+
+.mat-row:hover {
+  background: var(--fajma-gray-50);
+}
+
+/* Menu personnalisé */
+.mat-menu-panel {
+  border-radius: var(--fajma-radius-md) !important;
+  box-shadow: var(--fajma-shadow-strong) !important;
+}
+
+/* Form fields */
+.mat-form-field-appearance-outline .mat-form-field-outline-thick {
+  color: var(--fajma-primary) !important;
+}
+
+.mat-form-field.mat-focused .mat-form-field-label {
+  color: var(--fajma-primary) !important;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--fajma-gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--fajma-gray-400);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fajma-primary);
+}
+
+/* Responsive utilities */
+@media (max-width: 768px) {
+  .fajma-card {
+    margin: var(--fajma-spacing-sm);
+    border-radius: var(--fajma-radius-md);
+  }
+
+  .fajma-card-content {
+    padding: var(--fajma-spacing-md);
+  }
+}

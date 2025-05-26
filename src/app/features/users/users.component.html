@@ -1,0 +1,207 @@
+<!-- src/app/features/users/users.component.html -->
+<div class="users-container">
+  <!-- En-tête de Page -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="page-title">Gestion des Utilisateurs</h1>
+        <p class="page-subtitle">Gérez les utilisateurs de votre plateforme Fajma</p>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" class="add-user-btn" (click)="addUser()">
+          <mat-icon>person_add</mat-icon>
+          Nouvel Utilisateur
+        </button>
+        <button mat-button (click)="refreshData()" [disabled]="isLoading">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques Rapides -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <mat-card class="stat-card stat-primary">
+        <mat-card-content>
+          <div class="stat-content">
+            <div class="stat-info">
+              <h3>{{ userStats.total | number }}</h3>
+              <p>Total Utilisateurs</p>
+            </div>
+            <mat-icon class="stat-icon">people</mat-icon>
+          </div>
+          <div class="stat-details">
+            <span class="stat-detail active">{{ userStats.active }} actifs</span>
+            <span class="stat-detail inactive">{{ userStats.inactive }} inactifs</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-success">
+        <mat-card-content>
+          <div class="stat-content">
+            <div class="stat-info">
+              <h3>{{ userStats.newThisMonth | number }}</h3>
+              <p>Nouveaux ce mois</p>
+            </div>
+            <mat-icon class="stat-icon">person_add</mat-icon>
+          </div>
+          <div class="stat-change positive">
+            <mat-icon>trending_up</mat-icon>
+            <span>+15% vs mois dernier</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-warning">
+        <mat-card-content>
+          <div class="stat-content">
+            <div class="stat-info">
+              <h3>{{ userStats.suspended | number }}</h3>
+              <p>Utilisateurs Suspendus</p>
+            </div>
+            <mat-icon class="stat-icon">block</mat-icon>
+          </div>
+          <div class="stat-change negative">
+            <mat-icon>trending_down</mat-icon>
+            <span>-3% ce mois</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-info">
+        <mat-card-content>
+          <div class="stat-content">
+            <div class="stat-info">
+              <h3>{{ formatCurrency(userStats.totalBalance) }}</h3>
+              <p>Solde Total</p>
+            </div>
+            <mat-icon class="stat-icon">account_balance_wallet</mat-icon>
+          </div>
+          <div class="stat-change positive">
+            <mat-icon>trending_up</mat-icon>
+            <span>+8% ce mois</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Barre d'Outils -->
+  <mat-card class="toolbar-card">
+    <mat-card-content>
+      <div class="toolbar-content">
+        <!-- Recherche -->
+        <div class="search-section">
+          <form [formGroup]="searchForm" class="search-form">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher un utilisateur...</mat-label>
+              <input matInput formControlName="searchTerm" placeholder="Nom, email, téléphone">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+          </form>
+        </div>
+
+        <!-- Actions de groupe -->
+        <div class="bulk-actions" *ngIf="selectedUsers.length > 0">
+          <span class="selected-count">{{ selectedUsers.length }} sélectionné(s)</span>
+          <button mat-button color="primary" (click)="bulkActivate()">
+            <mat-icon>check_circle</mat-icon>
+            Activer
+          </button>
+          <button mat-button color="warn" (click)="bulkSuspend()">
+            <mat-icon>block</mat-icon>
+            Suspendre
+          </button>
+          <button mat-button color="warn" (click)="bulkDelete()">
+            <mat-icon>delete</mat-icon>
+            Supprimer
+          </button>
+        </div>
+
+        <!-- Outils de vue -->
+        <div class="view-tools">
+          <button mat-icon-button (click)="toggleFilters()" matTooltip="Filtres">
+            <mat-icon [color]="showFilters ? 'primary' : ''">filter_list</mat-icon>
+          </button>
+          <button mat-icon-button (click)="toggleViewMode()" matTooltip="Changer de vue">
+            <mat-icon>{{ viewMode === 'table' ? 'view_module' : 'view_list' }}</mat-icon>
+          </button>
+          <button mat-icon-button (click)="exportUsers()" matTooltip="Exporter">
+            <mat-icon>file_download</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtres Avancés -->
+      <div class="filters-section" *ngIf="showFilters">
+        <form [formGroup]="filterForm" class="filters-form">
+          <div class="filters-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let status of statusOptions" [value]="status">
+                  {{ status }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Rôle</mat-label>
+              <mat-select formControlName="role">
+                <mat-option *ngFor="let role of roleOptions" [value]="role">
+                  {{ role }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Ville</mat-label>
+              <mat-select formControlName="city">
+                <mat-option *ngFor="let city of cityOptions" [value]="city">
+                  {{ city }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Date d'inscription (Du)</mat-label>
+              <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+              <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+              <mat-datepicker #fromPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Date d'inscription (Au)</mat-label>
+              <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+              <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+              <mat-datepicker #toPicker></mat-datepicker>
+            </mat-form-field>
+
+            <div class="filter-actions">
+              <button mat-button color="primary" type="button">
+                Appliquer
+              </button>
+              <button mat-button type="button" (click)="clearFilters()">
+                Effacer
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Composant User List -->
+  <app-user-list
+    [users]="filteredUsers"
+    [selectedUsers]="selectedUsers"
+    [viewMode]="viewMode"
+    [isLoading]="isLoading"
+    (userAction)="onUserAction($event)"
+    (selectionChange)="onSelectionChange($event)"
+    (selectAll)="onSelectAll()">
+  </app-user-list>
+</div>

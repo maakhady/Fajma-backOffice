@@ -1,0 +1,295 @@
+<!-- src/app/features/users/components/user-detail/user-detail.component.html -->
+<div class="user-detail-container">
+  <!-- En-tête de la modal -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <div class="user-avatar-large">
+        <span class="avatar-initials">{{ getUserInitials() }}</span>
+        <div class="online-indicator" *ngIf="isUserOnline()"></div>
+      </div>
+      <div class="user-info">
+        <h2 class="user-name">{{ getFullName() }}</h2>
+        <p class="user-email">{{ user.email }}</p>
+        <div class="user-badges">
+          <mat-chip [color]="getStatusColor()">
+            {{ getStatusText() }}
+          </mat-chip>
+          <span class="role-badge">{{ getRoleLabel() }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-icon-button (click)="onClose()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenu principal avec onglets -->
+  <div class="dialog-content">
+    <mat-tab-group animationDuration="300ms">
+      
+      <!-- Onglet Informations Générales -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>person</mat-icon>
+          <span>Informations</span>
+        </ng-template>
+        
+        <div class="tab-content">
+          <div class="info-grid">
+            <!-- Informations personnelles -->
+            <mat-card class="info-section">
+              <mat-card-header>
+                <mat-icon mat-card-avatar>account_circle</mat-icon>
+                <mat-card-title>Informations personnelles</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="info-list">
+                  <div class="info-item">
+                    <mat-icon>badge</mat-icon>
+                    <div class="info-content">
+                      <label>ID Utilisateur</label>
+                      <span>{{ user.id }}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <mat-icon>person</mat-icon>
+                    <div class="info-content">
+                      <label>Nom complet</label>
+                      <span>{{ getFullName() }}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item" *ngIf="user.gender">
+                    <mat-icon>{{ getGenderIcon() }}</mat-icon>
+                    <div class="info-content">
+                      <label>Genre</label>
+                      <span>{{ getGenderText() }}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item" *ngIf="user.date_of_birth">
+                    <mat-icon>cake</mat-icon>
+                    <div class="info-content">
+                      <label>Date de naissance</label>
+                      <span>{{ formatShortDate(user.date_of_birth) }}</span>
+                      <small *ngIf="calculateAge()">({{ calculateAge() }} ans)</small>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <mat-icon>work</mat-icon>
+                    <div class="info-content">
+                      <label>Rôle</label>
+                      <span>{{ getRoleLabel() }}</span>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Informations de contact -->
+            <mat-card class="info-section">
+              <mat-card-header>
+                <mat-icon mat-card-avatar>contact_mail</mat-icon>
+                <mat-card-title>Contact</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="info-list">
+                  <div class="info-item">
+                    <mat-icon>email</mat-icon>
+                    <div class="info-content">
+                      <label>Email principal</label>
+                      <span>{{ user.email }}</span>
+                      <mat-icon class="verification-icon" 
+                               [class.verified]="user.email_verified_at"
+                               [matTooltip]="user.email_verified_at ? 'Email vérifié' : 'Email non vérifié'">
+                        {{ user.email_verified_at ? 'verified' : 'warning' }}
+                      </mat-icon>
+                    </div>
+                  </div>
+
+                  <div class="info-item" *ngIf="user.contact_email">
+                    <mat-icon>alternate_email</mat-icon>
+                    <div class="info-content">
+                      <label>Email de contact</label>
+                      <span>{{ user.contact_email }}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item" *ngIf="user.phone">
+                    <mat-icon>phone</mat-icon>
+                    <div class="info-content">
+                      <label>Téléphone</label>
+                      <span>{{ formatPhone() }}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item" *ngIf="user.address">
+                    <mat-icon>home</mat-icon>
+                    <div class="info-content">
+                      <label>Adresse</label>
+                      <span>{{ user.address }}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item" *ngIf="user.city">
+                    <mat-icon>location_city</mat-icon>
+                    <div class="info-content">
+                      <label>Ville</label>
+                      <span>{{ user.city }}</span>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          <!-- Informations système -->
+          <mat-card class="info-section full-width">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>settings</mat-icon>
+              <mat-card-title>Informations système</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="system-info-grid">
+                <div class="info-item">
+                  <mat-icon>event</mat-icon>
+                  <div class="info-content">
+                    <label>Date d'inscription</label>
+                    <span>{{ formatDate(user.created_at) }}</span>
+                  </div>
+                </div>
+
+                <div class="info-item">
+                  <mat-icon>update</mat-icon>
+                  <div class="info-content">
+                    <label>Dernière modification</label>
+                    <span>{{ formatDate(user.updated_at) }}</span>
+                  </div>
+                </div>
+
+                <div class="info-item">
+                  <mat-icon>login</mat-icon>
+                  <div class="info-content">
+                    <label>Dernière connexion</label>
+                    <span>{{ getLastLoginText() }}</span>
+                  </div>
+                </div>
+
+                <div class="info-item">
+                  <mat-icon>verified_user</mat-icon>
+                  <div class="info-content">
+                    <label>Email vérifié</label>
+                    <span>{{ user.email_verified_at ? formatDate(user.email_verified_at) : 'Non vérifié' }}</span>
+                  </div>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Onglet Activité -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>history</mat-icon>
+          <span>Activité</span>
+          <span class="tab-badge" [matBadge]="activityLogs.length" matBadgeSize="small"></span>
+        </ng-template>
+        
+        <div class="tab-content">
+          <mat-card class="activity-section">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>history</mat-icon>
+              <mat-card-title>Historique des activités</mat-card-title>
+              <mat-card-subtitle>Dernières actions de l'utilisateur</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-list class="activity-list">
+                <mat-list-item *ngFor="let log of activityLogs; let last = last">
+                  <mat-icon matListItemIcon [color]="getActionColor(log.action)">
+                    {{ getActionIcon(log.action) }}
+                  </mat-icon>
+                  <div matListItemTitle class="activity-title">{{ log.action }}</div>
+                  <div matListItemLine class="activity-description">{{ log.description }}</div>
+                  <div matListItemMeta class="activity-meta">
+                    <div class="activity-time">{{ formatDate(log.timestamp) }}</div>
+                    <div class="activity-ip">IP: {{ log.ip }}</div>
+                  </div>
+                  <mat-divider *ngIf="!last"></mat-divider>
+                </mat-list-item>
+              </mat-list>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Onglet Permissions -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>security</mat-icon>
+          <span>Permissions</span>
+        </ng-template>
+        
+        <div class="tab-content">
+          <mat-card class="permissions-section">
+            <mat-card-header>
+              <mat-icon mat-card-avatar>security</mat-icon>
+              <mat-card-title>Permissions utilisateur</mat-card-title>
+              <mat-card-subtitle>Droits et accès accordés</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-list class="permissions-list">
+                <mat-list-item *ngFor="let permission of permissions; let last = last">
+                  <mat-icon matListItemIcon [color]="permission.granted ? 'primary' : 'warn'">
+                    {{ permission.granted ? 'check_circle' : 'cancel' }}
+                  </mat-icon>
+                  <div matListItemTitle>{{ permission.name }}</div>
+                  <div matListItemMeta>
+                    <mat-chip [color]="permission.granted ? 'primary' : 'warn'" class="permission-chip">
+                      {{ permission.granted ? 'Accordé' : 'Refusé' }}
+                    </mat-chip>
+                  </div>
+                  <mat-divider *ngIf="!last"></mat-divider>
+                </mat-list-item>
+              </mat-list>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+
+  <!-- Actions de la modal -->
+  <div class="dialog-actions">
+    <div class="action-buttons">
+      <button mat-button (click)="onClose()">
+        <mat-icon>close</mat-icon>
+        Fermer
+      </button>
+      
+      <button mat-button color="primary" (click)="onEdit()">
+        <mat-icon>edit</mat-icon>
+        Modifier
+      </button>
+      
+      <button mat-button color="accent" (click)="onActivate()" *ngIf="!user.is_active">
+        <mat-icon>check_circle</mat-icon>
+        Activer
+      </button>
+      
+      <button mat-button color="warn" (click)="onSuspend()" *ngIf="user.is_active">
+        <mat-icon>block</mat-icon>
+        Suspendre
+      </button>
+      
+      <button mat-button color="warn" (click)="onDelete()" class="delete-btn">
+        <mat-icon>delete</mat-icon>
+        Supprimer
+      </button>
+    </div>
+  </div>
+</div>

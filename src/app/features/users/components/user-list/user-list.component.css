@@ -1,0 +1,303 @@
+/* src/app/features/users/components/user-list/user-list.component.css */
+
+.user-list-container {
+  margin-top: 1rem;
+}
+
+/* ===== STYLES TABLEAU ===== */
+.table-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.table-container {
+  overflow-x: auto;
+  max-height: 600px;
+}
+
+.users-table {
+  width: 100%;
+  background: white;
+}
+
+.users-table .mat-mdc-header-cell {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.user-row {
+  transition: background-color 0.2s ease;
+}
+
+.user-row:hover {
+  background-color: #f8f9fa;
+}
+
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.avatar-initials {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.user-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-name {
+  font-weight: 600;
+  color: #495057;
+  font-size: 14px;
+}
+
+.user-email {
+  color: #6c757d;
+  font-size: 12px;
+}
+
+.user-contact-email,
+.user-phone {
+  color: #495057;
+  font-size: 13px;
+}
+
+.last-activity {
+  color: #6c757d;
+  font-size: 13px;
+}
+
+.delete-action {
+  color: #dc3545 !important;
+}
+
+.table-paginator {
+  border-top: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+}
+
+/* ===== STYLES CARTES ===== */
+.cards-section {
+  margin-top: 1rem;
+}
+
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.user-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 1px solid #e9ecef;
+  overflow: hidden;
+}
+
+.user-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.user-card-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+}
+
+.user-card-avatar .avatar-initials {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-actions {
+  margin-left: auto;
+}
+
+.user-card-info {
+  margin: 1rem 0;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #495057;
+  font-size: 14px;
+}
+
+.info-row mat-icon {
+  color: #6c757d;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Styles pour les rôles sans badge */
+.role-text {
+  color: #495057;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 4px 8px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+}
+
+.role-text-card {
+  color: #495057;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 4px 8px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  display: inline-block;
+}
+
+.role-display {
+  font-weight: 500;
+  color: #495057;
+}
+
+.user-card-status {
+  display: flex;
+  gap: 8px;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.user-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ecef;
+}
+
+.user-card-meta small {
+  color: #6c757d;
+  font-size: 12px;
+}
+
+/* ===== ÉTATS ===== */
+.loading-section,
+.empty-section {
+  margin: 2rem 0;
+}
+
+.loading-card,
+.empty-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.loading-content,
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.loading-icon,
+.empty-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #6c757d;
+  margin-bottom: 1rem;
+}
+
+.loading-content p,
+.empty-content p {
+  color: #6c757d;
+  margin: 0.5rem 0;
+}
+
+.empty-content h3 {
+  color: #495057;
+  margin: 0.5rem 0;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .users-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .table-container {
+    font-size: 12px;
+  }
+  
+  .user-card {
+    margin: 0 0.5rem;
+  }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-card,
+.loading-card,
+.empty-card {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* ===== COULEURS DES CHIPS ===== */
+.mat-mdc-chip.mat-primary {
+  background-color: #198754;
+  color: white;
+}
+
+.mat-mdc-chip.mat-accent {
+  background-color: #fd7e14;
+  color: white;
+}
+
+.mat-mdc-chip.mat-warn {
+  background-color: #dc3545;
+  color: white;
+}
+
+.mat-mdc-chip.mat-basic {
+  background-color: #6c757d;
+  color: white;
+}
