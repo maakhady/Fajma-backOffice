@@ -1,5 +1,5 @@
-// src/app/features/users/users.component.ts
-import { Component, OnInit } from '@angular/core';
+// src/app/features/users/users.component.ts - VERSION DASHBOARD HOMOGÉNÉISÉE
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -12,11 +12,13 @@ import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 
-// Import du modèle
+// Import du modèle Fajma
 import { User, UserStats, UserUtils } from '../../core/models/user';
 
-// Import des composants
+// Import des composants Fajma
 import { UserDetailComponent } from './components/user-detail/user-detail.component';
 import { UserFormComponent } from './components/user-form/user-form.component';
 import { UserListComponent, ViewMode, UserAction } from './components/user-list/user-list.component';
@@ -38,17 +40,21 @@ import { UserListComponent, ViewMode, UserAction } from './components/user-list/
     MatTooltipModule,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatSnackBarModule,
     UserListComponent
   ],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.css']
 })
-export class UsersComponent implements OnInit {
+export class UsersComponent implements OnInit, OnDestroy {
+  // Gestion de la destruction du composant
+  private destroy$ = new Subject<void>();
+
   // Formulaires
   searchForm: FormGroup;
   filterForm: FormGroup;
 
-  // États
+  // États de l'interface
   isLoading = false;
   showFilters = false;
   viewMode: ViewMode = 'table';
@@ -56,14 +62,15 @@ export class UsersComponent implements OnInit {
   // Données
   selectedUsers: User[] = [];
   filteredUsers: User[] = [];
+  allUsers: User[] = [];
 
   // Statistiques
   userStats: UserStats = {
-    total: 2847,
-    active: 2234,
-    inactive: 356,
-    suspended: 257,
-    newThisMonth: 127,
+    total: 5,
+    active: 3,
+    inactive: 2,
+    suspended: 2,
+    newThisMonth: 1,
     totalBalance: 45789230
   };
 
@@ -72,7 +79,7 @@ export class UsersComponent implements OnInit {
   roleOptions = ['Tous', 'patient', 'admin', 'medecin', 'prestataire'];
   cityOptions = ['Toutes', 'Dakar', 'Thiès', 'Saint-Louis', 'Kaolack', 'Ziguinchor'];
 
-  // Données simulées
+  // Données simulées avec plus d'utilisateurs
   users: User[] = [
     {
       id: 1,
@@ -153,7 +160,8 @@ export class UsersComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar
   ) {
     // Initialisation des formulaires
     this.searchForm = this.fb.group({
@@ -173,33 +181,60 @@ export class UsersComponent implements OnInit {
     this.initializeData();
     this.setupSearch();
     this.setupFilters();
+    this.calculateStats();
   }
 
-  // Initialisation des données
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  // ===== INITIALISATION =====
   initializeData(): void {
+    this.allUsers = [...this.users];
     this.filteredUsers = [...this.users];
   }
 
-  // Configuration de la recherche
   setupSearch(): void {
-    this.searchForm.get('searchTerm')?.valueChanges.subscribe(value => {
-      this.applyFilters();
-    });
+    this.searchForm.get('searchTerm')?.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.applyFilters();
+      });
   }
 
-  // Configuration des filtres
   setupFilters(): void {
-    this.filterForm.valueChanges.subscribe(() => {
-      this.applyFilters();
-    });
+    this.filterForm.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.applyFilters();
+      });
   }
 
-  // Application des filtres
+  calculateStats(): void {
+    const activeUsers = this.users.filter(u => u.is_active).length;
+    const inactiveUsers = this.users.filter(u => !u.is_active).length;
+
+    this.userStats = {
+      total: this.users.length,
+      active: activeUsers,
+      inactive: inactiveUsers,
+      suspended: inactiveUsers,
+      newThisMonth: Math.floor(this.users.length * 0.20), // 20% pour la demo
+      totalBalance: 45789230
+    };
+  }
+
+  // ===== FILTRAGE ET RECHERCHE =====
   applyFilters(): void {
-    const searchTerm = this.searchForm.get('searchTerm')?.value || '';
+    const searchTerm = this.searchForm.get('searchTerm')?.value?.toLowerCase() || '';
     const filters = this.filterForm.value;
 
-    this.filteredUsers = UserUtils.filterUsers(this.users, {
+    this.filteredUsers = UserUtils.filterUsers(this.allUsers, {
       searchTerm,
       status: filters.status,
       role: filters.role,
@@ -209,7 +244,19 @@ export class UsersComponent implements OnInit {
     });
   }
 
-  // Gestion des actions utilisateur
+  clearFilters(): void {
+    this.filterForm.reset({
+      status: 'Tous',
+      role: 'Tous',
+      city: 'Toutes',
+      dateFrom: '',
+      dateTo: ''
+    });
+    this.searchForm.reset();
+    this.showNotification('Filtres effacés', 'success');
+  }
+
+  // ===== GESTION DES ACTIONS UTILISATEUR =====
   onUserAction(action: UserAction): void {
     switch (action.type) {
       case 'view':
@@ -230,7 +277,6 @@ export class UsersComponent implements OnInit {
     }
   }
 
-  // Gestion de la sélection
   onSelectionChange(selectedUsers: User[]): void {
     this.selectedUsers = selectedUsers;
   }
@@ -243,22 +289,24 @@ export class UsersComponent implements OnInit {
     }
   }
 
-  // Actions sur les utilisateurs
+  // ===== ACTIONS INDIVIDUELLES =====
   addUser(): void {
     const dialogRef = this.dialog.open(UserFormComponent, {
       width: '600px',
       maxWidth: '90vw',
       disableClose: true,
-      data: {
-        mode: 'create'
-      }
+      panelClass: 'fajma-dialog',
+      data: { mode: 'create' }
     });
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.users.push(result);
+        const newUser = { ...result, id: this.generateNewId() };
+        this.users.push(newUser);
+        this.allUsers = [...this.users];
         this.applyFilters();
-        console.log('Nouvel utilisateur créé:', result);
+        this.calculateStats();
+        this.showNotification('Utilisateur créé avec succès', 'success');
       }
     });
   }
@@ -268,26 +316,13 @@ export class UsersComponent implements OnInit {
       width: '900px',
       maxWidth: '95vw',
       maxHeight: '90vh',
+      panelClass: 'fajma-dialog',
       data: { user }
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        // Gérer les actions retournées par la modal
-        switch (result.action) {
-          case 'edit':
-            this.editUser(result.user);
-            break;
-          case 'delete':
-            this.deleteUser(result.user);
-            break;
-          case 'activate':
-            this.activateUser(result.user);
-            break;
-          case 'suspend':
-            this.suspendUser(result.user);
-            break;
-        }
+      if (result?.action) {
+        this.onUserAction({ type: result.action, user: result.user });
       }
     });
   }
@@ -297,19 +332,18 @@ export class UsersComponent implements OnInit {
       width: '600px',
       maxWidth: '90vw',
       disableClose: true,
-      data: {
-        mode: 'edit',
-        user: user
-      }
+      panelClass: 'fajma-dialog',
+      data: { mode: 'edit', user: { ...user } }
     });
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         const index = this.users.findIndex(u => u.id === result.id);
         if (index > -1) {
-          this.users[index] = result;
+          this.users[index] = { ...result, updated_at: new Date() };
+          this.allUsers = [...this.users];
           this.applyFilters();
-          console.log('Utilisateur modifié:', result);
+          this.showNotification('Utilisateur modifié avec succès', 'success');
         }
       }
     });
@@ -318,64 +352,81 @@ export class UsersComponent implements OnInit {
   activateUser(user: User): void {
     user.is_active = true;
     user.updated_at = new Date();
-    console.log('Utilisateur activé:', user);
-    // Ici vous appellerez votre service Laravel
+    this.updateUserInList(user);
+    this.calculateStats();
+    this.showNotification(`${UserUtils.getFullName(user)} a été activé`, 'success');
   }
 
   suspendUser(user: User): void {
     user.is_active = false;
     user.updated_at = new Date();
-    console.log('Utilisateur suspendu:', user);
-    // Ici vous appellerez votre service Laravel
+    this.updateUserInList(user);
+    this.calculateStats();
+    this.showNotification(`${UserUtils.getFullName(user)} a été suspendu`, 'warning');
   }
 
   deleteUser(user: User): void {
     const index = this.users.findIndex(u => u.id === user.id);
     if (index > -1) {
       this.users.splice(index, 1);
-      this.applyFilters();
-      // Retirer de la sélection si nécessaire
+      this.allUsers = [...this.users];
       this.selectedUsers = this.selectedUsers.filter(u => u.id !== user.id);
-      console.log('Utilisateur supprimé:', user);
-      // Ici vous appellerez votre service Laravel pour soft delete
+      this.applyFilters();
+      this.calculateStats();
+      this.showNotification(`${UserUtils.getFullName(user)} a été supprimé`, 'error');
     }
   }
 
-  // Actions en lot
+  // ===== ACTIONS EN LOT =====
   bulkActivate(): void {
+    let count = 0;
     this.selectedUsers.forEach(user => {
-      user.is_active = true;
-      user.updated_at = new Date();
+      if (!user.is_active) {
+        user.is_active = true;
+        user.updated_at = new Date();
+        this.updateUserInList(user);
+        count++;
+      }
     });
     this.selectedUsers = [];
-    console.log('Utilisateurs activés en lot');
+    this.calculateStats();
+    this.showNotification(`${count} utilisateur(s) activé(s)`, 'success');
   }
 
   bulkSuspend(): void {
+    let count = 0;
     this.selectedUsers.forEach(user => {
-      user.is_active = false;
-      user.updated_at = new Date();
+      if (user.is_active) {
+        user.is_active = false;
+        user.updated_at = new Date();
+        this.updateUserInList(user);
+        count++;
+      }
     });
     this.selectedUsers = [];
-    console.log('Utilisateurs suspendus en lot');
+    this.calculateStats();
+    this.showNotification(`${count} utilisateur(s) suspendu(s)`, 'warning');
   }
 
   bulkDelete(): void {
+    const count = this.selectedUsers.length;
     this.selectedUsers.forEach(user => {
       const index = this.users.findIndex(u => u.id === user.id);
       if (index > -1) {
         this.users.splice(index, 1);
       }
     });
-    this.applyFilters();
+    this.allUsers = [...this.users];
     this.selectedUsers = [];
-    console.log('Utilisateurs supprimés en lot');
+    this.applyFilters();
+    this.calculateStats();
+    this.showNotification(`${count} utilisateur(s) supprimé(s)`, 'error');
   }
 
-  // Utilitaires
+  // ===== UTILITAIRES =====
   formatCurrency(amount: number | undefined): string {
     if (!amount) return '0 FCFA';
-    
+
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
       currency: 'XOF',
@@ -384,37 +435,66 @@ export class UsersComponent implements OnInit {
     }).format(amount);
   }
 
-  // Toggle des vues et filtres
   toggleFilters(): void {
     this.showFilters = !this.showFilters;
   }
 
   toggleViewMode(): void {
     this.viewMode = this.viewMode === 'table' ? 'cards' : 'table';
+    this.showNotification(
+      `Vue changée en ${this.viewMode === 'table' ? 'tableau' : 'cartes'}`,
+      'info'
+    );
   }
 
-  clearFilters(): void {
-    this.filterForm.reset({
-      status: 'Tous',
-      role: 'Tous',
-      city: 'Toutes',
-      dateFrom: '',
-      dateTo: ''
-    });
-    this.searchForm.reset();
-  }
-
-  // Export et refresh
   exportUsers(): void {
-    console.log('Export des utilisateurs');
-    // Logique d'export
+    // Simulation d'export
+    this.isLoading = true;
+    this.showNotification('Export en cours...', 'info');
+
+    setTimeout(() => {
+      this.isLoading = false;
+      this.showNotification('Export terminé avec succès', 'success');
+
+      // Ici vous pouvez ajouter la logique d'export réelle
+      // Par exemple: générer un fichier CSV ou Excel
+      console.log('Export des utilisateurs:', this.filteredUsers);
+    }, 2000);
   }
 
   refreshData(): void {
     this.isLoading = true;
+    this.showNotification('Actualisation des données...', 'info');
+
     setTimeout(() => {
       this.initializeData();
+      this.calculateStats();
       this.isLoading = false;
-    }, 1000);
+      this.showNotification('Données actualisées avec succès', 'success');
+    }, 1500);
+  }
+
+  // ===== MÉTHODES PRIVÉES =====
+  private updateUserInList(user: User): void {
+    const index = this.users.findIndex(u => u.id === user.id);
+    if (index > -1) {
+      this.users[index] = { ...user };
+      this.allUsers = [...this.users];
+    }
+  }
+
+  private generateNewId(): number {
+    return Math.max(...this.users.map(u => u.id)) + 1;
+  }
+
+  private showNotification(message: string, type: 'success' | 'error' | 'warning' | 'info'): void {
+    const config = {
+      duration: 4000,
+      horizontalPosition: 'end' as const,
+      verticalPosition: 'top' as const,
+      panelClass: [`fajma-snackbar-${type}`]
+    };
+
+    this.snackBar.open(message, 'Fermer', config);
   }
 }

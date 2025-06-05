@@ -1,1 +1,373 @@
-<p>card-list works!</p>
+<!-- src/app/features/cards/components/card-list/card-list.component.html - VERSION CORRIGÉE -->
+<div class="card-list-container">
+  <!-- Vue Tableau -->
+  <div class="table-section" *ngIf="viewMode === 'table'">
+    <mat-card class="fajma-card table-card">
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="cards-table">
+          <!-- Colonne Sélection -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                (change)="onSelectAll()"
+                [checked]="isAllSelected"
+                [indeterminate]="isIndeterminate"
+                color="primary">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let card">
+              <mat-checkbox
+                (change)="toggleSelection(card)"
+                [checked]="isSelected(card)"
+                color="primary">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Visuel Carte -->
+          <ng-container matColumnDef="card_visual">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let card">
+              <div class="card-visual-mini" [ngClass]="getCardBackgroundClass(card)">
+                <div class="card-type-icon">
+                  <mat-icon>{{ getTypeIcon(card.type_card) }}</mat-icon>
+                </div>
+                <div class="card-chip" *ngIf="card.type_card === 'physical'"></div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Numéro de Carte -->
+          <ng-container matColumnDef="card_number">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Numéro de carte</th>
+            <td mat-cell *matCellDef="let card">
+              <div class="card-number-cell">
+                <span class="card-number">{{ maskCardNumber(card.card_number) }}</span>
+                <span class="card-type-label">{{ getTypeLabel(card.type_card) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Porteur -->
+          <ng-container matColumnDef="holder">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Porteur</th>
+            <td mat-cell *matCellDef="let card">
+              <div class="holder-cell">
+                <div class="holder-avatar">
+                  <span class="avatar-initials">{{ getUserInitials(card) }}</span>
+                </div>
+                <div class="holder-info">
+                  <span class="holder-name">{{ getCardHolderName(card) }}</span>
+                  <!-- CORRECTION: Navigation sécurisée pour l'email -->
+                  <span class="holder-email">{{ card.user?.email || '' }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Type -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+            <td mat-cell *matCellDef="let card">
+              <mat-chip [class]="'type-chip type-' + card.type_card">
+                <mat-icon class="chip-icon">{{ getTypeIcon(card.type_card) }}</mat-icon>
+                {{ getTypeLabel(card.type_card) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Statut -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+            <td mat-cell *matCellDef="let card">
+              <mat-chip [class]="'status-chip status-' + card.status" 
+                        [ngClass]="{ 'expired': isExpired(card), 'expiring': isExpiringSoon(card) }">
+                <mat-icon class="chip-icon">{{ getStatusIcon(card) }}</mat-icon>
+                {{ getStatusText(card) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Solde -->
+          <ng-container matColumnDef="balance">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Solde</th>
+            <td mat-cell *matCellDef="let card">
+              <span class="balance-amount">{{ formatBalance(card.balance) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Expiration -->
+          <ng-container matColumnDef="expires_at">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Expiration</th>
+            <td mat-cell *matCellDef="let card">
+              <div class="expiry-cell" [ngClass]="getExpiryStatusClass(card)">
+                <mat-icon class="expiry-icon">schedule</mat-icon>
+                <span class="expiry-text">{{ getExpiryText(card) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let card">
+              <button mat-icon-button [matMenuTriggerFor]="actionsMenu" class="action-menu-btn">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionsMenu="matMenu" class="fajma-menu">
+                <button mat-menu-item (click)="onCardAction('view', card)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>Voir détails</span>
+                </button>
+                <button mat-menu-item (click)="onCardAction('edit', card)" *ngIf="canEditCard(card)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Modifier</span>
+                </button>
+                <button mat-menu-item (click)="onCardAction('recharge', card)" *ngIf="canRechargeCard(card)">
+                  <mat-icon>account_balance_wallet</mat-icon>
+                  <span>Recharger</span>
+                </button>
+                <mat-divider *ngIf="canBlockCard(card) || canUnblockCard(card)"></mat-divider>
+                <button mat-menu-item (click)="onCardAction('block', card)" *ngIf="canBlockCard(card)">
+                  <mat-icon>block</mat-icon>
+                  <span>Bloquer</span>
+                </button>
+                <button mat-menu-item (click)="onCardAction('unblock', card)" *ngIf="canUnblockCard(card)">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Débloquer</span>
+                </button>
+                <button mat-menu-item (click)="onCardAction('renew', card)" *ngIf="canRenewCard(card)">
+                  <mat-icon>refresh</mat-icon>
+                  <span>Renouveler</span>
+                </button>
+                <mat-divider *ngIf="canDeleteCard(card)"></mat-divider>
+                <button mat-menu-item (click)="onCardAction('delete', card)" class="delete-action" *ngIf="canDeleteCard(card)">
+                  <mat-icon>delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="card-row"></tr>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        showFirstLastButtons
+        class="fajma-paginator">
+      </mat-paginator>
+    </mat-card>
+  </div>
+
+  <!-- Vue Cartes Style "Philippe Martin" -->
+  <div class="cards-section" *ngIf="viewMode === 'cards'">
+    <div class="cards-grid">
+      <div *ngFor="let card of dataSource.data" class="card-container">
+        <!-- Checkbox de sélection -->
+        <div class="card-selection">
+          <mat-checkbox
+            (change)="toggleSelection(card)"
+            [checked]="isSelected(card)"
+            color="primary">
+          </mat-checkbox>
+        </div>
+
+        <!-- Carte style "Philippe Martin" -->
+        <div class="fajma-medical-card" [ngClass]="getCardBackgroundClass(card)" (click)="onCardAction('view', card)">
+          <!-- En-tête de la carte -->
+          <div class="card-header">
+            <div class="card-holder-info">
+              <div class="holder-avatar-large">
+                <!-- CORRECTION: Navigation sécurisée pour l'avatar -->
+                <img *ngIf="card.user?.avatar" [src]="card.user?.avatar" [alt]="getCardHolderName(card)" class="avatar-image">
+                <span *ngIf="!card.user?.avatar" class="avatar-initials-large">{{ getUserInitials(card) }}</span>
+              </div>
+              <div class="holder-details">
+                <h3 class="holder-name-large">{{ getCardHolderName(card) }}</h3>
+                <p class="card-id">ID #{{ card.card_number }}</p>
+              </div>
+            </div>
+            <div class="card-qr">
+              <img [src]="generateQRCode(generateQRData(card))" alt="QR Code" class="qr-code">
+            </div>
+          </div>
+
+          <!-- Informations médicales/financières -->
+          <div class="card-info-grid">
+            <div class="info-item">
+              <label>Type de carte</label>
+              <span class="info-value">
+                <mat-icon class="info-icon">{{ getTypeIcon(card.type_card) }}</mat-icon>
+                {{ getTypeLabel(card.type_card) }}
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label>Statut</label>
+              <span class="info-value" [ngClass]="'status-' + card.status">
+                <mat-icon class="info-icon">{{ getStatusIcon(card) }}</mat-icon>
+                {{ getStatusText(card) }}
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label>Solde disponible</label>
+              <span class="info-value balance-highlight">{{ formatBalance(card.balance) }}</span>
+            </div>
+
+            <div class="info-item">
+              <label>Expire le</label>
+              <span class="info-value" [ngClass]="getExpiryStatusClass(card)">{{ getExpiryText(card) }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="card.transaction_count">
+              <label>Transactions</label>
+              <span class="info-value">{{ card.transaction_count }} opérations</span>
+            </div>
+
+            <div class="info-item" *ngIf="card.last_transaction_at">
+              <label>Dernière utilisation</label>
+              <span class="info-value">{{ formatDate(card.last_transaction_at) }}</span>
+            </div>
+          </div>
+
+          <!-- Actions rapides style "Philippe Martin" -->
+          <div class="card-actions-bar" [ngClass]="'actions-' + card.status">
+            <button mat-raised-button class="action-btn pay-btn" 
+                    (click)="quickPay(card); $event.stopPropagation()"
+                    [disabled]="card.status !== 'activated'"
+                    matTooltip="Effectuer un paiement">
+              <mat-icon>payment</mat-icon>
+              <span>Payer</span>
+            </button>
+
+            <button mat-raised-button class="action-btn balance-btn"
+                    (click)="onCardAction('view', card); $event.stopPropagation()"
+                    matTooltip="Voir le solde et l'historique">
+              <mat-icon>account_balance_wallet</mat-icon>
+              <span>Solde</span>
+            </button>
+
+            <button mat-raised-button class="action-btn history-btn"
+                    (click)="onCardAction('view', card); $event.stopPropagation()"
+                    matTooltip="Historique des transactions">
+              <mat-icon>history</mat-icon>
+              <span>Historique</span>
+            </button>
+
+            <button mat-raised-button class="action-btn settings-btn"
+                    (click)="quickSettings(card); $event.stopPropagation()"
+                    *ngIf="canEditCard(card)"
+                    matTooltip="Gérer la carte">
+              <mat-icon>settings</mat-icon>
+              <span>Gérer</span>
+            </button>
+
+            <!-- Bouton d'urgence pour blocage -->
+            <button mat-raised-button class="action-btn emergency-btn"
+                    (click)="quickBlock(card); $event.stopPropagation()"
+                    *ngIf="canBlockCard(card)"
+                    matTooltip="Bloquer immédiatement">
+              <mat-icon>block</mat-icon>
+              <span>Bloquer</span>
+            </button>
+          </div>
+
+          <!-- Badges d'état -->
+          <div class="card-badges">
+            <mat-chip class="status-badge" [ngClass]="'badge-' + card.status">
+              <mat-icon class="badge-icon">{{ getStatusIcon(card) }}</mat-icon>
+              {{ getStatusText(card) }}
+            </mat-chip>
+            
+            <mat-chip class="type-badge" [ngClass]="'badge-' + card.type_card">
+              <mat-icon class="badge-icon">{{ getTypeIcon(card.type_card) }}</mat-icon>
+              {{ getTypeLabel(card.type_card) }}
+            </mat-chip>
+
+            <mat-chip class="expiry-badge" 
+                      [ngClass]="'badge-' + getExpiryStatusClass(card)"
+                      *ngIf="isExpiringSoon(card) || isExpired(card)">
+              <mat-icon class="badge-icon">schedule</mat-icon>
+              {{ isExpired(card) ? 'Expirée' : 'Expire bientôt' }}
+            </mat-chip>
+          </div>
+
+          <!-- Menu d'actions contextuelles -->
+          <div class="card-menu">
+            <button mat-icon-button [matMenuTriggerFor]="cardMenu" class="menu-trigger" (click)="$event.stopPropagation()">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #cardMenu="matMenu" class="fajma-menu">
+              <button mat-menu-item (click)="onCardAction('view', card)">
+                <mat-icon>visibility</mat-icon>
+                <span>Voir détails</span>
+              </button>
+              <button mat-menu-item (click)="onCardAction('edit', card)" *ngIf="canEditCard(card)">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+              <button mat-menu-item (click)="onCardAction('recharge', card)" *ngIf="canRechargeCard(card)">
+                <mat-icon>account_balance_wallet</mat-icon>
+                <span>Recharger</span>
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item (click)="onCardAction('block', card)" *ngIf="canBlockCard(card)">
+                <mat-icon>block</mat-icon>
+                <span>Bloquer</span>
+              </button>
+              <button mat-menu-item (click)="onCardAction('unblock', card)" *ngIf="canUnblockCard(card)">
+                <mat-icon>check_circle</mat-icon>
+                <span>Débloquer</span>
+              </button>
+              <button mat-menu-item (click)="onCardAction('renew', card)" *ngIf="canRenewCard(card)">
+                <mat-icon>refresh</mat-icon>
+                <span>Renouveler</span>
+              </button>
+              <mat-divider *ngIf="canDeleteCard(card)"></mat-divider>
+              <button mat-menu-item (click)="onCardAction('delete', card)" class="delete-action" *ngIf="canDeleteCard(card)">
+                <mat-icon>delete</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- État de chargement -->
+  <div class="loading-section" *ngIf="isLoading">
+    <mat-card class="fajma-card loading-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="loading-content">
+          <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+          <h3>Chargement des cartes...</h3>
+          <p>Veuillez patienter pendant le chargement des données.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- État vide -->
+  <div class="empty-section" *ngIf="!isLoading && !hasCards">
+    <mat-card class="fajma-card empty-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="empty-content">
+          <mat-icon class="empty-icon">credit_card_off</mat-icon>
+          <h3>Aucune carte trouvée</h3>
+          <p>Il n'y a aucune carte correspondant à vos critères de recherche.<br>
+          Essayez de modifier vos filtres ou d'ajouter une nouvelle carte.</p>
+          <button mat-raised-button color="primary" class="fajma-btn-primary add-card-empty">
+            <mat-icon>add_card</mat-icon>
+            Ajouter une carte
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

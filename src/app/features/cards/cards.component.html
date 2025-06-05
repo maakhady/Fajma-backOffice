@@ -1,1 +1,358 @@
-<p>cards works!</p>
+<!-- src/app/features/cards/cards.component.html - VERSION DASHBOARD HOMOGÉNÉISÉE -->
+<div class="cards-container">
+  <!-- En-tête de Page style Dashboard -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="page-title">Gestion des Cartes</h1>
+        <p class="page-subtitle">Gérez efficacement les cartes physiques et virtuelles de votre plateforme Fajma</p>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" class="fajma-btn-primary add-card-btn"
+                (click)="addCard()"
+                *ngIf="canCreateCard">
+          <mat-icon>add_card</mat-icon>
+          Nouvelle Carte
+        </button>
+        <button mat-raised-button (click)="refreshData()" [disabled]="isLoading" class="refresh-btn">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques Rapides style Dashboard -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <mat-card class="fajma-card stat-card">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ cardStats.total | number }}</h3>
+              <p class="stat-title">Total Cartes</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">credit_card</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-details">
+              <span class="stat-detail physical">
+                <mat-icon class="detail-icon">credit_card</mat-icon>
+                {{ cardStats.physical }} physiques
+              </span>
+              <span class="stat-detail virtual">
+                <mat-icon class="detail-icon">smartphone</mat-icon>
+                {{ cardStats.virtual }} virtuelles
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="fajma-card stat-card stat-success">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ cardStats.activated | number }}</h3>
+              <p class="stat-title">Cartes Actives</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">check_circle</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-change positive">
+              <mat-icon class="change-icon">trending_up</mat-icon>
+              <span class="change-text">{{ ((cardStats.activated / cardStats.total) * 100) | number:'1.0-0' }}% du total</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="fajma-card stat-card stat-warning">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ cardStats.blocked + cardStats.deactivated | number }}</h3>
+              <p class="stat-title">Cartes Inactives</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">block</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-details">
+              <span class="stat-detail blocked">
+                <mat-icon class="detail-icon">block</mat-icon>
+                {{ cardStats.blocked }} bloquées
+              </span>
+              <span class="stat-detail deactivated">
+                <mat-icon class="detail-icon">pause_circle</mat-icon>
+                {{ cardStats.deactivated }} désactivées
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="fajma-card stat-card stat-info">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ formatCurrency(cardStats.totalBalance) }}</h3>
+              <p class="stat-title">Solde Total</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">account_balance_wallet</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-change positive">
+              <mat-icon class="change-icon">trending_up</mat-icon>
+              <span class="change-text">{{ cardStats.monthlyTransactions }} transactions ce mois</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Alertes Cartes Expirées/Expirantes -->
+  <div class="alerts-section" *ngIf="getExpiringCards().length > 0 || getExpiredCards().length > 0">
+    <mat-card class="fajma-card alert-card" *ngIf="getExpiredCards().length > 0">
+      <mat-card-content class="fajma-card-content">
+        <div class="alert-content alert-error">
+          <mat-icon class="alert-icon">schedule</mat-icon>
+          <div class="alert-text">
+            <strong>{{ getExpiredCards().length }} carte(s) expirée(s)</strong>
+            <p>Ces cartes nécessitent un renouvellement immédiat</p>
+          </div>
+          <button mat-raised-button color="warn" class="alert-action">
+            <mat-icon>refresh</mat-icon>
+            Renouveler
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="fajma-card alert-card" *ngIf="getExpiringCards().length > 0">
+      <mat-card-content class="fajma-card-content">
+        <div class="alert-content alert-warning">
+          <mat-icon class="alert-icon">warning</mat-icon>
+          <div class="alert-text">
+            <strong>{{ getExpiringCards().length }} carte(s) expire(nt) bientôt</strong>
+            <p>Expiration dans moins de 30 jours</p>
+          </div>
+          <button mat-raised-button color="accent" class="alert-action">
+            <mat-icon>visibility</mat-icon>
+            Voir
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Barre d'Outils style Dashboard -->
+  <mat-card class="fajma-card toolbar-card">
+    <mat-card-content class="fajma-card-content">
+      <div class="toolbar-content">
+        <!-- Section Recherche -->
+        <div class="search-section">
+          <form [formGroup]="searchForm" class="search-form">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher une carte...</mat-label>
+              <input matInput formControlName="searchTerm"
+                     placeholder="Numéro, porteur, email"
+                     autocomplete="off">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+          </form>
+        </div>
+
+        <!-- Actions de groupe -->
+        <div class="bulk-actions" *ngIf="selectedCards.length > 0">
+          <div class="bulk-actions-info">
+            <mat-icon class="bulk-icon">checklist</mat-icon>
+            <span class="selected-count">{{ selectedCards.length }} sélectionnée(s)</span>
+          </div>
+          <div class="bulk-actions-buttons">
+            <button mat-raised-button color="primary" (click)="bulkActivate()"
+                    matTooltip="Activer les cartes sélectionnées"
+                    *ngIf="canManageCards">
+              <mat-icon>check_circle</mat-icon>
+              Activer
+            </button>
+            <button mat-raised-button color="accent" (click)="bulkBlock()"
+                    matTooltip="Bloquer les cartes sélectionnées"
+                    *ngIf="canManageCards">
+              <mat-icon>block</mat-icon>
+              Bloquer
+            </button>
+            <button mat-raised-button color="warn" (click)="bulkDelete()"
+                    matTooltip="Supprimer les cartes sélectionnées"
+                    *ngIf="canManageCards">
+              <mat-icon>delete</mat-icon>
+              Supprimer
+            </button>
+          </div>
+        </div>
+
+        <!-- Outils de vue -->
+        <div class="view-tools">
+          <button mat-raised-button
+                  [color]="showFilters ? 'primary' : ''"
+                  (click)="toggleFilters()"
+                  matTooltip="Afficher/masquer les filtres">
+            <mat-icon>filter_list</mat-icon>
+            Filtres
+          </button>
+          <button mat-raised-button
+                  [color]="viewMode === 'table' ? 'primary' : ''"
+                  (click)="toggleViewMode()"
+                  matTooltip="Changer de vue (cartes/tableau)">
+            <mat-icon>{{ viewMode === 'cards' ? 'view_list' : 'view_module' }}</mat-icon>
+            {{ viewMode === 'cards' ? 'Tableau' : 'Cartes' }}
+          </button>
+          <button mat-raised-button
+                  (click)="exportCards()"
+                  [disabled]="isLoading"
+                  matTooltip="Exporter la liste des cartes">
+            <mat-icon>file_download</mat-icon>
+            Exporter
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtres Avancés style Dashboard -->
+      <div class="filters-section" *ngIf="showFilters">
+        <div class="filters-header">
+          <h4>Filtres Avancés</h4>
+          <button mat-icon-button (click)="toggleFilters()" matTooltip="Fermer">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <form [formGroup]="filterForm" class="filters-form">
+          <div class="filters-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Type de carte</mat-label>
+              <mat-select formControlName="type">
+                <mat-option value="all">
+                  <div class="select-option">
+                    <!-- <mat-icon>credit_card</mat-icon> -->
+                    <span>Tous les types</span>
+                  </div>
+                </mat-option>
+                <mat-option value="physical">
+                  <div class="select-option">
+                    <mat-icon>credit_card</mat-icon>
+                    <span>Physique</span>
+                  </div>
+                </mat-option>
+                <mat-option value="virtual">
+                  <div class="select-option">
+                    <mat-icon>smartphone</mat-icon>
+                    <span>Virtuelle</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="all">
+                  <div class="select-option">
+                    <!-- <mat-icon>list</mat-icon> -->
+                    <span>Tous les statuts</span>
+                  </div>
+                </mat-option>
+                <mat-option value="activated">
+                  <div class="select-option">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Activée</span>
+                  </div>
+                </mat-option>
+                <mat-option value="deactivated">
+                  <div class="select-option">
+                    <mat-icon>pause_circle</mat-icon>
+                    <span>Désactivée</span>
+                  </div>
+                </mat-option>
+                <mat-option value="blocked">
+                  <div class="select-option">
+                    <mat-icon>block</mat-icon>
+                    <span>Bloquée</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Porteur de carte</mat-label>
+              <input matInput formControlName="user" placeholder="Nom du porteur">
+              <mat-icon matSuffix>person</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Solde minimum </mat-label>
+              <input matInput type="number" formControlName="balanceMin" placeholder="0">
+              <mat-icon matSuffix>account_balance_wallet</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Solde maximum </mat-label>
+              <input matInput type="number" formControlName="balanceMax" placeholder="1000000">
+              <mat-icon matSuffix>account_balance_wallet</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Expire avant le</mat-label>
+              <input matInput [matDatepicker]="expiryPicker" formControlName="expirationDate">
+              <mat-datepicker-toggle matSuffix [for]="expiryPicker"></mat-datepicker-toggle>
+              <mat-datepicker #expiryPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Créée depuis le</mat-label>
+              <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+              <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+              <mat-datepicker #fromPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Créée jusqu'au</mat-label>
+              <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+              <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+              <mat-datepicker #toPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+
+          <div class="filter-actions">
+            <button mat-raised-button color="primary" type="button" class="fajma-btn-primary">
+              <mat-icon>search</mat-icon>
+              Appliquer les filtres
+            </button>
+            <button mat-raised-button type="button" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Effacer tout
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Composant Card List -->
+  <app-card-list
+    [cards]="filteredCards"
+    [selectedCards]="selectedCards"
+    [viewMode]="viewMode"
+    [isLoading]="isLoading"
+    [userRole]="currentUserRole"
+    (cardAction)="onCardAction($event)"
+    (selectionChange)="onSelectionChange($event)"
+    (selectAll)="onSelectAll()">
+  </app-card-list>
+</div>

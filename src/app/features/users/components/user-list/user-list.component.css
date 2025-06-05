@@ -1,14 +1,12 @@
 /* src/app/features/users/components/user-list/user-list.component.css */
 
 .user-list-container {
-  margin-top: 1rem;
+  margin-top: var(--fajma-spacing-lg);
 }
 
-/* ===== STYLES TABLEAU ===== */
+/* ===== STYLES TABLEAU FAJMA ===== */
 .table-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  margin-bottom: var(--fajma-spacing-xl);
 }
 
 .table-container {
@@ -18,24 +16,28 @@
 
 .users-table {
   width: 100%;
-  background: white;
+  background: var(--fajma-white);
 }
 
 .users-table .mat-mdc-header-cell {
-  background-color: #f8f9fa;
+  background: var(--fajma-gray-50);
   font-weight: 600;
-  color: #495057;
-  border-bottom: 2px solid #dee2e6;
+  color: var(--fajma-gray-800);
+  border-bottom: 2px solid var(--fajma-gray-200);
+  font-size: 0.9rem;
 }
 
 .user-row {
-  transition: background-color 0.2s ease;
+  transition: all 0.2s ease;
+  cursor: pointer;
 }
 
 .user-row:hover {
-  background-color: #f8f9fa;
+  background: var(--fajma-gray-50);
+  transform: translateX(2px);
 }
 
+/* Avatar utilisateur */
 .user-avatar {
   display: flex;
   align-items: center;
@@ -43,10 +45,15 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  color: var(--fajma-white);
   font-weight: 600;
-  margin-right: 8px;
+  box-shadow: var(--fajma-shadow-light);
+  transition: transform 0.2s ease;
+}
+
+.user-avatar:hover {
+  transform: scale(1.05);
 }
 
 .avatar-initials {
@@ -54,78 +61,171 @@
   font-weight: 600;
 }
 
+/* Cellule nom utilisateur */
 .user-name-cell {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--fajma-spacing-xs);
 }
 
 .user-name {
   font-weight: 600;
-  color: #495057;
-  font-size: 14px;
+  color: var(--fajma-gray-800);
+  font-size: 0.95rem;
 }
 
 .user-email {
-  color: #6c757d;
-  font-size: 12px;
+  color: var(--fajma-gray-600);
+  font-size: 0.8rem;
 }
 
 .user-contact-email,
 .user-phone {
-  color: #495057;
-  font-size: 13px;
+  color: var(--fajma-gray-700);
+  font-size: 0.85rem;
 }
 
-.last-activity {
-  color: #6c757d;
-  font-size: 13px;
+/* Chips pour rôles et statuts */
+.role-chip,
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
+  padding: 6px 12px;
+  border-radius: var(--fajma-radius-md);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.chip-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Chips de statut */
+.status-active {
+  background: rgba(76, 175, 80, 0.1);
+  color: #4CAF50;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.status-inactive {
+  background: rgba(158, 158, 158, 0.1);
+  color: var(--fajma-gray-600);
+  border: 1px solid rgba(158, 158, 158, 0.3);
+}
+
+/* Chips de rôle */
+.role-patient {
+  background: rgba(102, 187, 106, 0.1);
+  color: var(--fajma-primary);
+  border: 1px solid rgba(102, 187, 106, 0.3);
+}
+
+.role-admin {
+  background: rgba(211, 47, 47, 0.1);
+  color: var(--fajma-accent);
+  border: 1px solid rgba(211, 47, 47, 0.3);
+}
+
+.role-medecin {
+  background: rgba(33, 150, 243, 0.1);
+  color: #2196F3;
+  border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.role-prestataire {
+  background: rgba(255, 152, 0, 0.1);
+  color: #FF9800;
+  border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+/* Menu d'actions */
+.action-menu-btn {
+  color: var(--fajma-gray-600);
+  transition: all 0.2s ease;
+}
+
+.action-menu-btn:hover {
+  color: var(--fajma-primary);
+  background: rgba(102, 187, 106, 0.1);
+}
+
+.fajma-menu {
+  border-radius: var(--fajma-radius-md) !important;
+  box-shadow: var(--fajma-shadow-strong) !important;
 }
 
 .delete-action {
-  color: #dc3545 !important;
+  color: var(--fajma-accent) !important;
 }
 
-.table-paginator {
-  border-top: 1px solid #dee2e6;
-  background-color: #f8f9fa;
+.delete-action mat-icon {
+  color: var(--fajma-accent) !important;
 }
 
-/* ===== STYLES CARTES ===== */
+/* Pagination */
+.fajma-paginator {
+  border-top: 1px solid var(--fajma-gray-200);
+  background: var(--fajma-gray-50);
+  border-radius: 0 0 var(--fajma-radius-lg) var(--fajma-radius-lg);
+}
+
+/* ===== STYLES CARTES FAJMA ===== */
 .cards-section {
-  margin-top: 1rem;
+  margin-top: var(--fajma-spacing-lg);
 }
 
 .users-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 1.5rem;
-  padding: 1rem 0;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: var(--fajma-spacing-lg);
+  padding: var(--fajma-spacing-md) 0;
 }
 
 .user-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--fajma-gray-200);
+  position: relative;
   overflow: hidden;
 }
 
-.user-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+.user-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
 }
 
+.user-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--fajma-shadow-strong);
+}
+
+.user-card:hover::before {
+  transform: scaleX(1);
+}
+
+/* Avatar carte utilisateur */
 .user-card-avatar {
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
+  color: var(--fajma-white) !important;
   font-weight: 600;
+  box-shadow: var(--fajma-shadow-medium);
 }
 
 .user-card-avatar .avatar-initials {
@@ -133,89 +233,109 @@
   font-weight: 600;
 }
 
+/* En-tête de carte */
+.card-user-name {
+  color: var(--fajma-gray-800) !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+}
+
+.card-user-email {
+  color: var(--fajma-gray-600) !important;
+  font-size: 0.85rem !important;
+}
+
 .card-actions {
   margin-left: auto;
 }
 
+/* Contenu de la carte */
 .user-card-info {
-  margin: 1rem 0;
+  margin: var(--fajma-spacing-md) 0;
 }
 
 .info-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  color: #495057;
-  font-size: 14px;
+  gap: var(--fajma-spacing-sm);
+  margin-bottom: var(--fajma-spacing-sm);
+  color: var(--fajma-gray-700);
+  font-size: 0.9rem;
+  padding: var(--fajma-spacing-xs) 0;
 }
 
-.info-row mat-icon {
-  color: #6c757d;
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-/* Styles pour les rôles sans badge */
-.role-text {
-  color: #495057;
-  font-weight: 500;
-  font-size: 14px;
-  padding: 4px 8px;
-  background-color: #f8f9fa;
-  border-radius: 4px;
-  border: 1px solid #dee2e6;
-}
-
-.role-text-card {
-  color: #495057;
-  font-weight: 500;
-  font-size: 13px;
-  padding: 4px 8px;
-  background-color: #f8f9fa;
-  border-radius: 4px;
-  border: 1px solid #dee2e6;
-  display: inline-block;
-}
-
-.role-display {
-  font-weight: 500;
-  color: #495057;
+.info-icon {
+  color: var(--fajma-gray-500) !important;
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
 }
 
 .user-card-status {
   display: flex;
-  gap: 8px;
-  margin: 1rem 0;
+  gap: var(--fajma-spacing-sm);
+  margin: var(--fajma-spacing-md) 0;
   flex-wrap: wrap;
   align-items: center;
 }
 
+/* Métadonnées de la carte */
 .user-card-meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e9ecef;
+  gap: var(--fajma-spacing-xs);
+  margin-top: var(--fajma-spacing-md);
+  padding-top: var(--fajma-spacing-md);
+  border-top: 1px solid var(--fajma-gray-200);
 }
 
-.user-card-meta small {
-  color: #6c757d;
-  font-size: 12px;
+.meta-info {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
 }
 
-/* ===== ÉTATS ===== */
+.meta-icon {
+  color: var(--fajma-gray-500) !important;
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.meta-info small {
+  color: var(--fajma-gray-600);
+  font-size: 0.75rem;
+}
+
+/* Actions de carte */
+.card-action-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--fajma-spacing-md) !important;
+  border-top: 1px solid var(--fajma-gray-200);
+  background: var(--fajma-gray-50);
+}
+
+.more-actions-btn {
+  color: var(--fajma-gray-600);
+}
+
+.more-actions-btn:hover {
+  color: var(--fajma-primary);
+  background: rgba(102, 187, 106, 0.1);
+}
+
+/* ===== ÉTATS DE CHARGEMENT ET VIDE ===== */
 .loading-section,
 .empty-section {
-  margin: 2rem 0;
+  margin: var(--fajma-spacing-xl) 0;
 }
 
 .loading-card,
 .empty-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
 }
 
 .loading-content,
@@ -223,51 +343,52 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding: 2rem;
+  gap: var(--fajma-spacing-md);
+  padding: var(--fajma-spacing-xl);
 }
 
 .loading-icon,
 .empty-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
-  color: #6c757d;
-  margin-bottom: 1rem;
+  font-size: 4rem !important;
+  width: 4rem !important;
+  height: 4rem !important;
+  color: var(--fajma-gray-400);
+  margin-bottom: var(--fajma-spacing-md);
+}
+
+.loading-icon {
+  animation: spin 2s linear infinite;
+}
+
+.empty-icon {
+  animation: pulse 2s infinite;
+}
+
+.loading-content h3,
+.empty-content h3 {
+  color: var(--fajma-gray-700);
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 .loading-content p,
 .empty-content p {
-  color: #6c757d;
-  margin: 0.5rem 0;
+  color: var(--fajma-gray-600);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 400px;
 }
 
-.empty-content h3 {
-  color: #495057;
-  margin: 0.5rem 0;
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 768px) {
-  .users-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  
-  .table-container {
-    font-size: 12px;
-  }
-  
-  .user-card {
-    margin: 0 0.5rem;
-  }
+.add-user-empty {
+  margin-top: var(--fajma-spacing-md);
 }
 
 /* ===== ANIMATIONS ===== */
-@keyframes fadeIn {
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -275,29 +396,78 @@
   }
 }
 
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
 .user-card,
 .loading-card,
 .empty-card {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeInUp 0.4s ease-out;
 }
 
-/* ===== COULEURS DES CHIPS ===== */
-.mat-mdc-chip.mat-primary {
-  background-color: #198754;
-  color: white;
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 1024px) {
+  .users-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--fajma-spacing-md);
+  }
 }
 
-.mat-mdc-chip.mat-accent {
-  background-color: #fd7e14;
-  color: white;
+@media (max-width: 768px) {
+  .users-grid {
+    grid-template-columns: 1fr;
+    gap: var(--fajma-spacing-md);
+  }
+
+  .table-container {
+    font-size: 0.8rem;
+  }
+
+  .user-card {
+    margin: 0 var(--fajma-spacing-xs);
+  }
+
+  .users-table .mat-mdc-header-cell {
+    font-size: 0.8rem;
+    padding: var(--fajma-spacing-sm);
+  }
+
+  .card-action-buttons {
+    flex-direction: column;
+    gap: var(--fajma-spacing-sm);
+  }
 }
 
-.mat-mdc-chip.mat-warn {
-  background-color: #dc3545;
-  color: white;
+@media (max-width: 480px) {
+  .user-list-container {
+    margin-top: var(--fajma-spacing-md);
+  }
+
+  .users-grid {
+    gap: var(--fajma-spacing-sm);
+  }
+
+  .info-row {
+    font-size: 0.8rem;
+  }
+
+  .user-card-info {
+    margin: var(--fajma-spacing-sm) 0;
+  }
 }
 
-.mat-mdc-chip.mat-basic {
-  background-color: #6c757d;
-  color: white;
+/* ===== ACCESSIBILITÉ ===== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

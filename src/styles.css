@@ -1,14 +1,14 @@
-/* src/styles.css - Thème Global Fajma */
+/* src/styles.css - Thème Global Fajma - Version Vert Clair */
 
 /* Thème personnalisé Fajma basé sur votre logo */
 
-/* Variables CSS personnalisées Fajma basées sur votre logo */
+/* Variables CSS personnalisées Fajma - Version Vert Clair */
 :root {
-  /* Couleurs principales du logo Fajma */
-  --fajma-primary: #2E7D32;        /* Vert des mains protectrices */
-  --fajma-primary-light: #66BB6A;
-  --fajma-primary-dark: #1B5E20;
-  --fajma-accent: #D32F2F;         /* Rouge de la croix médicale */
+  /* Couleurs principales du logo Fajma - Version Vert Clair */
+  --fajma-primary: #66BB6A;        /* Vert clair principal (ancien vert foncé) */
+  --fajma-primary-light: #81C784;  /* Vert encore plus clair */
+  --fajma-primary-dark: #4CAF50;    /* Vert moyen (ancien vert clair) */
+  --fajma-accent: #D32F2F;         /* Rouge de la croix médicale (inchangé) */
   --fajma-accent-light: #EF5350;
   --fajma-accent-dark: #B71C1C;
 
@@ -25,11 +25,11 @@
   --fajma-gray-800: #424242;
   --fajma-gray-900: #212121;
 
-  /* Ombres Fajma - inspirées du logo protecteur */
-  --fajma-shadow-light: 0 2px 4px rgba(46, 125, 50, 0.1);
-  --fajma-shadow-medium: 0 4px 12px rgba(46, 125, 50, 0.15);
-  --fajma-shadow-strong: 0 8px 24px rgba(46, 125, 50, 0.2);
-  --fajma-shadow-protective: 0 6px 20px rgba(46, 125, 50, 0.12);
+  /* Ombres Fajma - adaptées au vert clair */
+  --fajma-shadow-light: 0 2px 4px rgba(102, 187, 106, 0.1);
+  --fajma-shadow-medium: 0 4px 12px rgba(102, 187, 106, 0.15);
+  --fajma-shadow-strong: 0 8px 24px rgba(102, 187, 106, 0.2);
+  --fajma-shadow-protective: 0 6px 20px rgba(102, 187, 106, 0.12);
 
   /* Espacements */
   --fajma-spacing-xs: 4px;
@@ -173,11 +173,11 @@ html, body {
 }
 
 .mat-list-item:hover {
-  background: rgba(46, 125, 50, 0.08) !important;
+  background: rgba(102, 187, 106, 0.08) !important;
 }
 
 .mat-list-item.active-link {
-  background: rgba(46, 125, 50, 0.12) !important;
+  background: rgba(102, 187, 106, 0.12) !important;
   color: var(--fajma-primary) !important;
   border-left: 4px solid var(--fajma-primary);
   font-weight: 500;

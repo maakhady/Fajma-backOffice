@@ -1,1 +1,97 @@
-<p>login works!</p>
+<div class="login-container">
+  <div class="login-card">
+    <!-- Header avec logo -->
+    <div class="login-header">
+      <div class="logo-container">
+        <img src="fajmalogo0back.png" alt="FAJMA Logo" class="logo">
+      </div>
+      <h1 class="welcome-title">Espace Administrateur</h1>
+      <p class="welcome-subtitle">Connectez-vous à votre tableau de bord</p>
+    </div>
+
+    <!-- Formulaire de connexion -->
+    <form class="login-form" (ngSubmit)="onLogin()" #loginForm="ngForm" novalidate>
+      <div class="form-group">
+        <label for="email" class="form-label">
+          <span class="icon-email"></span>
+          Adresse email
+        </label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-input"
+          [(ngModel)]="loginData.email"
+          placeholder="Entrez votre adresse email"
+          required
+          #emailInput="ngModel">
+        <div class="input-error" *ngIf="emailInput.invalid && emailInput.touched">
+          Email requis et valide
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">
+          <span class="icon-lock"></span>
+          Mot de passe
+        </label>
+        <div class="password-input-container">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            name="password"
+            class="form-input"
+            [(ngModel)]="loginData.password"
+            placeholder="Entrez votre mot de passe"
+            required
+            #passwordInput="ngModel">
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()">
+            <span [class]="showPassword ? 'icon-eye-off' : 'icon-eye'"></span>
+          </button>
+        </div>
+        <div class="input-error" *ngIf="passwordInput.invalid && passwordInput.touched">
+          Mot de passe requis
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="checkbox-container">
+          <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe">
+          <span class="checkmark"></span>
+          Se souvenir de moi
+        </label>
+        <a href="#" (click)="goToForgotPassword($event)" class="forgot-password">Mot de passe oublié ?</a>
+      </div>
+
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="loginForm.invalid || isLoading"
+        [class.loading]="isLoading">
+        <span *ngIf="!isLoading">Se connecter</span>
+        <span *ngIf="isLoading" class="loading-spinner"></span>
+      </button>
+
+      <div class="error-message" *ngIf="errorMessage">
+        <span class="icon-alert"></span>
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <p>&copy; 2025 FAJMA - Plateforme de téléconsultation médicale</p>
+      <p class="tagline">La santé à portée de main</p>
+    </div>
+  </div>
+
+  <!-- Arrière-plan décoratif -->
+  <div class="background-decoration">
+    <div class="decoration-circle circle-1"></div>
+    <div class="decoration-circle circle-2"></div>
+    <div class="decoration-circle circle-3"></div>
+  </div>
+</div>

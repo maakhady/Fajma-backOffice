@@ -1,18 +1,18 @@
-<!-- src/app/features/users/users.component.html -->
+<!-- src/app/features/users/users.component.html - VERSION DASHBOARD HOMOGÉNÉISÉE -->
 <div class="users-container">
-  <!-- En-tête de Page -->
+  <!-- En-tête de Page style Dashboard -->
   <div class="page-header">
     <div class="header-content">
       <div class="header-text">
         <h1 class="page-title">Gestion des Utilisateurs</h1>
-        <p class="page-subtitle">Gérez les utilisateurs de votre plateforme Fajma</p>
+        <p class="page-subtitle">Gérez efficacement les utilisateurs de votre plateforme Fajma</p>
       </div>
       <div class="header-actions">
-        <button mat-raised-button color="primary" class="add-user-btn" (click)="addUser()">
+        <button mat-raised-button color="primary" class="fajma-btn-primary add-user-btn" (click)="addUser()">
           <mat-icon>person_add</mat-icon>
           Nouvel Utilisateur
         </button>
-        <button mat-button (click)="refreshData()" [disabled]="isLoading">
+        <button mat-raised-button (click)="refreshData()" [disabled]="isLoading" class="refresh-btn">
           <mat-icon>refresh</mat-icon>
           Actualiser
         </button>
@@ -20,85 +20,109 @@
     </div>
   </div>
 
-  <!-- Statistiques Rapides -->
+  <!-- Statistiques Rapides style Dashboard -->
   <div class="stats-section">
     <div class="stats-grid">
-      <mat-card class="stat-card stat-primary">
-        <mat-card-content>
-          <div class="stat-content">
+      <mat-card class="fajma-card stat-card">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
             <div class="stat-info">
-              <h3>{{ userStats.total | number }}</h3>
-              <p>Total Utilisateurs</p>
+              <h3 class="stat-value">{{ userStats.total | number }}</h3>
+              <p class="stat-title">Total Utilisateurs</p>
             </div>
-            <mat-icon class="stat-icon">people</mat-icon>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">people</mat-icon>
+            </div>
           </div>
-          <div class="stat-details">
-            <span class="stat-detail active">{{ userStats.active }} actifs</span>
-            <span class="stat-detail inactive">{{ userStats.inactive }} inactifs</span>
+          <div class="stat-footer">
+            <div class="stat-details">
+              <span class="stat-detail active">
+                <mat-icon class="detail-icon">check_circle</mat-icon>
+                {{ userStats.active }} actifs
+              </span>
+              <span class="stat-detail inactive">
+                <mat-icon class="detail-icon">cancel</mat-icon>
+                {{ userStats.inactive }} inactifs
+              </span>
+            </div>
           </div>
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="stat-card stat-success">
-        <mat-card-content>
-          <div class="stat-content">
+      <mat-card class="fajma-card stat-card stat-success">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
             <div class="stat-info">
-              <h3>{{ userStats.newThisMonth | number }}</h3>
-              <p>Nouveaux ce mois</p>
+              <h3 class="stat-value">{{ userStats.newThisMonth | number }}</h3>
+              <p class="stat-title">Nouveaux ce mois</p>
             </div>
-            <mat-icon class="stat-icon">person_add</mat-icon>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">person_add</mat-icon>
+            </div>
           </div>
-          <div class="stat-change positive">
-            <mat-icon>trending_up</mat-icon>
-            <span>+15% vs mois dernier</span>
+          <div class="stat-footer">
+            <div class="stat-change positive">
+              <mat-icon class="change-icon">trending_up</mat-icon>
+              <span class="change-text">+15% vs mois dernier</span>
+            </div>
           </div>
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="stat-card stat-warning">
-        <mat-card-content>
-          <div class="stat-content">
+      <mat-card class="fajma-card stat-card stat-warning">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
             <div class="stat-info">
-              <h3>{{ userStats.suspended | number }}</h3>
-              <p>Utilisateurs Suspendus</p>
+              <h3 class="stat-value">{{ userStats.suspended | number }}</h3>
+              <p class="stat-title">Utilisateurs Suspendus</p>
             </div>
-            <mat-icon class="stat-icon">block</mat-icon>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">block</mat-icon>
+            </div>
           </div>
-          <div class="stat-change negative">
-            <mat-icon>trending_down</mat-icon>
-            <span>-3% ce mois</span>
+          <div class="stat-footer">
+            <div class="stat-change negative">
+              <mat-icon class="change-icon">trending_down</mat-icon>
+              <span class="change-text">-3% ce mois</span>
+            </div>
           </div>
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="stat-card stat-info">
-        <mat-card-content>
-          <div class="stat-content">
+      <mat-card class="fajma-card stat-card stat-info">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
             <div class="stat-info">
-              <h3>{{ formatCurrency(userStats.totalBalance) }}</h3>
-              <p>Solde Total</p>
+              <h3 class="stat-value">{{ formatCurrency(userStats.totalBalance) }}</h3>
+              <p class="stat-title">Solde Total</p>
             </div>
-            <mat-icon class="stat-icon">account_balance_wallet</mat-icon>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">account_balance_wallet</mat-icon>
+            </div>
           </div>
-          <div class="stat-change positive">
-            <mat-icon>trending_up</mat-icon>
-            <span>+8% ce mois</span>
+          <div class="stat-footer">
+            <div class="stat-change positive">
+              <mat-icon class="change-icon">trending_up</mat-icon>
+              <span class="change-text">+8% ce mois</span>
+            </div>
           </div>
         </mat-card-content>
       </mat-card>
     </div>
   </div>
 
-  <!-- Barre d'Outils -->
-  <mat-card class="toolbar-card">
-    <mat-card-content>
+  <!-- Barre d'Outils style Dashboard -->
+  <mat-card class="fajma-card toolbar-card">
+    <mat-card-content class="fajma-card-content">
       <div class="toolbar-content">
-        <!-- Recherche -->
+        <!-- Section Recherche -->
         <div class="search-section">
           <form [formGroup]="searchForm" class="search-form">
             <mat-form-field appearance="outline" class="search-field">
               <mat-label>Rechercher un utilisateur...</mat-label>
-              <input matInput formControlName="searchTerm" placeholder="Nom, email, téléphone">
+              <input matInput formControlName="searchTerm"
+                     placeholder="Nom, email, téléphone"
+                     autocomplete="off">
               <mat-icon matSuffix>search</mat-icon>
             </mat-form-field>
           </form>
@@ -106,44 +130,73 @@
 
         <!-- Actions de groupe -->
         <div class="bulk-actions" *ngIf="selectedUsers.length > 0">
-          <span class="selected-count">{{ selectedUsers.length }} sélectionné(s)</span>
-          <button mat-button color="primary" (click)="bulkActivate()">
-            <mat-icon>check_circle</mat-icon>
-            Activer
-          </button>
-          <button mat-button color="warn" (click)="bulkSuspend()">
-            <mat-icon>block</mat-icon>
-            Suspendre
-          </button>
-          <button mat-button color="warn" (click)="bulkDelete()">
-            <mat-icon>delete</mat-icon>
-            Supprimer
-          </button>
+          <div class="bulk-actions-info">
+            <mat-icon class="bulk-icon">checklist</mat-icon>
+            <span class="selected-count">{{ selectedUsers.length }} sélectionné(s)</span>
+          </div>
+          <div class="bulk-actions-buttons">
+            <button mat-raised-button color="primary" (click)="bulkActivate()"
+                    matTooltip="Activer les utilisateurs sélectionnés">
+              <mat-icon>check_circle</mat-icon>
+              Activer
+            </button>
+            <button mat-raised-button color="accent" (click)="bulkSuspend()"
+                    matTooltip="Suspendre les utilisateurs sélectionnés">
+              <mat-icon>block</mat-icon>
+              Suspendre
+            </button>
+            <button mat-raised-button color="warn" (click)="bulkDelete()"
+                    matTooltip="Supprimer les utilisateurs sélectionnés">
+              <mat-icon>delete</mat-icon>
+              Supprimer
+            </button>
+          </div>
         </div>
 
         <!-- Outils de vue -->
         <div class="view-tools">
-          <button mat-icon-button (click)="toggleFilters()" matTooltip="Filtres">
-            <mat-icon [color]="showFilters ? 'primary' : ''">filter_list</mat-icon>
+          <button mat-raised-button
+                  [color]="showFilters ? 'primary' : ''"
+                  (click)="toggleFilters()"
+                  matTooltip="Afficher/masquer les filtres">
+            <mat-icon>filter_list</mat-icon>
+            Filtres
           </button>
-          <button mat-icon-button (click)="toggleViewMode()" matTooltip="Changer de vue">
+          <button mat-raised-button
+                  [color]="viewMode === 'cards' ? 'primary' : ''"
+                  (click)="toggleViewMode()"
+                  matTooltip="Changer de vue (tableau/cartes)">
             <mat-icon>{{ viewMode === 'table' ? 'view_module' : 'view_list' }}</mat-icon>
+            {{ viewMode === 'table' ? 'Cartes' : 'Tableau' }}
           </button>
-          <button mat-icon-button (click)="exportUsers()" matTooltip="Exporter">
+          <button mat-raised-button
+                  (click)="exportUsers()"
+                  [disabled]="isLoading"
+                  matTooltip="Exporter la liste des utilisateurs">
             <mat-icon>file_download</mat-icon>
+            Exporter
           </button>
         </div>
       </div>
 
-      <!-- Filtres Avancés -->
+      <!-- Filtres Avancés style Dashboard -->
       <div class="filters-section" *ngIf="showFilters">
+        <div class="filters-header">
+          <h4>Filtres Avancés</h4>
+          <button mat-icon-button (click)="toggleFilters()" matTooltip="Fermer">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
         <form [formGroup]="filterForm" class="filters-form">
           <div class="filters-grid">
             <mat-form-field appearance="outline">
               <mat-label>Statut</mat-label>
               <mat-select formControlName="status">
                 <mat-option *ngFor="let status of statusOptions" [value]="status">
-                  {{ status }}
+                  <div class="select-option">
+                    <mat-icon>{{ status === 'Actif' ? 'check_circle' : status === 'Inactif' ? 'cancel' : 'list' }}</mat-icon>
+                    <span>{{ status }}</span>
+                  </div>
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -152,7 +205,10 @@
               <mat-label>Rôle</mat-label>
               <mat-select formControlName="role">
                 <mat-option *ngFor="let role of roleOptions" [value]="role">
-                  {{ role }}
+                  <div class="select-option">
+                    <mat-icon>{{ role === 'admin' ? 'admin_panel_settings' : role === 'medecin' ? 'local_hospital' : role === 'prestataire' ? 'business' : 'person' }}</mat-icon>
+                    <span>{{ role | titlecase }}</span>
+                  </div>
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -161,7 +217,10 @@
               <mat-label>Ville</mat-label>
               <mat-select formControlName="city">
                 <mat-option *ngFor="let city of cityOptions" [value]="city">
-                  {{ city }}
+                  <div class="select-option">
+                    <mat-icon>location_on</mat-icon>
+                    <span>{{ city }}</span>
+                  </div>
                 </mat-option>
               </mat-select>
             </mat-form-field>
@@ -179,15 +238,17 @@
               <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
               <mat-datepicker #toPicker></mat-datepicker>
             </mat-form-field>
+          </div>
 
-            <div class="filter-actions">
-              <button mat-button color="primary" type="button">
-                Appliquer
-              </button>
-              <button mat-button type="button" (click)="clearFilters()">
-                Effacer
-              </button>
-            </div>
+          <div class="filter-actions">
+            <button mat-raised-button color="primary" type="button" class="fajma-btn-primary">
+              <mat-icon>search</mat-icon>
+              Appliquer les filtres
+            </button>
+            <button mat-raised-button type="button" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Effacer tout
+            </button>
           </div>
         </form>
       </div>

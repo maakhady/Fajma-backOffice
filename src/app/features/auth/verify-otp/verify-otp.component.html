@@ -1,0 +1,176 @@
+<div class="verify-otp-container">
+  <div class="verify-otp-card">
+    <!-- Header avec logo -->
+    <div class="verify-otp-header">
+      <div class="logo-container">
+        <img src="fajmalogo0back.png" alt="FAJMA Logo" class="logo">
+      </div>
+
+      <div class="security-icon">
+        <span class="icon-shield"></span>
+      </div>
+
+      <h1 class="welcome-title">Vérification de sécurité</h1>
+      <p class="welcome-subtitle">
+        Nous avons envoyé un code de vérification à<br>
+        <strong>{{ getMaskedEmail() }}</strong>
+      </p>
+    </div>
+
+    <!-- Formulaire OTP -->
+    <div class="verify-otp-form">
+      <div class="otp-instruction">
+        <p>Saisissez le code à 6 chiffres reçu par email</p>
+      </div>
+
+      <div class="otp-inputs-container">
+        <input
+          #otpInput
+          type="text"
+          class="otp-input"
+          maxlength="1"
+          [(ngModel)]="otpData.digit1"
+          (input)="onOtpInput($event, 0)"
+          (keydown)="onOtpKeydown($event, 0)"
+          (paste)="onOtpPaste($event)"
+          [disabled]="isLoading"
+          autocomplete="off">
+
+        <input
+          #otpInput
+          type="text"
+          class="otp-input"
+          maxlength="1"
+          [(ngModel)]="otpData.digit2"
+          (input)="onOtpInput($event, 1)"
+          (keydown)="onOtpKeydown($event, 1)"
+          [disabled]="isLoading"
+          autocomplete="off">
+
+        <input
+          #otpInput
+          type="text"
+          class="otp-input"
+          maxlength="1"
+          [(ngModel)]="otpData.digit3"
+          (input)="onOtpInput($event, 2)"
+          (keydown)="onOtpKeydown($event, 2)"
+          [disabled]="isLoading"
+          autocomplete="off">
+
+        <input
+          #otpInput
+          type="text"
+          class="otp-input"
+          maxlength="1"
+          [(ngModel)]="otpData.digit4"
+          (input)="onOtpInput($event, 3)"
+          (keydown)="onOtpKeydown($event, 3)"
+          [disabled]="isLoading"
+          autocomplete="off">
+
+        <input
+          #otpInput
+          type="text"
+          class="otp-input"
+          maxlength="1"
+          [(ngModel)]="otpData.digit5"
+          (input)="onOtpInput($event, 4)"
+          (keydown)="onOtpKeydown($event, 4)"
+          [disabled]="isLoading"
+          autocomplete="off">
+
+        <input
+          #otpInput
+          type="text"
+          class="otp-input"
+          maxlength="1"
+          [(ngModel)]="otpData.digit6"
+          (input)="onOtpInput($event, 5)"
+          (keydown)="onOtpKeydown($event, 5)"
+          [disabled]="isLoading"
+          autocomplete="off">
+      </div>
+
+      <!-- Messages d'erreur et de succès -->
+      <div class="error-message" *ngIf="errorMessage">
+        <span class="icon-alert"></span>
+        {{ errorMessage }}
+      </div>
+
+      <div class="success-message" *ngIf="successMessage">
+        <span class="icon-check"></span>
+        {{ successMessage }}
+      </div>
+
+      <!-- Bouton de vérification -->
+      <button
+        type="button"
+        class="verify-button"
+        (click)="verifyOtp()"
+        [disabled]="!isOtpComplete() || isLoading"
+        [class.loading]="isLoading">
+        <span *ngIf="!isLoading">Vérifier le code</span>
+        <span *ngIf="isLoading" class="loading-spinner"></span>
+      </button>
+    </div>
+
+    <!-- Section de renvoi -->
+    <div class="resend-section">
+      <p class="resend-text">Vous n'avez pas reçu le code ?</p>
+
+      <div *ngIf="!canResend" class="resend-timer">
+        <span class="icon-clock"></span>
+        Renvoyer dans {{ getFormattedTime() }}
+      </div>
+
+      <button
+        *ngIf="canResend"
+        type="button"
+        class="resend-button"
+        (click)="resendOtp()"
+        [disabled]="isLoading">
+        <span class="icon-refresh"></span>
+        Renvoyer le code
+      </button>
+    </div>
+
+    <!-- Actions de navigation -->
+    <div class="verify-otp-actions">
+      <button
+        type="button"
+        class="back-button"
+        (click)="goBackToForgotPassword()">
+        <span class="icon-arrow-left"></span>
+        Modifier l'adresse email
+      </button>
+    </div>
+
+
+     <div class="verify-otp-actions">
+      <button
+        type="button"
+        class="back-button"
+        (click)="goToResetPassword()">
+        <span class="icon-arrow-left"></span>
+        Réinitialiser le mot de passe
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="verify-otp-footer">
+      <p>&copy; 2025 FAJMA - Plateforme de téléconsultation médicale</p>
+      <p class="security-notice">
+        <span class="icon-lock"></span>
+        Vos données sont protégées et sécurisées
+      </p>
+    </div>
+  </div>
+
+  <!-- Arrière-plan décoratif -->
+  <div class="background-decoration">
+    <div class="decoration-circle circle-1"></div>
+    <div class="decoration-circle circle-2"></div>
+    <div class="decoration-circle circle-3"></div>
+  </div>
+</div>

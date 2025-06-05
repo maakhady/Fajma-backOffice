@@ -1,0 +1,375 @@
+<!-- src/app/features/cards/components/card-form/card-form.component.html - VERSION CORRIGÉE -->
+<div class="card-form-container fajma-modal">
+  <!-- En-tête du formulaire -->
+  <div class="form-header fajma-header">
+    <div class="header-content">
+      <div class="header-icon-container">
+        <mat-icon class="header-icon">{{ formIcon }}</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2 class="form-title">{{ formTitle }}</h2>
+        <p class="form-subtitle">{{ formSubtitle }}</p>
+      </div>
+    </div>
+
+    <div class="header-actions" *ngIf="dialogRef">
+      <button mat-icon-button (click)="onCancel()" class="close-btn" matTooltip="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <mat-progress-bar mode="indeterminate" class="fajma-progress"></mat-progress-bar>
+    <div class="loading-content">
+      <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+      <p>Chargement des données...</p>
+    </div>
+  </div>
+
+  <!-- Formulaire principal -->
+  <form [formGroup]="cardForm" (ngSubmit)="onSubmit()" class="card-form" *ngIf="!isLoading">
+    <div class="form-content fajma-content">
+
+      <!-- Section 1: Informations utilisateur -->
+      <mat-card class="fajma-card form-section">
+        <mat-card-header class="fajma-card-header">
+          <div class="header-icon-container">
+            <mat-icon class="header-icon">person</mat-icon>
+          </div>
+          <mat-card-title>Porteur de la carte</mat-card-title>
+          <mat-card-subtitle>Sélectionnez l'utilisateur pour cette carte</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="fajma-card-content">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Rechercher un utilisateur</mat-label>
+              <mat-icon matPrefix>search</mat-icon>
+              <input matInput
+                     formControlName="user_search"
+                     placeholder="Tapez le nom ou email de l'utilisateur"
+                     [matAutocomplete]="userAutocomplete">
+              <button matSuffix mat-icon-button type="button"
+                      (click)="cardForm.patchValue({user_search: '', user_id: null})"
+                      matTooltip="Effacer la sélection">
+                <mat-icon>clear</mat-icon>
+              </button>
+              <mat-autocomplete #userAutocomplete="matAutocomplete" [displayWith]="getUserDisplayName.bind(this)">
+                <mat-option *ngFor="let user of filteredUsers | async"
+                           [value]="user"
+                           (onSelectionChange)="onUserSelected(user)">
+                  <div class="user-option">
+                    <div class="user-avatar">
+                      <span class="avatar-initials">{{ user.first_name[0] }}{{ user.last_name[0] }}</span>
+                    </div>
+                    <div class="user-info">
+                      <span class="user-name">{{ getUserDisplayName(user) }}</span>
+                      <span class="user-email">{{ user.email }}</span>
+                    </div>
+                  </div>
+                </mat-option>
+              </mat-autocomplete>
+              <mat-error *ngIf="hasError('user_id')">{{ getErrorMessage('user_id') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Section 2: Informations de la carte -->
+      <mat-card class="fajma-card form-section">
+        <mat-card-header class="fajma-card-header">
+          <div class="header-icon-container">
+            <mat-icon class="header-icon">credit_card</mat-icon>
+          </div>
+          <mat-card-title>Informations de la carte</mat-card-title>
+          <mat-card-subtitle>Configuration de base de la carte</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="fajma-card-content">
+          <div class="form-grid">
+            <!-- Numéro de carte -->
+            <mat-form-field appearance="outline" class="card-number-field">
+              <mat-label>Numéro de carte</mat-label>
+              <mat-icon matPrefix>badge</mat-icon>
+              <input matInput
+                     formControlName="card_number"
+                     placeholder="FAJMA123456"
+                     maxlength="11">
+              <button matSuffix mat-icon-button type="button"
+                      (click)="generateNewCardNumber()"
+                      matTooltip="Générer un nouveau numéro">
+                <mat-icon>refresh</mat-icon>
+              </button>
+              <mat-error *ngIf="hasError('card_number')">{{ getErrorMessage('card_number') }}</mat-error>
+            </mat-form-field>
+
+            <!-- Type de carte -->
+            <mat-form-field appearance="outline">
+              <mat-label>Type de carte</mat-label>
+              <mat-select formControlName="type_card" (selectionChange)="onCardTypeChange()">
+                <mat-option *ngFor="let type of cardTypes" [value]="type.value">
+                  <div class="type-option">
+                    <mat-icon class="type-icon">{{ type.icon }}</mat-icon>
+                    <span>{{ type.label }}</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="hasError('type_card')">{{ getErrorMessage('type_card') }}</mat-error>
+            </mat-form-field>
+
+            <!-- Statut -->
+            <mat-form-field appearance="outline">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let status of cardStatuses" [value]="status.value">
+                  <div class="status-option">
+                    <mat-icon class="status-icon" [ngClass]="'text-' + status.color">{{ status.icon }}</mat-icon>
+                    <span>{{ status.label }}</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="hasError('status')">{{ getErrorMessage('status') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Section 3: Informations financières -->
+      <mat-card class="fajma-card form-section">
+        <mat-card-header class="fajma-card-header">
+          <div class="header-icon-container">
+            <mat-icon class="header-icon">account_balance_wallet</mat-icon>
+          </div>
+          <mat-card-title>Informations financières</mat-card-title>
+          <mat-card-subtitle>Solde et limites de la carte</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="fajma-card-content">
+          <div class="form-grid">
+            <!-- Solde initial -->
+            <mat-form-field appearance="outline">
+              <mat-label>Solde initial</mat-label>
+              <mat-icon matPrefix>account_balance_wallet</mat-icon>
+              <input matInput
+                     type="number"
+                     formControlName="balance"
+                     placeholder="0"
+                     min="0"
+                     step="1000">
+              <span matSuffix>FCFA</span>
+              <mat-error *ngIf="hasError('balance')">{{ getErrorMessage('balance') }}</mat-error>
+            </mat-form-field>
+
+            <!-- Limite de crédit -->
+            <mat-form-field appearance="outline">
+              <mat-label>Limite de crédit</mat-label>
+              <mat-icon matPrefix>trending_up</mat-icon>
+              <input matInput
+                     type="number"
+                     formControlName="credit_limit"
+                     placeholder="1000"
+                     min="0"
+                     step="100">
+              <span matSuffix>FCFA</span>
+              <mat-error *ngIf="hasError('credit_limit')">{{ getErrorMessage('credit_limit') }}</mat-error>
+            </mat-form-field>
+
+            <!-- Limite journalière -->
+            <mat-form-field appearance="outline">
+              <mat-label>Limite journalière</mat-label>
+              <mat-icon matPrefix>today</mat-icon>
+              <input matInput
+                     type="number"
+                     formControlName="daily_limit"
+                     placeholder="500"
+                     min="0"
+                     step="50">
+              <span matSuffix>FCFA</span>
+              <mat-error *ngIf="hasError('daily_limit')">{{ getErrorMessage('daily_limit') }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Bouton pour définir les limites par défaut -->
+          <div class="form-actions-inline">
+            <button mat-stroked-button type="button" (click)="setDefaultLimits()">
+              <mat-icon>tune</mat-icon>
+              Limites par défaut
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Section 4: Dates et validité -->
+      <mat-card class="fajma-card form-section">
+        <mat-card-header class="fajma-card-header">
+          <div class="header-icon-container">
+            <mat-icon class="header-icon">schedule</mat-icon>
+          </div>
+          <mat-card-title>Dates et validité</mat-card-title>
+          <mat-card-subtitle>Période de validité de la carte</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="fajma-card-content">
+          <div class="form-grid">
+            <!-- Date d'émission -->
+            <mat-form-field appearance="outline">
+              <mat-label>Date d'émission</mat-label>
+              <mat-icon matPrefix>event</mat-icon>
+              <input matInput
+                     type="date"
+                     formControlName="issued_at">
+              <mat-error *ngIf="hasError('issued_at')">{{ getErrorMessage('issued_at') }}</mat-error>
+            </mat-form-field>
+
+            <!-- Date d'expiration -->
+            <mat-form-field appearance="outline">
+              <mat-label>Date d'expiration</mat-label>
+              <mat-icon matPrefix>event_busy</mat-icon>
+              <input matInput
+                     type="date"
+                     formControlName="expires_at">
+              <mat-error *ngIf="hasError('expires_at')">{{ getErrorMessage('expires_at') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Section 5: Options et fonctionnalités -->
+      <mat-card class="fajma-card form-section">
+        <mat-card-header class="fajma-card-header">
+          <div class="header-icon-container">
+            <mat-icon class="header-icon">settings</mat-icon>
+          </div>
+          <mat-card-title>Options et fonctionnalités</mat-card-title>
+          <mat-card-subtitle>Configuration avancée de la carte</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="fajma-card-content">
+          <div class="options-grid">
+            <!-- Sans contact -->
+            <div class="option-item">
+              <mat-checkbox formControlName="is_contactless" color="primary">
+                <div class="checkbox-content">
+                  <div class="checkbox-label">
+                    <mat-icon class="option-icon">contactless</mat-icon>
+                    <span>Paiement sans contact</span>
+                  </div>
+                  <p class="checkbox-description">Permet les paiements sans contact</p>
+                </div>
+              </mat-checkbox>
+            </div>
+
+            <!-- International -->
+            <div class="option-item">
+              <mat-checkbox formControlName="is_international" color="primary">
+                <div class="checkbox-content">
+                  <div class="checkbox-label">
+                    <mat-icon class="option-icon">public</mat-icon>
+                    <span>Utilisation internationale</span>
+                  </div>
+                  <p class="checkbox-description">Autorise les transactions à l'étranger</p>
+                </div>
+              </mat-checkbox>
+            </div>
+
+            <!-- Code PIN -->
+            <div class="option-item">
+              <mat-checkbox formControlName="pin_enabled" color="primary">
+                <div class="checkbox-content">
+                  <div class="checkbox-label">
+                    <mat-icon class="option-icon">pin</mat-icon>
+                    <span>Code PIN activé</span>
+                  </div>
+                  <p class="checkbox-description">Require un code PIN pour les transactions</p>
+                </div>
+              </mat-checkbox>
+            </div>
+
+            <!-- Notifications -->
+            <div class="option-item">
+              <mat-checkbox formControlName="notifications_enabled" color="primary">
+                <div class="checkbox-content">
+                  <div class="checkbox-label">
+                    <mat-icon class="option-icon">notifications</mat-icon>
+                    <span>Notifications activées</span>
+                  </div>
+                  <p class="checkbox-description">Envoie des notifications pour chaque transaction</p>
+                </div>
+              </mat-checkbox>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Section 6: Notes et commentaires -->
+      <mat-card class="fajma-card form-section">
+        <mat-card-header class="fajma-card-header">
+          <div class="header-icon-container">
+            <mat-icon class="header-icon">notes</mat-icon>
+          </div>
+          <mat-card-title>Notes et commentaires</mat-card-title>
+          <mat-card-subtitle>Informations supplémentaires (optionnel)</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="fajma-card-content">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Notes</mat-label>
+            <textarea matInput
+                      formControlName="notes"
+                      placeholder="Ajoutez des notes ou commentaires sur cette carte..."
+                      rows="4"
+                      maxlength="500"></textarea>
+            <mat-hint align="end">{{ (cardForm.get('notes')?.value?.length || 0) }}/500</mat-hint>
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Actions du formulaire -->
+    <div class="form-actions fajma-actions">
+      <div class="action-buttons">
+        <div class="secondary-actions">
+          <button mat-raised-button type="button" (click)="onCancel()" class="cancel-action">
+            <mat-icon>close</mat-icon>
+            Annuler
+          </button>
+        </div>
+
+        <div class="primary-actions">
+          <button mat-raised-button
+                  color="primary"
+                  type="submit"
+                  [disabled]="cardForm.invalid || isSubmitting"
+                  class="submit-action">
+            <mat-icon *ngIf="!isSubmitting">{{ formIcon }}</mat-icon>
+            <mat-progress-spinner *ngIf="isSubmitting"
+                                  diameter="20"
+                                  mode="indeterminate">
+            </mat-progress-spinner>
+            <span *ngIf="!isSubmitting">{{ submitButtonText }}</span>
+            <span *ngIf="isSubmitting">Sauvegarde...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Aperçu de la carte (optionnel) -->
+  <div class="card-preview" *ngIf="getCardNumber() && cardForm.get('type_card')?.value">
+    <h3>Aperçu de la carte</h3>
+    <div class="preview-card" [ngClass]="'preview-' + cardForm.get('type_card')?.value">
+      <div class="preview-header">
+        <div class="preview-type">
+          <mat-icon>{{ getSelectedCardTypeIcon() }}</mat-icon>
+          <span>{{ getSelectedCardTypeLabel() }}</span>
+        </div>
+        <div class="preview-chip" *ngIf="isPhysicalCard()"></div>
+      </div>
+      <div class="preview-number">
+        {{ formatCardNumberForPreview(getCardNumber()) }}
+      </div>
+      <div class="preview-holder" *ngIf="getUserSearchValue()">
+        {{ getUserSearchValue() }}
+      </div>
+      <div class="preview-expiry" *ngIf="getExpiresAtValue()">
+        {{ getExpiresAtValue() | date:'MM/yy' }}
+      </div>
+    </div>
+  </div>
+</div>

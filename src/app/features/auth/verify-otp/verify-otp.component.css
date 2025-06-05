@@ -1,0 +1,645 @@
+/* Variables CSS héritées */
+:host {
+  --primary-color: #4CAF50;
+  --primary-dark: #45a049;
+  --secondary-color: #2E7D32;
+  --accent-color: #81C784;
+  --success-color: #4CAF50;
+  --background-color: #f5f7fa;
+  --card-background: #ffffff;
+  --text-primary: #2c3e50;
+  --text-secondary: #7f8c8d;
+  --error-color: #e74c3c;
+  --warning-color: #f39c12;
+  --border-color: #e1e8ed;
+  --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+  --shadow-medium: 0 8px 25px rgba(0, 0, 0, 0.15);
+  --border-radius: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset et base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Container principal */
+.verify-otp-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 25%, #2E7D32 75%, #1B5E20 100%);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Arrière-plan décoratif */
+.background-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.decoration-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  animation: floatSubtle 8s ease-in-out infinite;
+  backdrop-filter: blur(2px);
+}
+
+.circle-1 {
+  width: 300px;
+  height: 300px;
+  top: -50px;
+  left: -50px;
+  animation-delay: 0s;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.circle-2 {
+  width: 200px;
+  height: 200px;
+  top: 40%;
+  right: -40px;
+  animation-delay: 3s;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+}
+
+.circle-3 {
+  width: 150px;
+  height: 150px;
+  bottom: -30px;
+  left: 30%;
+  animation-delay: 6s;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+}
+
+@keyframes floatSubtle {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+    opacity: 0.6;
+  }
+  33% {
+    transform: translateY(-15px) translateX(10px) scale(1.05);
+    opacity: 0.8;
+  }
+  66% {
+    transform: translateY(10px) translateX(-5px) scale(0.95);
+    opacity: 0.4;
+  }
+}
+
+/* Carte principale */
+.verify-otp-card {
+  width: 100%;
+  max-width: 480px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: var(--border-radius);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 10px 20px rgba(0, 0, 0, 0.05);
+  padding: 2.5rem;
+  position: relative;
+  z-index: 1;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  animation: slideInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Header */
+.verify-otp-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.logo-container {
+  margin-bottom: 1rem;
+}
+
+.logo {
+  width: 70px;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+  animation: logoEntrance 1s ease-out 0.3s both;
+}
+
+@keyframes logoEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.security-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 1rem;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: securityPulse 2s ease-in-out infinite;
+}
+
+.security-icon .icon-shield::before {
+  content: '🛡️';
+  font-size: 1.5rem;
+}
+
+@keyframes securityPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+  }
+}
+
+.welcome-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.5px;
+  animation: titleSlide 0.6s ease-out 0.5s both;
+}
+
+.welcome-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.6;
+  animation: titleSlide 0.6s ease-out 0.7s both;
+}
+
+.welcome-subtitle strong {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+@keyframes titleSlide {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Formulaire OTP */
+.verify-otp-form {
+  margin-bottom: 2rem;
+}
+
+.otp-instruction {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.otp-instruction p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Conteneur des inputs OTP */
+.otp-inputs-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  animation: otpSlideIn 0.8s ease-out 0.9s both;
+}
+
+@keyframes otpSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Champs OTP individuels */
+.otp-input {
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: #fafbfc;
+  transition: var(--transition);
+  outline: none;
+}
+
+.otp-input:focus {
+  border-color: var(--primary-color);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+  transform: scale(1.05);
+}
+
+.otp-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.otp-input:valid:not(:placeholder-shown) {
+  border-color: var(--success-color);
+  background-color: rgba(76, 175, 80, 0.05);
+}
+
+/* Messages */
+.error-message,
+.success-message {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  animation: messageSlide 0.3s ease-out;
+}
+
+@keyframes messageSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.error-message {
+  background-color: #ffeaea;
+  border: 1px solid #ffcdd2;
+  color: var(--error-color);
+}
+
+.success-message {
+  background-color: #e8f5e8;
+  border: 1px solid #c8e6c9;
+  color: var(--success-color);
+}
+
+.error-message .icon-alert::before,
+.success-message .icon-check::before {
+  margin-right: 0.5rem;
+  font-size: 1rem;
+}
+
+/* Bouton de vérification */
+.verify-button {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.verify-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+}
+
+.verify-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.verify-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.verify-button.loading {
+  color: transparent;
+}
+
+/* Spinner de chargement */
+.loading-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Section de renvoi */
+.resend-section {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.resend-text {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.resend-timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--warning-color);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.resend-timer .icon-clock::before {
+  content: '🕒';
+}
+
+.resend-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.resend-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(129, 199, 132, 0.3);
+}
+
+.resend-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.resend-button .icon-refresh::before {
+  content: '🔄';
+}
+
+/* Actions de navigation */
+.verify-otp-actions {
+  margin-bottom: 1.5rem;
+}
+
+.back-button {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.back-button:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  background-color: rgba(76, 175, 80, 0.05);
+}
+
+.back-button .icon-arrow-left::before {
+  content: '←';
+}
+
+/* Footer */
+.verify-otp-footer {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.verify-otp-footer p {
+  margin-bottom: 0.5rem;
+}
+
+.security-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-style: italic;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.security-notice .icon-lock::before {
+  content: '🔒';
+}
+
+/* Icônes (utilisation de caractères Unicode) */
+.icon-shield::before { content: '🛡️'; }
+.icon-alert::before { content: '⚠'; }
+.icon-check::before { content: '✓'; }
+.icon-clock::before { content: '🕒'; }
+.icon-refresh::before { content: '🔄'; }
+.icon-arrow-left::before { content: '←'; }
+.icon-lock::before { content: '🔒'; }
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .verify-otp-card {
+    margin: 1rem;
+    padding: 2rem 1.5rem;
+    background: rgba(255, 255, 255, 0.98);
+    max-width: calc(100% - 2rem);
+  }
+
+  .welcome-title {
+    font-size: 1.5rem;
+  }
+
+  .welcome-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .otp-inputs-container {
+    gap: 0.3rem;
+  }
+
+  .otp-input {
+    width: 45px;
+    height: 45px;
+    font-size: 1.2rem;
+  }
+
+  .security-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .security-icon .icon-shield::before {
+    font-size: 1.2rem;
+  }
+
+  .circle-1, .circle-2, .circle-3 {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 360px) {
+  .verify-otp-card {
+    padding: 1.5rem 1rem;
+  }
+
+  .otp-input {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .otp-inputs-container {
+    gap: 0.2rem;
+  }
+}
+
+/* Micro-animations pour les inputs OTP */
+.otp-input {
+  position: relative;
+}
+
+.otp-input::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.2s ease;
+}
+
+.otp-input:empty::before {
+  animation: inputPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes inputPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.6;
+  }
+}
+
+/* États focus améliorés pour l'accessibilité */
+.otp-input:focus,
+.verify-button:focus,
+.resend-button:focus,
+.back-button:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Amélioration des transitions */
+.otp-input,
+.verify-button,
+.resend-button,
+.back-button {
+  transition: var(--transition);
+}
+
+/* Animation d'apparition progressive des éléments */
+.verify-otp-form > * {
+  animation: fadeInUp 0.6s ease-out both;
+}
+
+.verify-otp-form > *:nth-child(1) { animation-delay: 0.1s; }
+.verify-otp-form > *:nth-child(2) { animation-delay: 0.2s; }
+.verify-otp-form > *:nth-child(3) { animation-delay: 0.3s; }
+.verify-otp-form > *:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Style pour les navigateurs webkit et Firefox */
+.otp-input::-webkit-outer-spin-button,
+.otp-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Suppression des flèches pour Firefox */
+.otp-input[type="number"] {
+  appearance: textfield;
+}

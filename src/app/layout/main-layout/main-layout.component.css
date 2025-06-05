@@ -1,4 +1,4 @@
-/* src/app/layout/main-layout/main-layout.component.css */
+/* src/app/layout/main-layout/main-layout.component.css - Version Vert Clair */
 
 .fajma-layout {
   height: 100vh;
@@ -16,7 +16,8 @@
   height: 64px;
   padding: 0 16px;
   box-shadow: var(--fajma-shadow-medium);
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  /* Gradient avec le nouveau vert clair */
+  background: linear-gradient(135deg, var(--fajma-primary-light) 0%, var(--fajma-primary) 100%);
   display: flex;
   align-items: center;
 }
@@ -131,6 +132,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
+  /* Avatar avec le nouveau vert clair */
   background: var(--fajma-primary);
   display: flex;
   align-items: center;
@@ -173,12 +175,14 @@
 }
 
 .fajma-nav-list a[mat-list-item]:hover {
-  background: rgba(46, 125, 50, 0.08);
+  /* Hover avec le nouveau vert clair */
+  background: rgba(102, 187, 106, 0.08);
   transform: translateX(4px);
 }
 
 .fajma-nav-list a[mat-list-item].active-nav-item {
-  background: rgba(46, 125, 50, 0.12);
+  /* État actif avec le nouveau vert clair */
+  background: rgba(102, 187, 106, 0.12);
   color: var(--fajma-primary);
   border-left: 4px solid var(--fajma-primary);
   font-weight: 500;
@@ -313,7 +317,8 @@
 }
 
 .notification-unread {
-  background: rgba(46, 125, 50, 0.05);
+  /* Notifications non lues avec le nouveau vert clair */
+  background: rgba(102, 187, 106, 0.05);
   border-left: 3px solid var(--fajma-primary);
 }
 

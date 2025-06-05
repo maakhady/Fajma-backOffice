@@ -1,0 +1,733 @@
+/* src/app/features/cards/components/card-form/card-form.component.css */
+
+/* ===== CONTENEUR PRINCIPAL ===== */
+.card-form-container.fajma-modal {
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fajma-white);
+  border-radius: var(--fajma-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--fajma-shadow-protective);
+  position: relative;
+}
+
+/* ===== EN-TÊTE DU FORMULAIRE ===== */
+.form-header.fajma-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--fajma-spacing-xl);
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  color: var(--fajma-white);
+  border-bottom: 3px solid var(--fajma-primary-dark);
+  position: relative;
+  z-index: 2;
+}
+
+.form-header.fajma-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+  opacity: 0.3;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-md);
+  position: relative;
+  z-index: 2;
+}
+
+.header-icon-container {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.header-icon {
+  font-size: 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  color: var(--fajma-white);
+}
+
+.header-text {
+  flex: 1;
+}
+
+.form-title {
+  margin: 0 0 var(--fajma-spacing-xs) 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--fajma-white);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.form-subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  position: relative;
+  z-index: 2;
+}
+
+.close-btn {
+  color: var(--fajma-white);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+/* ===== OVERLAY DE CHARGEMENT ===== */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.fajma-progress {
+  width: 200px;
+  margin-bottom: var(--fajma-spacing-lg);
+}
+
+.loading-content {
+  text-align: center;
+  color: var(--fajma-gray-600);
+}
+
+.loading-icon {
+  font-size: 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  color: var(--fajma-primary);
+  margin-bottom: var(--fajma-spacing-md);
+}
+
+/* ===== FORMULAIRE PRINCIPAL ===== */
+.card-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.form-content.fajma-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--fajma-spacing-xl);
+  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
+}
+
+/* ===== SECTIONS DU FORMULAIRE ===== */
+.fajma-card.form-section {
+  margin-bottom: var(--fajma-spacing-xl);
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
+  border: 1px solid var(--fajma-gray-200);
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.fajma-card.form-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.fajma-card.form-section:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fajma-shadow-medium);
+}
+
+.fajma-card.form-section:hover::before {
+  transform: scaleX(1);
+}
+
+.fajma-card-header {
+  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
+  border-bottom: 1px solid var(--fajma-gray-200);
+  padding: var(--fajma-spacing-lg) !important;
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-md);
+}
+
+.fajma-card-header .header-icon-container {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(102, 187, 106, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fajma-card-header .header-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  color: var(--fajma-primary);
+}
+
+.fajma-card-header .mat-mdc-card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--fajma-gray-800);
+  margin: 0;
+}
+
+.fajma-card-header .mat-mdc-card-subtitle {
+  color: var(--fajma-gray-600);
+  font-size: 0.85rem;
+  margin: var(--fajma-spacing-xs) 0 0 0;
+}
+
+.fajma-card-content {
+  padding: var(--fajma-spacing-lg) !important;
+}
+
+/* ===== GRILLES DE FORMULAIRE ===== */
+.form-row {
+  display: flex;
+  gap: var(--fajma-spacing-md);
+  margin-bottom: var(--fajma-spacing-md);
+  align-items: flex-start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--fajma-spacing-md);
+  margin-bottom: var(--fajma-spacing-md);
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--fajma-spacing-lg);
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* ===== CHAMPS DE FORMULAIRE ===== */
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-mdc-form-field.card-number-field .mat-mdc-text-field-wrapper {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+/* Styles pour les options avec icônes */
+.type-option,
+.status-option {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-sm);
+}
+
+.type-icon,
+.status-icon {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.text-primary { color: var(--fajma-primary) !important; }
+.text-accent { color: var(--fajma-accent) !important; }
+.text-warn { color: #ff9800 !important; }
+
+/* ===== AUTOCOMPLETE UTILISATEUR ===== */
+.user-option {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-sm);
+  padding: var(--fajma-spacing-xs);
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-initials {
+  color: var(--fajma-white);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-name {
+  font-weight: 500;
+  color: var(--fajma-gray-800);
+  font-size: 0.9rem;
+}
+
+.user-email {
+  color: var(--fajma-gray-600);
+  font-size: 0.8rem;
+}
+
+/* ===== OPTIONS AVEC CHECKBOXES ===== */
+.option-item {
+  padding: var(--fajma-spacing-md);
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-md);
+  transition: all 0.2s ease;
+  background: var(--fajma-white);
+}
+
+.option-item:hover {
+  border-color: var(--fajma-primary);
+  background: var(--fajma-gray-50);
+  transform: translateY(-1px);
+  box-shadow: var(--fajma-shadow-light);
+}
+
+.checkbox-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fajma-spacing-xs);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-sm);
+  font-weight: 500;
+  color: var(--fajma-gray-800);
+}
+
+.option-icon {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: var(--fajma-primary);
+}
+
+.checkbox-description {
+  margin: 0;
+  color: var(--fajma-gray-600);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* ===== ACTIONS EN LIGNE ===== */
+.form-actions-inline {
+  margin-top: var(--fajma-spacing-md);
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+}
+
+.form-actions-inline button {
+  border-radius: var(--fajma-radius-md);
+  transition: all 0.2s ease;
+}
+
+.form-actions-inline button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--fajma-shadow-light);
+}
+
+/* ===== ACTIONS DU FORMULAIRE ===== */
+.form-actions.fajma-actions {
+  padding: var(--fajma-spacing-lg) var(--fajma-spacing-xl);
+  border-top: 2px solid var(--fajma-gray-200);
+  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
+  flex-shrink: 0;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--fajma-spacing-md);
+}
+
+.secondary-actions,
+.primary-actions {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+}
+
+.action-buttons button {
+  border-radius: var(--fajma-radius-md);
+  padding: var(--fajma-spacing-sm) var(--fajma-spacing-lg);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
+  transition: all 0.2s ease;
+  box-shadow: var(--fajma-shadow-light);
+  min-width: 120px;
+  justify-content: center;
+}
+
+.action-buttons button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fajma-shadow-medium);
+}
+
+.cancel-action {
+  background: var(--fajma-gray-100);
+  color: var(--fajma-gray-700);
+  border: 1px solid var(--fajma-gray-300);
+}
+
+.submit-action {
+  background: var(--fajma-primary);
+  color: var(--fajma-white);
+}
+
+.submit-action:disabled {
+  background: var(--fajma-gray-400);
+  color: var(--fajma-gray-600);
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ===== APERÇU DE LA CARTE ===== */
+.card-preview {
+  margin-top: var(--fajma-spacing-xl);
+  padding: var(--fajma-spacing-lg);
+  background: var(--fajma-gray-50);
+  border-radius: var(--fajma-radius-lg);
+  border: 1px solid var(--fajma-gray-200);
+}
+
+.card-preview h3 {
+  margin: 0 0 var(--fajma-spacing-md) 0;
+  color: var(--fajma-gray-800);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.preview-card {
+  width: 280px;
+  height: 160px;
+  border-radius: var(--fajma-radius-lg);
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  padding: var(--fajma-spacing-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--fajma-white);
+  box-shadow: var(--fajma-shadow-strong);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.preview-card.preview-virtual {
+  background: linear-gradient(135deg, #7b1fa2 0%, #6a1b9a 100%);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+}
+
+.preview-card.preview-prepaid {
+  background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.preview-type {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.preview-chip {
+  width: 30px;
+  height: 20px;
+  background: linear-gradient(45deg, #ffd700, #ffed4e);
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.preview-number {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  margin: var(--fajma-spacing-sm) 0;
+}
+
+.preview-holder {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.preview-expiry {
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  align-self: flex-end;
+}
+
+/* ===== SCROLLBAR PERSONNALISÉE ===== */
+.form-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.form-content::-webkit-scrollbar-track {
+  background: var(--fajma-gray-100);
+  border-radius: var(--fajma-radius-sm);
+}
+
+.form-content::-webkit-scrollbar-thumb {
+  background: var(--fajma-gray-400);
+  border-radius: var(--fajma-radius-sm);
+  transition: background 0.2s ease;
+}
+
+.form-content::-webkit-scrollbar-thumb:hover {
+  background: var(--fajma-gray-500);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-section {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+.form-section:nth-child(1) { animation-delay: 0.1s; }
+.form-section:nth-child(2) { animation-delay: 0.2s; }
+.form-section:nth-child(3) { animation-delay: 0.3s; }
+.form-section:nth-child(4) { animation-delay: 0.4s; }
+.form-section:nth-child(5) { animation-delay: 0.5s; }
+.form-section:nth-child(6) { animation-delay: 0.6s; }
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+  .card-form-container.fajma-modal {
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .form-header.fajma-header {
+    padding: var(--fajma-spacing-lg);
+  }
+
+  .header-content {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--fajma-spacing-sm);
+  }
+
+  .form-content.fajma-content {
+    padding: var(--fajma-spacing-lg);
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: var(--fajma-spacing-md);
+  }
+
+  .options-grid {
+    grid-template-columns: 1fr;
+    gap: var(--fajma-spacing-md);
+  }
+
+  .action-buttons {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .secondary-actions,
+  .primary-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .preview-card {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .card-preview {
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-header.fajma-header {
+    padding: var(--fajma-spacing-md);
+  }
+
+  .form-content.fajma-content {
+    padding: var(--fajma-spacing-md);
+  }
+
+  .form-actions.fajma-actions {
+    padding: var(--fajma-spacing-md);
+  }
+
+  .header-icon-container {
+    width: 48px;
+    height: 48px;
+  }
+
+  .header-icon {
+    font-size: 24px !important;
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .form-title {
+    font-size: 1.4rem;
+  }
+
+  .form-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .action-buttons button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ===== ACCESSIBILITÉ ===== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .fajma-card.form-section:hover,
+  .option-item:hover,
+  .action-buttons button:hover {
+    transform: none !important;
+  }
+}
+
+@media (prefers-contrast: high) {
+  .fajma-card.form-section,
+  .option-item {
+    border-width: 2px;
+  }
+
+  .action-buttons button {
+    border-width: 2px;
+  }
+}
+
+/* Focus visible pour l'accessibilité */
+.action-buttons button:focus-visible,
+.option-item:focus-visible {
+  outline: 2px solid var(--fajma-primary);
+  outline-offset: 2px;
+}
+
+/* ===== VARIABLES CSS (si pas déjà définies) ===== */
+:root {
+  --fajma-primary: #66bb6a;
+  --fajma-primary-dark: #43a047;
+  --fajma-primary-light: #81c784;
+  --fajma-accent: #ff5722;
+  --fajma-white: #ffffff;
+  --fajma-black: #000000;
+  --fajma-gray-50: #fafafa;
+  --fajma-gray-100: #f5f5f5;
+  --fajma-gray-200: #eeeeee;
+  --fajma-gray-300: #e0e0e0;
+  --fajma-gray-400: #bdbdbd;
+  --fajma-gray-500: #9e9e9e;
+  --fajma-gray-600: #757575;
+  --fajma-gray-700: #616161;
+  --fajma-gray-800: #424242;
+  --fajma-gray-900: #212121;
+
+  --fajma-spacing-xs: 4px;
+  --fajma-spacing-sm: 8px;
+  --fajma-spacing-md: 16px;
+  --fajma-spacing-lg: 24px;
+  --fajma-spacing-xl: 32px;
+  --fajma-spacing-xxl: 48px;
+
+  --fajma-radius-sm: 4px;
+  --fajma-radius-md: 8px;
+  --fajma-radius-lg: 12px;
+  --fajma-radius-xl: 16px;
+
+  --fajma-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fajma-shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --fajma-shadow-strong: 0 10px 25px rgba(0, 0, 0, 0.15);
+  --fajma-shadow-protective: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
