@@ -13,13 +13,9 @@
 
     <!-- Logo & Title -->
     <div class="fajma-logo-section">
-      <!-- <img
-        src="fajmalogo0back.png"
-        alt="Fajma Logo"
-        class="fajma-logo"> -->
       <div class="fajma-title-section">
         <h1 class="fajma-title">FAJ'MA</h1>
-        <span class="fajma-subtitle">Back Office</span>
+        <span class="fajma-subtitle">Wallet Admin</span>
       </div>
     </div>
 
@@ -67,13 +63,24 @@
 
       <!-- Sidebar Header -->
       <div class="sidenav-header">
-        <div class="user-info">
+        <div class="user-info" *ngIf="currentUser">
           <div class="user-avatar">
             <mat-icon>account_circle</mat-icon>
           </div>
           <div class="user-details">
-            <span class="user-name">{{ currentUser.name }}</span>
-            <span class="user-role">Administrateur</span>
+            <span class="user-name">{{ displayName }}</span>
+            <span class="user-role">{{ displayRole }}</span>
+          </div>
+        </div>
+        
+        <!-- Fallback si pas d'utilisateur -->
+        <div class="user-info" *ngIf="!currentUser">
+          <div class="user-avatar">
+            <mat-icon>account_circle</mat-icon>
+          </div>
+          <div class="user-details">
+            <span class="user-name">Chargement...</span>
+            <span class="user-role">---</span>
           </div>
         </div>
       </div>
@@ -106,9 +113,14 @@
         <a
           mat-list-item
           (click)="logout()"
+          [class.loading]="isLoggingOut"
           class="logout-item">
-          <mat-icon matListItemIcon>logout</mat-icon>
-          <span matListItemTitle>Déconnexion</span>
+          <mat-icon matListItemIcon>
+            {{ isLoggingOut ? 'hourglass_empty' : 'logout' }}
+          </mat-icon>
+          <span matListItemTitle>
+            {{ isLoggingOut ? 'Déconnexion...' : 'Déconnexion' }}
+          </span>
         </a>
       </mat-nav-list>
     </mat-sidenav>
@@ -122,7 +134,7 @@
       <!-- Footer -->
       <footer class="fajma-footer">
         <div class="footer-content">
-          <span>&copy; 2025 Fajma - Votre santé à portée de main</span>
+          <span>&copy; 2025 FAJMA - Administration Gestion des Wallets</span>
           <span class="footer-version">v1.0.0</span>
         </div>
       </footer>
@@ -161,10 +173,11 @@
 
   <!-- User Menu -->
   <mat-menu #userMenu="matMenu">
-    <div class="user-menu-header" mat-menu-item disabled>
+    <div class="user-menu-header" mat-menu-item disabled *ngIf="currentUser">
       <div class="user-menu-info">
-        <strong>{{ currentUser.name }}</strong>
+        <strong>{{ displayName }}</strong>
         <span>{{ currentUser.email }}</span>
+        <small class="user-role-badge">{{ displayRole }}</small>
       </div>
     </div>
 
@@ -178,11 +191,25 @@
       <span>Sécurité</span>
     </button>
 
+    <!-- Affichage conditionnel pour les admins -->
+    <button mat-menu-item *ngIf="isAdmin()">
+      <mat-icon>admin_panel_settings</mat-icon>
+      <span>Administration</span>
+    </button>
+
     <mat-divider></mat-divider>
 
-    <button mat-menu-item (click)="logout()">
-      <mat-icon>logout</mat-icon>
-      <span>Déconnexion</span>
+    <button 
+      mat-menu-item 
+      (click)="logout()"
+      [disabled]="isLoggingOut"
+      class="logout-menu-item">
+      <mat-icon>
+        {{ isLoggingOut ? 'hourglass_empty' : 'logout' }}
+      </mat-icon>
+      <span>
+        {{ isLoggingOut ? 'Déconnexion...' : 'Déconnexion' }}
+      </span>
     </button>
   </mat-menu>
 </div>

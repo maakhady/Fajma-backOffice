@@ -11,6 +11,8 @@
 
     <!-- Formulaire de connexion -->
     <form class="login-form" (ngSubmit)="onLogin()" #loginForm="ngForm" novalidate>
+
+      <!-- Champ Email -->
       <div class="form-group">
         <label for="email" class="form-label">
           <span class="icon-email"></span>
@@ -20,16 +22,31 @@
           type="email"
           id="email"
           name="email"
-          class="form-input"
+          [class]="getFieldClasses('email')"
           [(ngModel)]="loginData.email"
+          (input)="onEmailChange()"
+          (blur)="onFieldBlur('email')"
           placeholder="Entrez votre adresse email"
+          autocomplete="email"
           required
           #emailInput="ngModel">
-        <div class="input-error" *ngIf="emailInput.invalid && emailInput.touched">
-          Email requis et valide
+
+        <!-- Validation temps réel pour email -->
+        <div class="validation-feedback" *ngIf="hasFieldError('email')">
+          <div class="input-error" *ngFor="let error of getFieldErrors('email')">
+            <span class="icon-alert"></span>
+            {{ error }}
+          </div>
+        </div>
+
+        <!-- Message de succès email -->
+        <div class="input-success" *ngIf="isFieldValid('email')">
+          <span class="icon-check"></span>
+          Email valide
         </div>
       </div>
 
+      <!-- Champ Mot de passe -->
       <div class="form-group">
         <label for="password" class="form-label">
           <span class="icon-lock"></span>
@@ -40,41 +57,62 @@
             [type]="showPassword ? 'text' : 'password'"
             id="password"
             name="password"
-            class="form-input"
+            [class]="getFieldClasses('password')"
             [(ngModel)]="loginData.password"
+            (input)="onPasswordChange()"
+            (blur)="onFieldBlur('password')"
             placeholder="Entrez votre mot de passe"
+            autocomplete="current-password"
             required
             #passwordInput="ngModel">
           <button
             type="button"
             class="password-toggle"
-            (click)="togglePasswordVisibility()">
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
             <span [class]="showPassword ? 'icon-eye-off' : 'icon-eye'"></span>
           </button>
         </div>
-        <div class="input-error" *ngIf="passwordInput.invalid && passwordInput.touched">
-          Mot de passe requis
+
+        <!-- Validation temps réel pour mot de passe -->
+        <div class="validation-feedback" *ngIf="hasFieldError('password')">
+          <div class="input-error" *ngFor="let error of getFieldErrors('password')">
+            <span class="icon-alert"></span>
+            {{ error }}
+          </div>
+        </div>
+
+        <!-- Message de succès mot de passe -->
+        <div class="input-success" *ngIf="isFieldValid('password')">
+          <span class="icon-check"></span>
+          Mot de passe valide
         </div>
       </div>
 
+      <!-- Options du formulaire -->
       <div class="form-options">
         <label class="checkbox-container">
           <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe">
           <span class="checkmark"></span>
           Se souvenir de moi
         </label>
-        <a href="#" (click)="goToForgotPassword($event)" class="forgot-password">Mot de passe oublié ?</a>
+        <a href="#" (click)="goToForgotPassword($event)" class="forgot-password">
+          Mot de passe oublié ?
+        </a>
       </div>
 
+      <!-- Bouton de connexion -->
       <button
         type="submit"
         class="login-button"
-        [disabled]="loginForm.invalid || isLoading"
-        [class.loading]="isLoading">
+        [disabled]="!isFormValid || isLoading"
+        [class.loading]="isLoading"
+        [class.disabled]="!isFormValid">
         <span *ngIf="!isLoading">Se connecter</span>
         <span *ngIf="isLoading" class="loading-spinner"></span>
       </button>
 
+      <!-- Message d'erreur global -->
       <div class="error-message" *ngIf="errorMessage">
         <span class="icon-alert"></span>
         {{ errorMessage }}
@@ -82,10 +120,10 @@
     </form>
 
     <!-- Footer -->
-    <div class="login-footer">
-      <p>&copy; 2025 FAJMA - Plateforme de téléconsultation médicale</p>
-      <p class="tagline">La santé à portée de main</p>
-    </div>
+      <div class="login-footer">
+        <p>&copy; 2025 FAJMA Wallet - Administration</p>
+        <p class="tagline">Gestion des comptes et transactions</p>
+      </div>
   </div>
 
   <!-- Arrière-plan décoratif -->

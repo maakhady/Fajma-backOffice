@@ -1,0 +1,154 @@
+<!-- src/app/shared/components/access-denied/access-denied.component.html -->
+
+<div class="access-denied-container">
+  <div class="access-denied-card">
+    
+    <!-- Header avec icône -->
+    <div class="access-denied-header">
+      <div class="icon-container">
+        <div class="lock-icon">
+          <span class="lock-body"></span>
+          <span class="lock-shackle"></span>
+        </div>
+      </div>
+      <h1 class="error-code">403</h1>
+      <h2 class="error-title">Accès Refusé</h2>
+    </div>
+
+    <!-- Message principal -->
+    <div class="access-denied-content">
+      <p class="error-message">
+        Cette plateforme est réservée exclusivement aux <strong>ADMINISTRATEURS</strong> de FAJMA Wallet.
+      </p>
+      
+      <div class="error-details">
+        <div class="detail-item error-highlight">
+          <span class="detail-icon">🚫</span>
+          <span class="detail-text">Accès réservé aux administrateurs uniquement</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon">👤</span>
+          <span class="detail-text">Votre rôle : {{ getUserRoleLabel() }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon">🔑</span>
+          <span class="detail-text">Rôle requis : Administrateur</span>
+        </div>
+      </div>
+
+      <!-- Message spécifique selon le statut -->
+      <div class="admin-restriction-notice">
+        <div class="notice-header">
+          <span class="notice-icon">🏛️</span>
+          <h3>FAJMA Wallet - Administration</h3>
+        </div>
+        <p class="notice-text">
+          Cette application de gestion des portefeuilles électroniques nécessite des privilèges d'administrateur pour des raisons de sécurité et de conformité.
+        </p>
+      </div>
+
+      <!-- Suggestions d'actions -->
+      <div class="suggestions">
+        <h3 class="suggestions-title">Que pouvez-vous faire ?</h3>
+        <ul class="suggestions-list">
+          <li class="suggestion-item" *ngIf="isLoggedIn && userRole !== 'admin'">
+            <span class="suggestion-icon">🔄</span>
+            <span>Se déconnecter et utiliser un compte administrateur</span>
+          </li>
+          <li class="suggestion-item" *ngIf="!isLoggedIn">
+            <span class="suggestion-icon">🔑</span>
+            <span>Se connecter avec un compte administrateur valide</span>
+          </li>
+          <li class="suggestion-item">
+            <span class="suggestion-icon">📞</span>
+            <span>Contacter l'équipe technique pour une promotion de compte</span>
+          </li>
+          <li class="suggestion-item">
+            <span class="suggestion-icon">📧</span>
+            <span>Demander l'accès administrateur via email</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="access-denied-actions">
+      <!-- Bouton selon le statut de connexion -->
+      <button 
+        *ngIf="!isLoggedIn"
+        class="btn btn-primary"
+        (click)="goToLogin()"
+        type="button">
+        <span class="btn-icon">🔑</span>
+        Connexion Administrateur
+      </button>
+      
+      <!-- Bouton de déconnexion pour non-admins connectés -->
+      <button 
+        *ngIf="isLoggedIn && userRole !== 'admin'"
+        class="btn btn-warning"
+        (click)="returnToLogin()"
+        type="button">
+        <span class="btn-icon">🔑</span>
+        Retour Interface Connexion
+      </button>
+      
+      <!-- Bouton dashboard seulement pour les admins -->
+      <button 
+        *ngIf="isLoggedIn && userRole === 'admin'"
+        class="btn btn-primary"
+        (click)="goToDashboard()"
+        type="button">
+        <span class="btn-icon">🏠</span>
+        Tableau de Bord
+      </button>
+      
+      <button 
+        class="btn btn-outline"
+        (click)="contactAdmin()"
+        type="button">
+        <span class="btn-icon">📞</span>
+        Contacter Support
+      </button>
+      
+      <button 
+        class="btn btn-secondary"
+        (click)="copySessionInfo()"
+        type="button">
+        <span class="btn-icon">📋</span>
+        Copier Infos
+      </button>
+    </div>
+
+    <!-- Footer informatif -->
+    <div class="access-denied-footer">
+      <p class="footer-text">
+        Si vous pensez qu'il s'agit d'une erreur, veuillez contacter l'équipe technique.
+      </p>
+      <div class="footer-info">
+        <span class="info-item">
+          <strong>ID Session :</strong> {{ sessionId || 'N/A' }}
+        </span>
+        <span class="info-item">
+          <strong>Timestamp :</strong> {{ currentTime | date:'dd/MM/yyyy HH:mm:ss' }}
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Décoration d'arrière-plan -->
+  <div class="background-decoration">
+    <div class="decoration-shape shape-1"></div>
+    <div class="decoration-shape shape-2"></div>
+    <div class="decoration-shape shape-3"></div>
+    <div class="warning-pattern"></div>
+  </div>
+
+  <!-- Logo FAJMA en arrière-plan -->
+  <div class="background-logo">
+    <div class="logo-watermark">FAJMA</div>
+    <div class="logo-subtitle">Wallet Administration</div>
+  </div>
+
+</div>

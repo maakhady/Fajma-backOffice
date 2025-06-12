@@ -9,6 +9,7 @@
   --text-primary: #2c3e50;
   --text-secondary: #7f8c8d;
   --error-color: #e74c3c;
+  --success-color: #10b981;
   --border-color: #e1e8ed;
   --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
   --shadow-medium: 0 8px 25px rgba(0, 0, 0, 0.15);
@@ -147,6 +148,7 @@
 
 .form-group {
   margin-bottom: 1.5rem;
+  position: relative;
 }
 
 .form-label {
@@ -186,6 +188,94 @@
   color: #a0a0a0;
 }
 
+/* ========================
+   VALIDATION TEMPS RÉEL
+   ======================== */
+
+/* États des champs */
+.form-input.error {
+  border-color: var(--error-color);
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
+
+.form-input.valid {
+  border-color: var(--success-color);
+  background-color: #f0fdf4;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.form-input.error:focus {
+  border-color: var(--error-color);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+}
+
+.form-input.valid:focus {
+  border-color: var(--success-color);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+/* Container pour la validation feedback */
+.validation-feedback {
+  margin-top: 0.5rem;
+}
+
+/* Messages d'erreur temps réel */
+.input-error {
+  display: flex;
+  align-items: center;
+  color: var(--error-color);
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+  padding: 0.4rem 0.6rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  animation: slideInError 0.3s ease-out;
+}
+
+.input-error .icon-alert {
+  margin-right: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.input-error .icon-alert::before {
+  content: '⚠';
+}
+
+/* Messages de succès */
+.input-success {
+  display: flex;
+  align-items: center;
+  color: var(--success-color);
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.6rem;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  animation: slideInSuccess 0.3s ease-out;
+}
+
+.input-success .icon-check {
+  margin-right: 0.5rem;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.input-success .icon-check::before {
+  content: '✓';
+}
+
+/* Placeholder styling pour les états */
+.form-input.error::placeholder {
+  color: #f87171;
+}
+
+.form-input.valid::placeholder {
+  color: #6b7280;
+}
+
 /* Container pour le mot de passe */
 .password-input-container {
   position: relative;
@@ -207,14 +297,6 @@
 
 .password-toggle:hover {
   color: var(--primary-color);
-}
-
-/* Messages d'erreur */
-.input-error {
-  color: var(--error-color);
-  font-size: 0.8rem;
-  margin-top: 0.25rem;
-  padding-left: 0.5rem;
 }
 
 /* Options du formulaire */
@@ -307,6 +389,20 @@
   transform: none;
 }
 
+/* Bouton désactivé quand formulaire invalide */
+.login-button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+}
+
+.login-button.disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
 .login-button.loading {
   color: transparent;
 }
@@ -368,6 +464,34 @@
 .icon-eye::before { content: '👁'; }
 .icon-eye-off::before { content: '🙈'; }
 .icon-alert::before { content: '⚠'; }
+.icon-check::before { content: '✓'; }
+
+/* Animations pour la validation */
+@keyframes slideInError {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 50px;
+  }
+}
+
+@keyframes slideInSuccess {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 50px;
+  }
+}
 
 /* Responsive Design */
 @media (max-width: 480px) {
@@ -389,6 +513,13 @@
 
   .circle-1, .circle-2, .circle-3 {
     opacity: 0.3;
+  }
+
+  /* Ajustements pour mobile */
+  .input-error,
+  .input-success {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.5rem;
   }
 }
 

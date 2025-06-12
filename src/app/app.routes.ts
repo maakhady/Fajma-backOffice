@@ -1,4 +1,8 @@
+// src/app/app.routes.ts
+
 import { Routes } from '@angular/router';
+import { AuthGuard } from './core/guards/auth.guard';
+import { AdminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   // ✅ Redirection vers login quand on arrive sur '/'
@@ -7,6 +11,10 @@ export const routes: Routes = [
     redirectTo: '/login',
     pathMatch: 'full'
   },
+
+  // ========================================
+  // ROUTES PUBLIQUES (sans authentification)
+  // ========================================
   {
     path: 'login',
     loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
@@ -24,40 +32,74 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
   },
 
-  // ✅ Layout principal (accessible après login)
+  // ========================================
+  // ROUTES PROTÉGÉES (nécessitent authentification)
+  // ========================================
   {
     path: '',
     loadComponent: () => import('./layout/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
+    canActivate: [AuthGuard], // ⚠️ PROTECTION: utilisateur connecté requis
     children: [
       {
         path: 'dashboard',
         loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
       },
+
+      // ========================================
+      // ROUTES ADMIN SEULEMENT
+      // ========================================
       {
         path: 'users',
-        loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent)
+        loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent),
+        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
       },
       {
         path: 'cards',
-        loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent)
+        loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent),
+        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
       },
       {
         path: 'transactions',
-        loadComponent: () => import('./features/transactions/transactions.component').then(m => m.TransactionsComponent)
+        loadComponent: () => import('./features/transactions/transactions.component').then(m => m.TransactionsComponent),
+        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
       },
       {
         path: 'providers',
-        loadComponent: () => import('./features/providers-fajma/providers-fajma.component').then(m => m.ProvidersFajmaComponent)
+        loadComponent: () => import('./features/providers-fajma/providers-fajma.component').then(m => m.ProvidersFajmaComponent),
+        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
       },
       {
         path: 'reports',
-        loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent)
+        loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent),
+        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
       },
       {
         path: 'settings',
         loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)
+        // Pas de guard spécifique - tous les utilisateurs connectés peuvent accéder aux paramètres
+      },
+
+      // ========================================
+      // ROUTES SPÉCIFIQUES PAR RÔLE (optionnel)
+      // ========================================
+
+      // Route par défaut après connexion
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
       }
     ]
+  },
+
+  // ========================================
+  // GESTION DES ERREURS
+  // ========================================
+
+  // Page d'accès refusé (optionnel)
+  {
+    path: 'acces-refuse',
+    loadComponent: () => import('./shared/components/access-denied/access-denied.component').then(m => m.AccessDeniedComponent)
   },
 
   // Catch-all pour routes inconnues

@@ -293,3 +293,76 @@ html, body {
     padding: var(--fajma-spacing-md);
   }
 }
+
+
+
+/* ========================
+   SWEETALERT THÈME FAJMA
+   ======================== */
+
+.fajma-swal-popup {
+  border-radius: 15px !important;
+  box-shadow: 0 20px 40px rgba(76, 175, 80, 0.2) !important;
+  border: 2px solid rgba(76, 175, 80, 0.1) !important;
+}
+
+.fajma-swal-title {
+  color: #2c3e50 !important;
+  font-weight: 700 !important;
+}
+
+.fajma-swal-confirm {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 10px 25px !important;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3) !important;
+}
+
+.fajma-swal-cancel {
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 10px 25px !important;
+}
+
+.fajma-swal-loading {
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #f8fffe 0%, #f0fdf4 100%) !important;
+}
+
+.fajma-swal-success {
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%) !important;
+}
+
+.fajma-progress-bar {
+  background: linear-gradient(90deg, #4CAF50, #2E7D32) !important;
+  height: 6px !important;
+  border-radius: 3px !important;
+}
+
+/* Animation personnalisée pour l'icône de succès */
+.swal2-success-circular-line-right {
+  background-color: #4CAF50 !important;
+}
+
+.swal2-success-circular-line-left {
+  background-color: #4CAF50 !important;
+}
+
+.swal2-success-ring {
+  border-color: #4CAF50 !important;
+}
+
+/* Style pour le loading spinner */
+.swal2-loading .swal2-styled.swal2-confirm {
+  border-color: transparent !important;
+  background-color: #4CAF50 !important;
+}
+
+/* Responsive pour mobile */
+@media (max-width: 480px) {
+  .fajma-swal-popup {
+    margin: 10px !important;
+    max-width: calc(100% - 20px) !important;
+  }
+}
