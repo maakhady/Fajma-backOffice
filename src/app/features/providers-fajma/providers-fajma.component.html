@@ -1,1 +1,334 @@
-<p>providers-fajma works!</p>
+<!-- src/app/features/providers-fajma/providers-fajma.component.html -->
+<div class="providers-container">
+  <!-- En-tête de la page -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="page-title">Gestion des Prestataires</h1>
+        <p class="page-subtitle">Gérez et validez les prestataires de santé et services financiers</p>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" class="add-provider-btn" (click)="addProvider()">
+          <mat-icon>add_business</mat-icon>
+          Nouveau Prestataire
+        </button>
+        <button mat-raised-button (click)="refreshData()" [disabled]="isLoading" class="refresh-btn">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes Statistiques -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ providerStats.total }}</h3>
+              <p class="stat-title">Total Prestataires</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">business</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-details">
+              <span class="stat-detail health">
+                <mat-icon class="detail-icon">local_hospital</mat-icon>
+                {{ providerStats.health_providers }} santé
+              </span>
+              <span class="stat-detail financial">
+                <mat-icon class="detail-icon">account_balance</mat-icon>
+                {{ providerStats.financial_services }} finance
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-success">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ providerStats.active }}</h3>
+              <p class="stat-title">Prestataires Actifs</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">check_circle</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-change positive">
+              <mat-icon class="change-icon">trending_up</mat-icon>
+              <span class="change-text">{{ ((providerStats.active / providerStats.total) * 100) | number:'1.0-0' }}% du total</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-warning">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ providerStats.pending }}</h3>
+              <p class="stat-title">En Attente de Validation</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">hourglass_empty</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="action-link" (click)="navigateToValidation()">
+              <mat-icon class="action-icon">arrow_forward</mat-icon>
+              <span>Valider maintenant</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-info">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ formatCommission(providerStats.total_commission) }}</h3>
+              <p class="stat-title">Commission Moyenne</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">percent</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-change positive">
+              <mat-icon class="change-icon">trending_up</mat-icon>
+              <span class="change-text">{{ providerStats.monthly_providers }} nouveaux ce mois</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Alertes Prestataires en Attente -->
+  <div class="alerts-section" *ngIf="providerStats.pending > 0">
+    <mat-card class="alert-card">
+      <mat-card-content>
+        <div class="alert-content alert-warning">
+          <mat-icon class="alert-icon">schedule</mat-icon>
+          <div class="alert-text">
+            <strong>{{ providerStats.pending }} prestataire(s) en attente de validation</strong>
+            <p>Ces demandes nécessitent votre attention</p>
+          </div>
+          <button mat-raised-button color="accent" class="alert-action" (click)="navigateToValidation()">
+            <mat-icon>visibility</mat-icon>
+            Voir les demandes
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Barre d'Outils -->
+  <mat-card class="toolbar-card">
+    <mat-card-content>
+      <div class="toolbar-content">
+        <!-- Section Recherche -->
+        <div class="search-section">
+          <form [formGroup]="searchForm" class="search-form">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher un prestataire...</mat-label>
+              <input matInput formControlName="searchTerm"
+                     placeholder="Nom, email, téléphone"
+                     autocomplete="off">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+          </form>
+        </div>
+
+        <!-- Actions de groupe -->
+        <div class="bulk-actions" *ngIf="selectedProviders.length > 0">
+          <div class="bulk-actions-info">
+            <mat-icon class="bulk-icon">checklist</mat-icon>
+            <span class="selected-count">{{ selectedProviders.length }} sélectionné(s)</span>
+          </div>
+          <div class="bulk-actions-buttons">
+            <button mat-raised-button color="primary" (click)="bulkApprove()">
+              <mat-icon>check_circle</mat-icon>
+              Approuver
+            </button>
+            <button mat-raised-button color="accent" (click)="bulkReject()">
+              <mat-icon>cancel</mat-icon>
+              Rejeter
+            </button>
+            <button mat-raised-button color="warn" (click)="bulkDeactivate()">
+              <mat-icon>pause</mat-icon>
+              Désactiver
+            </button>
+          </div>
+        </div>
+
+        <!-- Outils de vue -->
+        <div class="view-tools">
+          <button mat-raised-button
+                  [color]="showFilters ? 'primary' : ''"
+                  (click)="toggleFilters()">
+            <mat-icon>filter_list</mat-icon>
+            Filtres
+          </button>
+          <button mat-raised-button
+                  [color]="viewMode === 'table' ? 'primary' : ''"
+                  (click)="toggleViewMode()">
+            <mat-icon>{{ viewMode === 'cards' ? 'view_list' : 'view_module' }}</mat-icon>
+            {{ viewMode === 'cards' ? 'Tableau' : 'Cartes' }}
+          </button>
+          <button mat-raised-button (click)="exportProviders()">
+            <mat-icon>file_download</mat-icon>
+            Exporter
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtres Avancés -->
+      <div class="filters-section" *ngIf="showFilters">
+        <div class="filters-header">
+          <h4>Filtres Avancés</h4>
+          <button mat-icon-button (click)="toggleFilters()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <form [formGroup]="filterForm" class="filters-form">
+          <div class="filters-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Type de prestataire</mat-label>
+              <mat-select formControlName="provider_type">
+                <mat-option value="all">Tous les types</mat-option>
+                <mat-option value="prestataire_sante">
+                  <div class="select-option">
+                    <mat-icon>local_hospital</mat-icon>
+                    <span>Prestataire Santé</span>
+                  </div>
+                </mat-option>
+                <mat-option value="service_finance">
+                  <div class="select-option">
+                    <mat-icon>account_balance</mat-icon>
+                    <span>Service Financier</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="all">Tous les statuts</mat-option>
+                <mat-option value="active">
+                  <div class="select-option">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Actif</span>
+                  </div>
+                </mat-option>
+                <mat-option value="inactive">
+                  <div class="select-option">
+                    <mat-icon>cancel</mat-icon>
+                    <span>Inactif</span>
+                  </div>
+                </mat-option>
+                <mat-option value="pending">
+                  <div class="select-option">
+                    <mat-icon>hourglass_empty</mat-icon>
+                    <span>En attente</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Commission minimum</mat-label>
+              <input matInput type="number" formControlName="commissionMin" 
+                     placeholder="0" step="0.1">
+              <span matSuffix>%</span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Commission maximum</mat-label>
+              <input matInput type="number" formControlName="commissionMax" 
+                     placeholder="100" step="0.1">
+              <span matSuffix>%</span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Créé depuis le</mat-label>
+              <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+              <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+              <mat-datepicker #fromPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Créé jusqu'au</mat-label>
+              <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+              <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+              <mat-datepicker #toPicker></mat-datepicker>
+            </mat-form-field>
+          </div>
+
+          <div class="filter-actions">
+            <button mat-raised-button color="primary" type="button">
+              <mat-icon>search</mat-icon>
+              Appliquer les filtres
+            </button>
+            <button mat-raised-button type="button" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Effacer tout
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Actions Rapides -->
+  <div class="quick-actions-section">
+    <mat-card class="quick-actions-card">
+      <mat-card-header>
+        <mat-card-title>Actions Rapides</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="quick-actions-grid">
+          <button mat-raised-button class="quick-action-btn" (click)="navigateToValidation()">
+            <mat-icon>how_to_reg</mat-icon>
+            Valider Prestataires
+          </button>
+
+          <button mat-raised-button class="quick-action-btn" (click)="addProvider()">
+            <mat-icon>add_business</mat-icon>
+            Ajouter Prestataire
+          </button>
+
+          <button mat-raised-button class="quick-action-btn" (click)="navigateToStats()">
+            <mat-icon>assessment</mat-icon>
+            Voir Statistiques
+          </button>
+
+          <button mat-raised-button class="quick-action-btn" (click)="exportProviders()">
+            <mat-icon>file_download</mat-icon>
+            Exporter Données
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Composant Liste des Prestataires -->
+  <app-provider-list
+    [providers]="filteredProviders"
+    [selectedProviders]="selectedProviders"
+    [viewMode]="viewMode"
+    [isLoading]="isLoading"
+    [userRole]="currentUserRole"
+    (providerAction)="onProviderAction($event)"
+    (selectionChange)="onSelectionChange($event)"
+    (selectAll)="onSelectAll()">
+  </app-provider-list>
+</div>

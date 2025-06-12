@@ -1,1 +1,368 @@
-<p>provider-list works!</p>
+<!-- src/app/features/providers-fajma/components/provider-list/provider-list.component.html -->
+<div class="provider-list-container">
+  <!-- Vue Tableau -->
+  <div class="table-section" *ngIf="viewMode === 'table'">
+    <mat-card class="fajma-card table-card">
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="providers-table">
+          <!-- Colonne Sélection -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                (change)="onSelectAll()"
+                [checked]="isAllSelected"
+                [indeterminate]="isIndeterminate"
+                color="primary">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let provider">
+              <mat-checkbox
+                (change)="toggleSelection(provider)"
+                [checked]="isSelected(provider)"
+                color="primary">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Logo/Avatar -->
+          <ng-container matColumnDef="logo">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let provider">
+              <div class="provider-avatar" [ngClass]="getProviderAvatarClass(provider)">
+                <img *ngIf="provider.logo" [src]="provider.logo" [alt]="provider.structure_name" class="logo-image">
+                <span *ngIf="!provider.logo" class="avatar-initials">{{ getProviderInitials(provider) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Nom Structure -->
+          <ng-container matColumnDef="structure_name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom de la structure</th>
+            <td mat-cell *matCellDef="let provider">
+              <div class="structure-cell">
+                <span class="structure-name">{{ provider.structure_name }}</span>
+                <span class="structure-type">{{ getTypeLabel(provider.provider_type) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Contact -->
+          <ng-container matColumnDef="contact">
+            <th mat-header-cell *matHeaderCellDef>Contact</th>
+            <td mat-cell *matCellDef="let provider">
+              <div class="contact-cell">
+                <div class="contact-info" *ngIf="provider.email">
+                  <mat-icon class="contact-icon">email</mat-icon>
+                  <span class="contact-value">{{ provider.email }}</span>
+                </div>
+                <div class="contact-info" *ngIf="provider.phone">
+                  <mat-icon class="contact-icon">phone</mat-icon>
+                  <span class="contact-value">{{ provider.phone }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Type -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+            <td mat-cell *matCellDef="let provider">
+              <mat-chip [class]="'type-chip type-' + provider.provider_type">
+                <mat-icon class="chip-icon">{{ getTypeIcon(provider.provider_type) }}</mat-icon>
+                {{ getTypeLabel(provider.provider_type) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Statut -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+            <td mat-cell *matCellDef="let provider">
+              <mat-chip [class]="'status-chip status-' + provider.status">
+                <mat-icon class="chip-icon">{{ getStatusIcon(provider.status) }}</mat-icon>
+                {{ getStatusText(provider.status) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Commission -->
+          <ng-container matColumnDef="commission">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Commission</th>
+            <td mat-cell *matCellDef="let provider">
+              <span class="commission-rate">{{ formatCommissionRate(provider.commission_rate) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Date de création -->
+          <ng-container matColumnDef="created_at">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Créé le</th>
+            <td mat-cell *matCellDef="let provider">
+              <span class="creation-date">{{ formatDate(provider.created_at) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let provider">
+              <button mat-icon-button [matMenuTriggerFor]="actionsMenu" class="action-menu-btn">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionsMenu="matMenu" class="fajma-menu">
+                <button mat-menu-item (click)="onProviderAction('view', provider)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>Voir détails</span>
+                </button>
+                <button mat-menu-item (click)="onProviderAction('edit', provider)" *ngIf="canEditProvider(provider)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Modifier</span>
+                </button>
+                <mat-divider *ngIf="provider.status === 'pending'"></mat-divider>
+                <button mat-menu-item (click)="onProviderAction('approve', provider)" *ngIf="provider.status === 'pending'">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Approuver</span>
+                </button>
+                <button mat-menu-item (click)="onProviderAction('reject', provider)" *ngIf="provider.status === 'pending'">
+                  <mat-icon>cancel</mat-icon>
+                  <span>Rejeter</span>
+                </button>
+                <mat-divider *ngIf="provider.status === 'active' || provider.status === 'inactive'"></mat-divider>
+                <button mat-menu-item (click)="onProviderAction('deactivate', provider)" *ngIf="provider.status === 'active'">
+                  <mat-icon>pause</mat-icon>
+                  <span>Désactiver</span>
+                </button>
+                <button mat-menu-item (click)="onProviderAction('activate', provider)" *ngIf="provider.status === 'inactive'">
+                  <mat-icon>play_arrow</mat-icon>
+                  <span>Activer</span>
+                </button>
+                <mat-divider *ngIf="canDeleteProvider(provider)"></mat-divider>
+                <button mat-menu-item (click)="onProviderAction('delete', provider)" class="delete-action" *ngIf="canDeleteProvider(provider)">
+                  <mat-icon>delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="provider-row"></tr>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        showFirstLastButtons
+        class="fajma-paginator">
+      </mat-paginator>
+    </mat-card>
+  </div>
+
+  <!-- Vue Cartes Style Prestataires -->
+  <div class="providers-section" *ngIf="viewMode === 'cards'">
+    <div class="providers-grid">
+      <div *ngFor="let provider of dataSource.data" class="provider-container">
+        <!-- Checkbox de sélection -->
+        <div class="provider-selection">
+          <mat-checkbox
+            (change)="toggleSelection(provider)"
+            [checked]="isSelected(provider)"
+            color="primary">
+          </mat-checkbox>
+        </div>
+
+        <!-- Carte Prestataire FAJMA -->
+        <div class="fajma-provider-card" [ngClass]="getProviderCardClass(provider)" (click)="onProviderAction('view', provider)">
+          
+          <!-- Badge de statut en haut -->
+          <div class="status-badge-container">
+            <mat-chip class="status-badge" [ngClass]="'badge-' + provider.status">
+              <mat-icon class="badge-icon">{{ getStatusIcon(provider.status) }}</mat-icon>
+              {{ getStatusText(provider.status) }}
+            </mat-chip>
+          </div>
+
+          <!-- En-tête de la carte -->
+          <div class="provider-header">
+            <div class="provider-avatar-section">
+              <div class="provider-avatar-large" [ngClass]="getProviderAvatarClass(provider)">
+                <img *ngIf="provider.logo" [src]="provider.logo" [alt]="provider.structure_name" class="avatar-image">
+                <span *ngIf="!provider.logo" class="avatar-initials-large">{{ getProviderInitials(provider) }}</span>
+              </div>
+              <div class="provider-type-indicator" [ngClass]="'type-' + provider.provider_type">
+                <mat-icon>{{ getTypeIcon(provider.provider_type) }}</mat-icon>
+              </div>
+            </div>
+            
+            <div class="provider-info">
+              <h3 class="provider-name">{{ provider.structure_name }}</h3>
+              <p class="provider-type-label">{{ getTypeLabel(provider.provider_type) }}</p>
+            </div>
+          </div>
+
+          <!-- Informations de contact -->
+          <div class="provider-contact-info">
+            <div class="contact-item" *ngIf="provider.email">
+              <mat-icon class="contact-icon">email</mat-icon>
+              <span class="contact-text">{{ provider.email }}</span>
+            </div>
+            <div class="contact-item" *ngIf="provider.phone">
+              <mat-icon class="contact-icon">phone</mat-icon>
+              <span class="contact-text">{{ provider.phone }}</span>
+            </div>
+            <div class="contact-item" *ngIf="provider.address">
+              <mat-icon class="contact-icon">location_on</mat-icon>
+              <span class="contact-text">{{ provider.address }}</span>
+            </div>
+          </div>
+
+          <!-- Métriques importantes -->
+          <div class="provider-metrics">
+            <div class="metric-item">
+              <div class="metric-value">{{ formatCommissionRate(provider.commission_rate) }}</div>
+              <div class="metric-label">Commission</div>
+            </div>
+            <div class="metric-item" *ngIf="provider.transaction_count">
+              <div class="metric-value">{{ provider.transaction_count }}</div>
+              <div class="metric-label">Transactions</div>
+            </div>
+            <div class="metric-item" *ngIf="provider.monthly_revenue">
+              <div class="metric-value">{{ formatCurrency(provider.monthly_revenue) }}</div>
+              <div class="metric-label">Revenus/mois</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">{{ formatShortDate(provider.created_at) }}</div>
+              <div class="metric-label">Créé le</div>
+            </div>
+          </div>
+
+          <!-- Description si disponible -->
+          <div class="provider-description" *ngIf="provider.description">
+            <p>{{ truncateDescription(provider.description) }}</p>
+          </div>
+
+          <!-- Actions rapides selon le statut -->
+          <div class="provider-actions" [ngClass]="'actions-' + provider.status">
+            <!-- Actions pour prestataires en attente -->
+            <div class="pending-actions" *ngIf="provider.status === 'pending'">
+              <button mat-raised-button color="primary" class="action-btn approve-btn"
+                      (click)="quickApprove(provider); $event.stopPropagation()">
+                <mat-icon>check_circle</mat-icon>
+                <span>Approuver</span>
+              </button>
+              <button mat-raised-button color="warn" class="action-btn reject-btn"
+                      (click)="quickReject(provider); $event.stopPropagation()">
+                <mat-icon>cancel</mat-icon>
+                <span>Rejeter</span>
+              </button>
+            </div>
+
+            <!-- Actions pour prestataires actifs -->
+            <div class="active-actions" *ngIf="provider.status === 'active'">
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onProviderAction('view', provider); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+              <button mat-raised-button class="action-btn edit-btn"
+                      (click)="onProviderAction('edit', provider); $event.stopPropagation()"
+                      *ngIf="canEditProvider(provider)">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+              <button mat-raised-button color="accent" class="action-btn deactivate-btn"
+                      (click)="quickDeactivate(provider); $event.stopPropagation()">
+                <mat-icon>pause</mat-icon>
+                <span>Désactiver</span>
+              </button>
+            </div>
+
+            <!-- Actions pour prestataires inactifs -->
+            <div class="inactive-actions" *ngIf="provider.status === 'inactive'">
+              <button mat-raised-button color="primary" class="action-btn activate-btn"
+                      (click)="quickActivate(provider); $event.stopPropagation()">
+                <mat-icon>play_arrow</mat-icon>
+                <span>Activer</span>
+              </button>
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onProviderAction('view', provider); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Menu d'actions contextuelles -->
+          <div class="provider-menu">
+            <button mat-icon-button [matMenuTriggerFor]="providerMenu" class="menu-trigger" (click)="$event.stopPropagation()">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #providerMenu="matMenu" class="fajma-menu">
+              <button mat-menu-item (click)="onProviderAction('view', provider)">
+                <mat-icon>visibility</mat-icon>
+                <span>Voir détails</span>
+              </button>
+              <button mat-menu-item (click)="onProviderAction('edit', provider)" *ngIf="canEditProvider(provider)">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item (click)="onProviderAction('approve', provider)" *ngIf="provider.status === 'pending'">
+                <mat-icon>check_circle</mat-icon>
+                <span>Approuver</span>
+              </button>
+              <button mat-menu-item (click)="onProviderAction('reject', provider)" *ngIf="provider.status === 'pending'">
+                <mat-icon>cancel</mat-icon>
+                <span>Rejeter</span>
+              </button>
+              <button mat-menu-item (click)="onProviderAction('deactivate', provider)" *ngIf="provider.status === 'active'">
+                <mat-icon>pause</mat-icon>
+                <span>Désactiver</span>
+              </button>
+              <button mat-menu-item (click)="onProviderAction('activate', provider)" *ngIf="provider.status === 'inactive'">
+                <mat-icon>play_arrow</mat-icon>
+                <span>Activer</span>
+              </button>
+              <mat-divider *ngIf="canDeleteProvider(provider)"></mat-divider>
+              <button mat-menu-item (click)="onProviderAction('delete', provider)" class="delete-action" *ngIf="canDeleteProvider(provider)">
+                <mat-icon>delete</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- État de chargement -->
+  <div class="loading-section" *ngIf="isLoading">
+    <mat-card class="fajma-card loading-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="loading-content">
+          <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+          <h3>Chargement des prestataires...</h3>
+          <p>Veuillez patienter pendant le chargement des données.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- État vide -->
+  <div class="empty-section" *ngIf="!isLoading && !hasProviders">
+    <mat-card class="fajma-card empty-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="empty-content">
+          <mat-icon class="empty-icon">business_center</mat-icon>
+          <h3>Aucun prestataire trouvé</h3>
+          <p>Il n'y a aucun prestataire correspondant à vos critères de recherche.<br>
+          Essayez de modifier vos filtres ou d'ajouter un nouveau prestataire.</p>
+          <button mat-raised-button color="primary" class="fajma-btn-primary add-provider-empty">
+            <mat-icon>add_business</mat-icon>
+            Ajouter un prestataire
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
