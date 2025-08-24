@@ -1,28 +1,86 @@
 /* src/app/features/users/components/user-list/user-list.component.css */
 
-.user-list-container {
-  margin-top: var(--fajma-spacing-lg);
+/* ========================================
+   VARIABLES FAJMA POUR USER LIST
+======================================== */
+:host {
+  /* Couleurs Fajma alignées */
+  --fajma-primary: #66BB6A;        /* Vert clair principal */
+  --fajma-primary-light: #81C784;  /* Vert encore plus clair */
+  --fajma-primary-dark: #4CAF50;   /* Vert moyen */
+  --fajma-accent: #D32F2F;         /* Rouge de la croix médicale */
+  --fajma-accent-light: #EF5350;
+  --fajma-accent-dark: #B71C1C;
+
+  /* Couleurs neutres - MODE CLAIR FORCÉ */
+  --fajma-white: #FFFFFF;
+  --fajma-gray-50: #FAFAFA;
+  --fajma-gray-100: #F5F5F5;
+  --fajma-gray-200: #EEEEEE;
+  --fajma-gray-300: #E0E0E0;
+  --fajma-gray-400: #BDBDBD;
+  --fajma-gray-500: #9E9E9E;
+  --fajma-gray-600: #757575;
+  --fajma-gray-700: #616161;
+  --fajma-gray-800: #424242;
+  --fajma-gray-900: #212121;
+
+  /* Ombres Fajma */
+  --fajma-shadow-light: 0 2px 4px rgba(102, 187, 106, 0.1);
+  --fajma-shadow-medium: 0 4px 12px rgba(102, 187, 106, 0.15);
+  --fajma-shadow-strong: 0 8px 24px rgba(102, 187, 106, 0.2);
+  --fajma-shadow-protective: 0 6px 20px rgba(102, 187, 106, 0.12);
+  --fajma-shadow-extra-strong: 0 12px 40px rgba(102, 187, 106, 0.25);
+
+  /* Espacements */
+  --fajma-spacing-xs: 4px;
+  --fajma-spacing-sm: 8px;
+  --fajma-spacing-md: 16px;
+  --fajma-spacing-lg: 24px;
+  --fajma-spacing-xl: 32px;
+
+  /* Border radius */
+  --fajma-radius-sm: 4px;
+  --fajma-radius-md: 8px;
+  --fajma-radius-lg: 12px;
+  --fajma-radius-xl: 16px;
 }
 
-/* ===== STYLES TABLEAU FAJMA ===== */
+/* ========================================
+   CONTAINER PRINCIPAL - MODE CLAIR FORCÉ
+======================================== */
+.user-list-container {
+  margin-top: var(--fajma-spacing-lg);
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+/* ===== STYLES TABLEAU FAJMA - CORRIGÉS ===== */
 .table-card {
   margin-bottom: var(--fajma-spacing-xl);
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
 }
 
 .table-container {
   overflow-x: auto;
   max-height: 600px;
+  background: var(--fajma-white) !important;
 }
 
 .users-table {
   width: 100%;
-  background: var(--fajma-white);
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
 }
 
 .users-table .mat-mdc-header-cell {
-  background: var(--fajma-gray-50);
+  background: var(--fajma-gray-50) !important;
   font-weight: 600;
-  color: var(--fajma-gray-800);
+  color: var(--fajma-gray-800) !important;
   border-bottom: 2px solid var(--fajma-gray-200);
   font-size: 0.9rem;
 }
@@ -30,11 +88,17 @@
 .user-row {
   transition: all 0.2s ease;
   cursor: pointer;
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
 }
 
 .user-row:hover {
-  background: var(--fajma-gray-50);
+  background: var(--fajma-gray-50) !important;
   transform: translateX(2px);
+}
+
+.user-row .mat-mdc-cell {
+  color: var(--fajma-gray-800) !important;
 }
 
 /* Avatar utilisateur */
@@ -45,8 +109,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
-  color: var(--fajma-white);
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
+  color: var(--fajma-white) !important;
   font-weight: 600;
   box-shadow: var(--fajma-shadow-light);
   transition: transform 0.2s ease;
@@ -59,6 +123,7 @@
 .avatar-initials {
   font-size: 14px;
   font-weight: 600;
+  color: var(--fajma-white) !important;
 }
 
 /* Cellule nom utilisateur */
@@ -70,18 +135,18 @@
 
 .user-name {
   font-weight: 600;
-  color: var(--fajma-gray-800);
+  color: var(--fajma-gray-800) !important;
   font-size: 0.95rem;
 }
 
 .user-email {
-  color: var(--fajma-gray-600);
+  color: var(--fajma-gray-600) !important;
   font-size: 0.8rem;
 }
 
 .user-contact-email,
 .user-phone {
-  color: var(--fajma-gray-700);
+  color: var(--fajma-gray-700) !important;
   font-size: 0.85rem;
 }
 
@@ -107,56 +172,58 @@
 
 /* Chips de statut */
 .status-active {
-  background: rgba(76, 175, 80, 0.1);
-  color: #4CAF50;
+  background: rgba(76, 175, 80, 0.1) !important;
+  color: #4CAF50 !important;
   border: 1px solid rgba(76, 175, 80, 0.3);
 }
 
 .status-inactive {
-  background: rgba(158, 158, 158, 0.1);
-  color: var(--fajma-gray-600);
+  background: rgba(158, 158, 158, 0.1) !important;
+  color: var(--fajma-gray-600) !important;
   border: 1px solid rgba(158, 158, 158, 0.3);
 }
 
 /* Chips de rôle */
 .role-patient {
-  background: rgba(102, 187, 106, 0.1);
-  color: var(--fajma-primary);
+  background: rgba(102, 187, 106, 0.1) !important;
+  color: var(--fajma-primary) !important;
   border: 1px solid rgba(102, 187, 106, 0.3);
 }
 
 .role-admin {
-  background: rgba(211, 47, 47, 0.1);
-  color: var(--fajma-accent);
+  background: rgba(211, 47, 47, 0.1) !important;
+  color: var(--fajma-accent) !important;
   border: 1px solid rgba(211, 47, 47, 0.3);
 }
 
 .role-medecin {
-  background: rgba(33, 150, 243, 0.1);
-  color: #2196F3;
+  background: rgba(33, 150, 243, 0.1) !important;
+  color: #2196F3 !important;
   border: 1px solid rgba(33, 150, 243, 0.3);
 }
 
 .role-prestataire {
-  background: rgba(255, 152, 0, 0.1);
-  color: #FF9800;
+  background: rgba(255, 152, 0, 0.1) !important;
+  color: #FF9800 !important;
   border: 1px solid rgba(255, 152, 0, 0.3);
 }
 
 /* Menu d'actions */
 .action-menu-btn {
-  color: var(--fajma-gray-600);
+  color: var(--fajma-gray-600) !important;
   transition: all 0.2s ease;
+  background: transparent !important;
 }
 
 .action-menu-btn:hover {
-  color: var(--fajma-primary);
-  background: rgba(102, 187, 106, 0.1);
+  color: var(--fajma-primary) !important;
+  background: rgba(102, 187, 106, 0.1) !important;
 }
 
 .fajma-menu {
   border-radius: var(--fajma-radius-md) !important;
   box-shadow: var(--fajma-shadow-strong) !important;
+  background: var(--fajma-white) !important;
 }
 
 .delete-action {
@@ -170,11 +237,12 @@
 /* Pagination */
 .fajma-paginator {
   border-top: 1px solid var(--fajma-gray-200);
-  background: var(--fajma-gray-50);
+  background: var(--fajma-gray-50) !important;
   border-radius: 0 0 var(--fajma-radius-lg) var(--fajma-radius-lg);
+  color: var(--fajma-gray-800) !important;
 }
 
-/* ===== STYLES CARTES FAJMA ===== */
+/* ===== STYLES CARTES FAJMA - CORRIGÉS ===== */
 .cards-section {
   margin-top: var(--fajma-spacing-lg);
 }
@@ -191,6 +259,10 @@
   border: 1px solid var(--fajma-gray-200);
   position: relative;
   overflow: hidden;
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
 }
 
 .user-card::before {
@@ -231,6 +303,7 @@
 .user-card-avatar .avatar-initials {
   font-size: 16px;
   font-weight: 600;
+  color: var(--fajma-white) !important;
 }
 
 /* En-tête de carte */
@@ -259,7 +332,7 @@
   align-items: center;
   gap: var(--fajma-spacing-sm);
   margin-bottom: var(--fajma-spacing-sm);
-  color: var(--fajma-gray-700);
+  color: var(--fajma-gray-700) !important;
   font-size: 0.9rem;
   padding: var(--fajma-spacing-xs) 0;
 }
@@ -303,7 +376,7 @@
 }
 
 .meta-info small {
-  color: var(--fajma-gray-600);
+  color: var(--fajma-gray-600) !important;
   font-size: 0.75rem;
 }
 
@@ -314,19 +387,20 @@
   align-items: center;
   padding: var(--fajma-spacing-md) !important;
   border-top: 1px solid var(--fajma-gray-200);
-  background: var(--fajma-gray-50);
+  background: var(--fajma-gray-50) !important;
 }
 
 .more-actions-btn {
-  color: var(--fajma-gray-600);
+  color: var(--fajma-gray-600) !important;
+  background: transparent !important;
 }
 
 .more-actions-btn:hover {
-  color: var(--fajma-primary);
-  background: rgba(102, 187, 106, 0.1);
+  color: var(--fajma-primary) !important;
+  background: rgba(102, 187, 106, 0.1) !important;
 }
 
-/* ===== ÉTATS DE CHARGEMENT ET VIDE ===== */
+/* ===== ÉTATS DE CHARGEMENT ET VIDE - CORRIGÉS ===== */
 .loading-section,
 .empty-section {
   margin: var(--fajma-spacing-xl) 0;
@@ -335,7 +409,11 @@
 .loading-card,
 .empty-card {
   text-align: center;
-  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
 }
 
 .loading-content,
@@ -352,7 +430,7 @@
   font-size: 4rem !important;
   width: 4rem !important;
   height: 4rem !important;
-  color: var(--fajma-gray-400);
+  color: var(--fajma-gray-400) !important;
   margin-bottom: var(--fajma-spacing-md);
 }
 
@@ -366,7 +444,7 @@
 
 .loading-content h3,
 .empty-content h3 {
-  color: var(--fajma-gray-700);
+  color: var(--fajma-gray-700) !important;
   margin: 0;
   font-size: 1.3rem;
   font-weight: 600;
@@ -374,7 +452,7 @@
 
 .loading-content p,
 .empty-content p {
-  color: var(--fajma-gray-600);
+  color: var(--fajma-gray-600) !important;
   margin: 0;
   line-height: 1.5;
   max-width: 400px;
@@ -382,6 +460,185 @@
 
 .add-user-empty {
   margin-top: var(--fajma-spacing-md);
+}
+
+/* ===== BOUTON DE RAFRAÎCHISSEMENT - CORRIGÉ ===== */
+.refresh-fab {
+  position: fixed;
+  bottom: var(--fajma-spacing-xl);
+  right: var(--fajma-spacing-xl);
+  z-index: 1000;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
+  color: var(--fajma-white) !important;
+  box-shadow: var(--fajma-shadow-strong);
+  transition: all 0.3s ease;
+}
+
+.refresh-fab:hover {
+  transform: scale(1.1) rotate(180deg);
+  box-shadow: var(--fajma-shadow-extra-strong);
+}
+
+.refresh-fab:disabled {
+  background: var(--fajma-gray-400) !important;
+  transform: none;
+}
+
+.refresh-fab mat-icon {
+  transition: transform 0.3s ease;
+  color: var(--fajma-white) !important;
+}
+
+.refresh-fab:disabled mat-icon {
+  animation: spin 1s linear infinite;
+}
+
+/* ===== PAGINATION POUR VUE CARTES ===== */
+.pagination-card {
+  margin-top: var(--fajma-spacing-lg);
+  background: var(--fajma-gray-50) !important;
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-lg);
+}
+
+.pagination-card .fajma-paginator {
+  background: transparent !important;
+  border: none;
+}
+
+/* ===== BARRE DE PROGRESSION ===== */
+.loading-content mat-progress-bar {
+  margin-top: var(--fajma-spacing-md);
+  width: 200px;
+  border-radius: var(--fajma-radius-sm);
+}
+
+/* ===== ACTIONS DE L'ÉTAT VIDE ===== */
+.empty-actions {
+  display: flex;
+  gap: var(--fajma-spacing-md);
+  margin-top: var(--fajma-spacing-lg);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.refresh-btn {
+  color: var(--fajma-gray-600) !important;
+  border: 1px solid var(--fajma-gray-300);
+  background: var(--fajma-white) !important;
+}
+
+.refresh-btn:hover {
+  background: var(--fajma-gray-50) !important;
+  border-color: var(--fajma-primary);
+  color: var(--fajma-primary) !important;
+}
+
+/* ===== CORRECTIONS MATERIAL DESIGN POUR USER LIST ===== */
+
+/* Tables Material */
+::ng-deep .mat-mdc-table {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-header-row {
+  background: var(--fajma-gray-50) !important;
+}
+
+::ng-deep .mat-mdc-header-cell {
+  background: var(--fajma-gray-50) !important;
+  color: var(--fajma-gray-800) !important;
+  font-weight: 600;
+}
+
+::ng-deep .mat-mdc-row {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-row:hover {
+  background: var(--fajma-gray-50) !important;
+}
+
+::ng-deep .mat-mdc-cell {
+  color: var(--fajma-gray-800) !important;
+}
+
+/* Pagination Material */
+::ng-deep .mat-mdc-paginator {
+  background: var(--fajma-gray-50) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-paginator .mat-mdc-select-value {
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-paginator .mat-mdc-form-field {
+  color: var(--fajma-gray-800) !important;
+}
+
+/* Menu Material */
+::ng-deep .mat-mdc-menu-panel {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-menu-item {
+  color: var(--fajma-gray-800) !important;
+  background: var(--fajma-white) !important;
+}
+
+::ng-deep .mat-mdc-menu-item:hover {
+  background: var(--fajma-gray-50) !important;
+}
+
+::ng-deep .mat-mdc-menu-item mat-icon {
+  color: var(--fajma-gray-600) !important;
+}
+
+::ng-deep .mat-mdc-menu-item:hover mat-icon {
+  color: var(--fajma-primary) !important;
+}
+
+/* Card Material */
+::ng-deep .mat-mdc-card {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-card-header {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-card-title {
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-card-subtitle {
+  color: var(--fajma-gray-600) !important;
+}
+
+::ng-deep .mat-mdc-card-content {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+/* Boutons Material */
+::ng-deep .mat-mdc-fab.mat-primary {
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+::ng-deep .mat-mdc-icon-button {
+  color: var(--fajma-gray-600) !important;
+}
+
+::ng-deep .mat-mdc-icon-button:hover {
+  background: rgba(102, 187, 106, 0.1) !important;
+  color: var(--fajma-primary) !important;
 }
 
 /* ===== ANIMATIONS ===== */
@@ -406,10 +663,89 @@
   50% { opacity: 0.5; }
 }
 
+@keyframes slideInFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
 .user-card,
 .loading-card,
 .empty-card {
   animation: fadeInUp 0.4s ease-out;
+}
+
+.user-card {
+  animation: fadeInScale 0.4s ease-out;
+}
+
+.fajma-menu {
+  animation: slideInFromRight 0.3s ease-out;
+}
+
+/* ===== INDICATEURS DE STATUT AMÉLIORÉS ===== */
+.status-chip,
+.role-chip {
+  position: relative;
+  overflow: hidden;
+}
+
+.status-chip::before,
+.role-chip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.status-chip:hover::before,
+.role-chip:hover::before {
+  left: 100%;
+}
+
+/* ===== INDICATEURS DE PERFORMANCE ===== */
+.user-row {
+  position: relative;
+}
+
+.user-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  background: var(--fajma-primary);
+  transition: width 0.3s ease;
+}
+
+.user-row:hover::after {
+  width: 100%;
 }
 
 /* ===== RESPONSIVE DESIGN ===== */
@@ -443,6 +779,23 @@
     flex-direction: column;
     gap: var(--fajma-spacing-sm);
   }
+
+  .refresh-fab {
+    bottom: var(--fajma-spacing-md);
+    right: var(--fajma-spacing-md);
+    width: 48px;
+    height: 48px;
+  }
+
+  .empty-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .empty-actions button {
+    width: 100%;
+    max-width: 200px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -470,4 +823,191 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.fajma-menu .mat-mdc-menu-item:focus {
+  background: var(--fajma-primary) !important;
+  color: var(--fajma-white) !important;
+}
+
+.fajma-menu .mat-mdc-menu-item:focus mat-icon {
+  color: var(--fajma-white) !important;
+}
+
+/* Indicateur de focus visible */
+.refresh-fab:focus {
+  outline: 3px solid var(--fajma-primary);
+  outline-offset: 4px;
+}
+
+/* ===== SUPPRESSION MODE SOMBRE PAR DÉFAUT ===== */
+/* Commenté pour forcer le mode clair */
+/*
+@media (prefers-color-scheme: dark) {
+  .user-list-container {
+    color-scheme: dark;
+  }
+  ...
+}
+*/
+
+/* ===== ÉTATS DE CHARGEMENT AMÉLIORÉS ===== */
+.loading-card {
+  background: var(--fajma-white) !important;
+  border: 2px solid var(--fajma-gray-200);
+}
+
+.loading-content {
+  position: relative;
+}
+
+.loading-content::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  background: linear-gradient(45deg, 
+    transparent 40%, 
+    rgba(102, 187, 106, 0.1) 50%, 
+    transparent 60%);
+  animation: shimmer 2s infinite;
+  pointer-events: none;
+}
+
+/* ===== NOUVELLES ACTIONS DE MENU ===== */
+.fajma-menu .mat-mdc-menu-item {
+  transition: all 0.2s ease;
+}
+
+.fajma-menu .mat-mdc-menu-item:hover {
+  background: var(--fajma-gray-50) !important;
+  transform: translateX(4px);
+}
+
+.fajma-menu .mat-mdc-menu-item mat-icon {
+  margin-right: var(--fajma-spacing-sm);
+  transition: color 0.2s ease;
+}
+
+.fajma-menu .mat-mdc-menu-item:hover mat-icon {
+  color: var(--fajma-primary) !important;
+}
+
+/* ===== CORRECTIONS FINALES POUR ÉLIMINER LE MODE SOMBRE ===== */
+
+/* Force le mode clair sur tous les composants Angular Material */
+::ng-deep .cdk-overlay-container {
+  background: transparent !important;
+}
+
+::ng-deep .cdk-overlay-backdrop {
+  background: rgba(0, 0, 0, 0.32) !important;
+}
+
+::ng-deep .mat-mdc-dialog-container {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+/* Force tous les éléments enfants à hériter du mode clair */
+.user-list-container,
+.user-list-container * {
+  color: inherit !important;
+}
+
+/* Correction spécifique pour les cellules de tableau qui pourraient rester sombres */
+::ng-deep .mat-mdc-table .mat-mdc-cell,
+::ng-deep .mat-mdc-table .mat-mdc-header-cell {
+  color: var(--fajma-gray-800) !important;
+}
+
+/* Correction pour les icônes qui pourraient rester blanches */
+::ng-deep .user-list-container mat-icon {
+  color: var(--fajma-gray-600) !important;
+}
+
+::ng-deep .user-list-container .user-avatar mat-icon,
+::ng-deep .user-list-container .user-card-avatar mat-icon {
+  color: var(--fajma-white) !important;
+}
+
+/* Correction pour les puces de statut et rôle */
+::ng-deep .status-chip mat-icon,
+::ng-deep .role-chip mat-icon {
+  color: inherit !important;
+}
+
+/* Correction pour les boutons d'action */
+::ng-deep .action-menu-btn mat-icon,
+::ng-deep .more-actions-btn mat-icon {
+  color: var(--fajma-gray-600) !important;
+}
+
+::ng-deep .action-menu-btn:hover mat-icon,
+::ng-deep .more-actions-btn:hover mat-icon {
+  color: var(--fajma-primary) !important;
+}
+
+/* Correction pour la pagination */
+::ng-deep .mat-mdc-paginator-range-label {
+  color: var(--fajma-gray-800) !important;
+}
+
+::ng-deep .mat-mdc-paginator-navigation-previous,
+::ng-deep .mat-mdc-paginator-navigation-next,
+::ng-deep .mat-mdc-paginator-navigation-first,
+::ng-deep .mat-mdc-paginator-navigation-last {
+  color: var(--fajma-gray-600) !important;
+}
+
+::ng-deep .mat-mdc-paginator-navigation-previous:hover,
+::ng-deep .mat-mdc-paginator-navigation-next:hover,
+::ng-deep .mat-mdc-paginator-navigation-first:hover,
+::ng-deep .mat-mdc-paginator-navigation-last:hover {
+  background: rgba(102, 187, 106, 0.1) !important;
+  color: var(--fajma-primary) !important;
+}
+
+/* ===== RÈGLE DE SÉCURITÉ FINALE ===== */
+/* Si certains éléments restent encore sombres, cette règle les force en mode clair */
+.force-light-mode,
+.force-light-mode * {
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+/* Exception pour les éléments qui doivent rester colorés */
+.force-light-mode .user-avatar,
+.force-light-mode .user-card-avatar,
+.force-light-mode .refresh-fab,
+.force-light-mode .status-chip,
+.force-light-mode .role-chip {
+  background: revert !important;
+  color: revert !important;
+}
+
+/* ===== OPTIMISATIONS FINALES ===== */
+
+/* Performance */
+.user-list-container {
+  contain: layout style paint;
+  will-change: transform, opacity;
+}
+
+.user-card,
+.user-row {
+  contain: layout style;
+  will-change: transform, box-shadow;
+}
+
+/* GPU acceleration pour les animations */
+.user-card,
+.user-row,
+.refresh-fab,
+.action-menu-btn {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
 }

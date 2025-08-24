@@ -92,12 +92,13 @@
               <mat-menu #actionsMenu="matMenu" class="fajma-menu">
                 <button mat-menu-item (click)="onUserAction('view', user)">
                   <mat-icon>visibility</mat-icon>
-                  <span>Voir</span>
+                  <span>Voir détails</span>
                 </button>
                 <button mat-menu-item (click)="onUserAction('edit', user)">
                   <mat-icon>edit</mat-icon>
                   <span>Modifier</span>
                 </button>
+                <mat-divider></mat-divider>
                 <button mat-menu-item (click)="onUserAction('activate', user)" *ngIf="!user.is_active">
                   <mat-icon>check_circle</mat-icon>
                   <span>Activer</span>
@@ -105,6 +106,14 @@
                 <button mat-menu-item (click)="onUserAction('suspend', user)" *ngIf="user.is_active">
                   <mat-icon>block</mat-icon>
                   <span>Suspendre</span>
+                </button>
+                <button mat-menu-item (click)="resetUserPassword(user)">
+                  <mat-icon>lock_reset</mat-icon>
+                  <span>Réinitialiser mot de passe</span>
+                </button>
+                <button mat-menu-item (click)="changeUserRole(user)">
+                  <mat-icon>admin_panel_settings</mat-icon>
+                  <span>Changer rôle</span>
                 </button>
                 <mat-divider></mat-divider>
                 <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
@@ -120,9 +129,12 @@
         </table>
       </div>
 
-      <!-- Pagination -->
+      <!-- Pagination côté serveur -->
       <mat-paginator
-        [pageSizeOptions]="[10, 25, 50, 100]"
+        [length]="totalUsers"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        [pageIndex]="currentPage - 1"
         showFirstLastButtons
         class="fajma-paginator">
       </mat-paginator>
@@ -132,7 +144,7 @@
   <!-- Vue Cartes -->
   <div class="cards-section" *ngIf="viewMode === 'cards'">
     <div class="users-grid">
-      <mat-card *ngFor="let user of dataSource.data" class="fajma-card user-card">
+      <mat-card *ngFor="let user of dataSource.data; trackBy: trackByUserId" class="fajma-card user-card">
         <mat-card-header>
           <div mat-card-avatar class="user-card-avatar">
             <span class="avatar-initials">{{ getUserInitials(user) }}</span>
@@ -207,6 +219,14 @@
               <mat-icon>block</mat-icon>
               <span>Suspendre</span>
             </button>
+            <button mat-menu-item (click)="resetUserPassword(user)">
+              <mat-icon>lock_reset</mat-icon>
+              <span>Réinitialiser mot de passe</span>
+            </button>
+            <button mat-menu-item (click)="changeUserRole(user)">
+              <mat-icon>admin_panel_settings</mat-icon>
+              <span>Changer rôle</span>
+            </button>
             <mat-divider></mat-divider>
             <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
               <mat-icon>delete</mat-icon>
@@ -216,36 +236,48 @@
         </mat-card-actions>
       </mat-card>
     </div>
+
+    <!-- Pagination pour la vue cartes -->
+    <mat-card class="fajma-card pagination-card" *ngIf="hasUsers">
+      <mat-paginator
+        [length]="totalUsers"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        [pageIndex]="currentPage - 1"
+        showFirstLastButtons
+        class="fajma-paginator">
+      </mat-paginator>
+    </mat-card>
   </div>
 
+  <!-- Bouton de rafraîchissement -->
+  <button 
+    mat-fab 
+    color="primary" 
+    class="refresh-fab"
+    (click)="refreshUsers()"
+    [disabled]="isLoadingState"
+    matTooltip="Actualiser la liste">
+    <mat-icon>{{ isLoadingState ? 'hourglass_empty' : 'refresh' }}</mat-icon>
+  </button>
+
   <!-- État de chargement -->
-  <div class="loading-section" *ngIf="isLoading">
+  <div class="loading-section" *ngIf="isLoadingState">
     <mat-card class="fajma-card loading-card">
       <mat-card-content class="fajma-card-content">
         <div class="loading-content">
           <mat-icon class="loading-icon">hourglass_empty</mat-icon>
           <h3>Chargement des utilisateurs...</h3>
           <p>Veuillez patienter pendant le chargement des données.</p>
+          <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
         </div>
       </mat-card-content>
     </mat-card>
   </div>
 
   <!-- État vide -->
-  <div class="empty-section" *ngIf="!isLoading && !hasUsers">
+  <div class="empty-section" *ngIf="!isLoadingState && !hasUsers">
     <mat-card class="fajma-card empty-card">
       <mat-card-content class="fajma-card-content">
         <div class="empty-content">
           <mat-icon class="empty-icon">people_outline</mat-icon>
-          <h3>Aucun utilisateur trouvé</h3>
-          <p>Il n'y a aucun utilisateur correspondant à vos critères de recherche.<br>
-          Essayez de modifier vos filtres ou d'ajouter un nouvel utilisateur.</p>
-          <button mat-raised-button color="primary" class="fajma-btn-primary add-user-empty">
-            <mat-icon>person_add</mat-icon>
-            Ajouter un utilisateur
-          </button>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-</div>

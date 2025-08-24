@@ -1,20 +1,55 @@
-<!-- src/app/features/users/users.component.html - VERSION DASHBOARD HOMOGÉNÉISÉE -->
-<div class="users-container">
+<!-- src/app/features/users/users.component.html - VERSION CORRIGÉE -->
+<div class="users-container" [class.loading]="isLoading">
+  
+  <!-- Barre de progression pour les opérations -->
+  <mat-progress-bar 
+    *ngIf="isLoading" 
+    mode="indeterminate" 
+    class="global-progress-bar">
+  </mat-progress-bar>
+
   <!-- En-tête de Page style Dashboard -->
   <div class="page-header">
     <div class="header-content">
       <div class="header-text">
-        <h1 class="page-title">Gestion des Utilisateurs</h1>
-        <p class="page-subtitle">Gérez efficacement les utilisateurs de votre plateforme Fajma</p>
+        <h1 class="page-title">
+          Gestion des Utilisateurs
+          <span class="user-count" *ngIf="totalUsers > 0">({{ totalUsers }})</span>
+        </h1>
+        <p class="page-subtitle">
+          Gérez efficacement les utilisateurs de votre plateforme Fajma
+          <span *ngIf="paginationInfo.from && paginationInfo.to" class="pagination-info">
+            - Affichage de {{ paginationInfo.from }} à {{ paginationInfo.to }}
+          </span>
+        </p>
       </div>
       <div class="header-actions">
-        <button mat-raised-button color="primary" class="fajma-btn-primary add-user-btn" (click)="addUser()">
+        <button 
+          mat-raised-button 
+          color="primary" 
+          class="fajma-btn-primary add-user-btn" 
+          (click)="addUser()"
+          [disabled]="!canManageUsers || isLoading"
+          matTooltip="Ajouter un nouvel utilisateur (Ctrl+N)">
           <mat-icon>person_add</mat-icon>
           Nouvel Utilisateur
         </button>
-        <button mat-raised-button (click)="refreshData()" [disabled]="isLoading" class="refresh-btn">
-          <mat-icon>refresh</mat-icon>
+        <button 
+          mat-raised-button 
+          (click)="refreshData()" 
+          [disabled]="isLoading" 
+          class="refresh-btn"
+          matTooltip="Actualiser les données (Ctrl+R)">
+          <mat-icon [class.spinning]="isLoading">refresh</mat-icon>
           Actualiser
+        </button>
+        <!-- Bouton Debug (dev uniquement) -->
+        <button 
+          *ngIf="!sessionInfo?.environment || sessionInfo?.environment === 'development'"
+          mat-icon-button 
+          (click)="debugUsers()"
+          matTooltip="Informations de debug">
+          <mat-icon>bug_report</mat-icon>
         </button>
       </div>
     </div>
@@ -23,7 +58,8 @@
   <!-- Statistiques Rapides style Dashboard -->
   <div class="stats-section">
     <div class="stats-grid">
-      <mat-card class="fajma-card stat-card">
+      <!-- Total Utilisateurs -->
+      <mat-card class="fajma-card stat-card" (click)="searchByStatus('Tous')">
         <mat-card-content class="fajma-card-content">
           <div class="stat-header">
             <div class="stat-info">
@@ -36,11 +72,11 @@
           </div>
           <div class="stat-footer">
             <div class="stat-details">
-              <span class="stat-detail active">
+              <span class="stat-detail active" (click)="searchByStatus('Actif'); $event.stopPropagation()">
                 <mat-icon class="detail-icon">check_circle</mat-icon>
                 {{ userStats.active }} actifs
               </span>
-              <span class="stat-detail inactive">
+              <span class="stat-detail inactive" (click)="searchByStatus('Inactif'); $event.stopPropagation()">
                 <mat-icon class="detail-icon">cancel</mat-icon>
                 {{ userStats.inactive }} inactifs
               </span>
@@ -49,6 +85,7 @@
         </mat-card-content>
       </mat-card>
 
+      <!-- Nouveaux ce mois -->
       <mat-card class="fajma-card stat-card stat-success">
         <mat-card-content class="fajma-card-content">
           <div class="stat-header">
@@ -69,6 +106,7 @@
         </mat-card-content>
       </mat-card>
 
+      <!-- Utilisateurs Suspendus -->
       <mat-card class="fajma-card stat-card stat-warning">
         <mat-card-content class="fajma-card-content">
           <div class="stat-header">
@@ -89,6 +127,7 @@
         </mat-card-content>
       </mat-card>
 
+      <!-- Solde Total -->
       <mat-card class="fajma-card stat-card stat-info">
         <mat-card-content class="fajma-card-content">
           <div class="stat-header">
@@ -115,38 +154,59 @@
   <mat-card class="fajma-card toolbar-card">
     <mat-card-content class="fajma-card-content">
       <div class="toolbar-content">
+        
         <!-- Section Recherche -->
         <div class="search-section">
           <form [formGroup]="searchForm" class="search-form">
             <mat-form-field appearance="outline" class="search-field">
               <mat-label>Rechercher un utilisateur...</mat-label>
-              <input matInput formControlName="searchTerm"
-                     placeholder="Nom, email, téléphone"
-                     autocomplete="off">
+              <input 
+                matInput 
+                formControlName="searchTerm"
+                placeholder="Nom, email, téléphone"
+                autocomplete="off"
+                matTooltip="Recherche rapide (Ctrl+F)">
               <mat-icon matSuffix>search</mat-icon>
+              <mat-hint *ngIf="currentParams.search">
+                Recherche active : "{{ currentParams.search }}"
+              </mat-hint>
             </mat-form-field>
           </form>
         </div>
 
+      
+
         <!-- Actions de groupe -->
-        <div class="bulk-actions" *ngIf="selectedUsers.length > 0">
+        <div class="bulk-actions" *ngIf="hasSelection">
           <div class="bulk-actions-info">
             <mat-icon class="bulk-icon">checklist</mat-icon>
             <span class="selected-count">{{ selectedUsers.length }} sélectionné(s)</span>
           </div>
           <div class="bulk-actions-buttons">
-            <button mat-raised-button color="primary" (click)="bulkActivate()"
-                    matTooltip="Activer les utilisateurs sélectionnés">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="bulkActivate()"
+              [disabled]="!canManageUsers || isLoading"
+              matTooltip="Activer les utilisateurs sélectionnés">
               <mat-icon>check_circle</mat-icon>
               Activer
             </button>
-            <button mat-raised-button color="accent" (click)="bulkSuspend()"
-                    matTooltip="Suspendre les utilisateurs sélectionnés">
+            <button 
+              mat-raised-button 
+              color="accent" 
+              (click)="bulkSuspend()"
+              [disabled]="!canManageUsers || isLoading"
+              matTooltip="Suspendre les utilisateurs sélectionnés">
               <mat-icon>block</mat-icon>
               Suspendre
             </button>
-            <button mat-raised-button color="warn" (click)="bulkDelete()"
-                    matTooltip="Supprimer les utilisateurs sélectionnés">
+            <button 
+              mat-raised-button 
+              color="warn" 
+              (click)="bulkDelete()"
+              [disabled]="!canManageUsers || isLoading"
+              matTooltip="Supprimer les utilisateurs sélectionnés">
               <mat-icon>delete</mat-icon>
               Supprimer
             </button>
@@ -155,24 +215,30 @@
 
         <!-- Outils de vue -->
         <div class="view-tools">
-          <button mat-raised-button
-                  [color]="showFilters ? 'primary' : ''"
-                  (click)="toggleFilters()"
-                  matTooltip="Afficher/masquer les filtres">
+          <button 
+            mat-raised-button
+            [color]="showFilters ? 'primary' : ''"
+            (click)="toggleFilters()"
+            matTooltip="Afficher/masquer les filtres avancés">
             <mat-icon>filter_list</mat-icon>
             Filtres
+            <span *ngIf="activeFiltersCount > 0" class="filter-badge">{{ activeFiltersCount }}</span>
           </button>
-          <button mat-raised-button
-                  [color]="viewMode === 'cards' ? 'primary' : ''"
-                  (click)="toggleViewMode()"
-                  matTooltip="Changer de vue (tableau/cartes)">
+          
+          <button 
+            mat-raised-button
+            [color]="viewMode === 'cards' ? 'primary' : ''"
+            (click)="toggleViewMode()"
+            matTooltip="Changer de vue (tableau/cartes)">
             <mat-icon>{{ viewMode === 'table' ? 'view_module' : 'view_list' }}</mat-icon>
             {{ viewMode === 'table' ? 'Cartes' : 'Tableau' }}
           </button>
-          <button mat-raised-button
-                  (click)="exportUsers()"
-                  [disabled]="isLoading"
-                  matTooltip="Exporter la liste des utilisateurs">
+          
+          <button 
+            mat-raised-button
+            (click)="exportUsers()"
+            [disabled]="isLoading || !hasUsers"
+            matTooltip="Exporter la liste des utilisateurs (Ctrl+E)">
             <mat-icon>file_download</mat-icon>
             Exporter
           </button>
@@ -182,11 +248,17 @@
       <!-- Filtres Avancés style Dashboard -->
       <div class="filters-section" *ngIf="showFilters">
         <div class="filters-header">
-          <h4>Filtres Avancés</h4>
+          <h4>
+            Filtres Avancés
+            <span class="active-filters-count" *ngIf="activeFiltersCount > 0">
+              ({{ activeFiltersCount }} actifs)
+            </span>
+          </h4>
           <button mat-icon-button (click)="toggleFilters()" matTooltip="Fermer">
             <mat-icon>close</mat-icon>
           </button>
         </div>
+        
         <form [formGroup]="filterForm" class="filters-form">
           <div class="filters-grid">
             <mat-form-field appearance="outline">
@@ -194,7 +266,7 @@
               <mat-select formControlName="status">
                 <mat-option *ngFor="let status of statusOptions" [value]="status">
                   <div class="select-option">
-                    <mat-icon>{{ status === 'Actif' ? 'check_circle' : status === 'Inactif' ? 'cancel' : 'list' }}</mat-icon>
+                    <!-- <mat-icon>{{ status === 'Actif' ? 'check_circle' : status === 'Inactif' ? 'cancel' : 'list' }}</mat-icon> -->
                     <span>{{ status }}</span>
                   </div>
                 </mat-option>
@@ -206,7 +278,7 @@
               <mat-select formControlName="role">
                 <mat-option *ngFor="let role of roleOptions" [value]="role">
                   <div class="select-option">
-                    <mat-icon>{{ role === 'admin' ? 'admin_panel_settings' : role === 'medecin' ? 'local_hospital' : role === 'prestataire' ? 'business' : 'person' }}</mat-icon>
+                    <!-- <mat-icon>{{ role === 'admin' ? 'admin_panel_settings' : role === 'medecin' ? 'local_hospital' : role === 'prestataire' ? 'business' : 'person' }}</mat-icon> -->
                     <span>{{ role | titlecase }}</span>
                   </div>
                 </mat-option>
@@ -218,7 +290,7 @@
               <mat-select formControlName="city">
                 <mat-option *ngFor="let city of cityOptions" [value]="city">
                   <div class="select-option">
-                    <mat-icon>location_on</mat-icon>
+                    <!-- <mat-icon>location_on</mat-icon> -->
                     <span>{{ city }}</span>
                   </div>
                 </mat-option>
@@ -226,14 +298,14 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Date d'inscription (Du)</mat-label>
+              <mat-label>Date d'inscription</mat-label>
               <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
               <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
               <mat-datepicker #fromPicker></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Date d'inscription (Au)</mat-label>
+              <mat-label>Date d'inscription</mat-label>
               <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
               <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
               <mat-datepicker #toPicker></mat-datepicker>
@@ -241,11 +313,21 @@
           </div>
 
           <div class="filter-actions">
-            <button mat-raised-button color="primary" type="button" class="fajma-btn-primary">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              type="button" 
+              class="fajma-btn-primary"
+              (click)="loadUsers(true)"
+              [disabled]="isLoading">
               <mat-icon>search</mat-icon>
               Appliquer les filtres
             </button>
-            <button mat-raised-button type="button" (click)="clearFilters()">
+            <button 
+              mat-raised-button 
+              type="button" 
+              (click)="clearFilters()"
+              [disabled]="isLoading">
               <mat-icon>clear</mat-icon>
               Effacer tout
             </button>
@@ -255,8 +337,46 @@
     </mat-card-content>
   </mat-card>
 
-  <!-- Composant User List -->
+  <!-- Message d'état vide -->
+  <div class="empty-state" *ngIf="!isLoading && !hasUsers">
+    <mat-card class="fajma-card empty-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="empty-content">
+          <mat-icon class="empty-icon">people_outline</mat-icon>
+          <h3>Aucun utilisateur trouvé</h3>
+          <p *ngIf="activeFiltersCount > 0">
+            Aucun utilisateur ne correspond à vos critères de recherche.
+            <br>Essayez de modifier ou d'effacer les filtres.
+          </p>
+          <p *ngIf="activeFiltersCount === 0">
+            Il n'y a pas encore d'utilisateurs dans le système.
+            <br>Commencez par créer votre premier utilisateur.
+          </p>
+          <div class="empty-actions">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="addUser()" 
+              *ngIf="canManageUsers && activeFiltersCount === 0">
+              <mat-icon>person_add</mat-icon>
+              Créer le premier utilisateur
+            </button>
+            <button 
+              mat-raised-button 
+              (click)="clearFilters()" 
+              *ngIf="activeFiltersCount > 0">
+              <mat-icon>clear</mat-icon>
+              Effacer les filtres
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Composant User List simplifié -->
   <app-user-list
+    *ngIf="hasUsers"
     [users]="filteredUsers"
     [selectedUsers]="selectedUsers"
     [viewMode]="viewMode"
@@ -265,4 +385,35 @@
     (selectionChange)="onSelectionChange($event)"
     (selectAll)="onSelectAll()">
   </app-user-list>
+
+  <!-- Informations de session (dev uniquement) -->
+  <div class="session-info" *ngIf="sessionInfo?.environment === 'development'">
+    <mat-card class="fajma-card debug-card">
+      <mat-card-content class="fajma-card-content">
+        <details>
+          <summary>🔧 Informations de Debug</summary>
+          <div class="debug-content">
+            <p><strong>Environment:</strong> {{ sessionInfo.environment }}</p>
+            <p><strong>API URL:</strong> {{ sessionInfo.apiUrl }}</p>
+            <p><strong>Login Time:</strong> {{ sessionInfo.loginTime | date:'medium' }}</p>
+            <p><strong>Token Expiry:</strong> {{ sessionInfo.tokenExpiry | date:'medium' }}</p>
+            <p><strong>Is Expiring Soon:</strong> {{ sessionInfo.isExpiringSoon ? 'Oui' : 'Non' }}</p>
+            <p><strong>Current User:</strong> {{ currentUser?.email }}</p>
+            <p><strong>Permissions:</strong> Admin: {{ isAdmin }}, Manage: {{ canManageUsers }}</p>
+            <p><strong>Current Params:</strong> {{ currentParams | json }}</p>
+            <p><strong>Selected Users:</strong> {{ selectedUsers.length }}</p>
+          </div>
+        </details>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+</div>
+
+<!-- Overlay de chargement global -->
+<div class="loading-overlay" *ngIf="isLoading">
+  <div class="loading-content">
+    <mat-progress-spinner diameter="50" color="primary"></mat-progress-spinner>
+    <p class="loading-text">Chargement en cours...</p>
+  </div>
 </div>

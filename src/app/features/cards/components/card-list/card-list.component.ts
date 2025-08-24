@@ -1,5 +1,6 @@
 // src/app/features/cards/components/card-list/card-list.component.ts
-import { Component, Input, Output, EventEmitter, ViewChild, AfterViewInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+
+import { Component, Input, Output, EventEmitter, ViewChild, AfterViewInit, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
@@ -13,8 +14,12 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatBadgeModule } from '@angular/material/badge';
+import { Subject, takeUntil } from 'rxjs';
 
 import { Card, CardUtils } from '../../../../core/models/card';
+import { CardService, BlockCardRequest } from '../../services/card.service';
+import { CardNotificationService } from '../../services/card-notification.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 export type ViewMode = 'table' | 'cards';
 
@@ -44,7 +49,7 @@ export interface CardAction {
   templateUrl: './card-list.component.html',
   styleUrls: ['./card-list.component.css']
 })
-export class CardListComponent implements AfterViewInit, OnChanges {
+export class CardListComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
@@ -76,30 +81,88 @@ export class CardListComponent implements AfterViewInit, OnChanges {
   // Source de données
   dataSource = new MatTableDataSource<Card>();
 
-  // ✅ SOLUTION : Cache pour les URLs de QR Code
+  // Gestion des subscriptions
+  private destroy$ = new Subject<void>();
+
+  // État utilisateur connecté
+  currentUser: any = null;
+
+  // Cache pour les URLs de QR Code
   private qrCodeCache = new Map<string, string>();
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private cardService: CardService,
+    private notificationService: CardNotificationService,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    this.getCurrentUser();
+    this.subscribeToCardService();
+  }
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
-
-    // ✅ Déclencher la détection des changements après l'initialisation
     this.cdr.detectChanges();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['cards']) {
       this.dataSource.data = this.cards;
-      // ✅ Vider le cache quand les cartes changent
       this.qrCodeCache.clear();
-      // ✅ Pré-générer les QR codes
       this.preGenerateQRCodes();
     }
   }
 
-  // ✅ SOLUTION : Pré-génération des QR codes
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  // ========== GESTION UTILISATEUR ==========
+
+  /**
+   * Récupère l'utilisateur connecté
+   */
+  private getCurrentUser(): void {
+    this.authService.currentUser$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(user => {
+        this.currentUser = user;
+        this.cdr.detectChanges();
+      });
+  }
+
+  /**
+   * S'abonne aux observables du service de cartes
+   */
+  private subscribeToCardService(): void {
+    // Écouter les changements de cartes
+    this.cardService.cards$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(cards => {
+        if (cards.length > 0) {
+          this.dataSource.data = cards;
+          this.preGenerateQRCodes();
+        }
+      });
+
+    // Écouter l'état de chargement
+    this.cardService.loading$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(loading => {
+        this.isLoading = loading;
+        this.cdr.detectChanges();
+      });
+  }
+
+  // ========== GESTION QR CODES ==========
+
+  /**
+   * Pré-génération des QR codes pour optimiser les performances
+   */
   private preGenerateQRCodes(): void {
     this.cards.forEach(card => {
       const qrData = this.generateQRData(card);
@@ -110,12 +173,16 @@ export class CardListComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  // ✅ SOLUTION : Clé de cache basée sur les propriétés importantes de la carte
+  /**
+   * Clé de cache basée sur les propriétés importantes de la carte
+   */
   private getQRCacheKey(card: Card): string {
     return `${card.id}-${card.card_number}-${card.status}`;
   }
 
-  // ✅ SOLUTION : Méthode pour obtenir l'URL du QR Code avec cache
+  /**
+   * Méthode pour obtenir l'URL du QR Code avec cache
+   */
   getQRCodeUrl(card: Card): string {
     const cacheKey = this.getQRCacheKey(card);
 
@@ -128,12 +195,15 @@ export class CardListComponent implements AfterViewInit, OnChanges {
     return this.qrCodeCache.get(cacheKey)!;
   }
 
-  // ✅ SOLUTION : Séparer la génération de l'URL de la logique métier
+  /**
+   * Génère l'URL du QR Code
+   */
   private generateQRCodeURL(data: string): string {
     return `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(data)}`;
   }
 
-  // Gestion de la sélection
+  // ========== GESTION SÉLECTION ==========
+
   toggleSelection(card: Card): void {
     const updatedSelection = [...this.selectedCards];
     const index = updatedSelection.findIndex(c => c.id === card.id);
@@ -155,12 +225,138 @@ export class CardListComponent implements AfterViewInit, OnChanges {
     this.selectAll.emit();
   }
 
-  // Actions sur les cartes
+  // ========== ACTIONS SUR LES CARTES ==========
+
   onCardAction(type: CardAction['type'], card: Card): void {
-    this.cardAction.emit({ type, card });
+    // Gestion des actions avec les services
+    switch (type) {
+      case 'block':
+        this.handleBlockCard(card);
+        break;
+      case 'unblock':
+        this.handleUnblockCard(card);
+        break;
+      case 'recharge':
+        this.handleRechargeCard(card);
+        break;
+      case 'delete':
+        this.handleDeleteCard(card);
+        break;
+      default:
+        // Émettre l'action pour le composant parent
+        this.cardAction.emit({ type, card });
+    }
   }
 
-  // Méthodes utilitaires du modèle
+  /**
+   * Gère le blocage d'une carte
+   */
+  private handleBlockCard(card: Card): void {
+    if (this.userRole === 'admin') {
+      // Demander le type de blocage pour les admins
+      this.showBlockCardDialog(card);
+    } else {
+      // Blocage sécurisé pour les utilisateurs
+      this.cardService.blockUserCardForSecurity('Blocage demandé par l\'utilisateur')
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (blockedCard) => {
+            this.notificationService.notifyCardBlocked(blockedCard, 'Blocage sécurisé');
+            this.cardAction.emit({ type: 'block', card: blockedCard });
+          },
+          error: (error) => {
+            this.notificationService.showError(`Erreur lors du blocage: ${error.message}`, card);
+          }
+        });
+    }
+  }
+
+  /**
+   * Affiche la dialog de blocage pour les admins
+   */
+  private showBlockCardDialog(card: Card): void {
+    this.notificationService.confirmBlockCard(card)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          const blockRequest: BlockCardRequest = {
+            block_type: 'administrative',
+            reason: 'Blocage administratif',
+            create_new: false
+          };
+
+          this.cardService.blockCard(card.id, blockRequest)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: (response) => {
+                this.notificationService.notifyCardBlocked(card, blockRequest.reason);
+                this.cardAction.emit({ type: 'block', card });
+              },
+              error: (error) => {
+                this.notificationService.showError(`Erreur lors du blocage: ${error.message}`, card);
+              }
+            });
+        }
+      });
+  }
+
+  /**
+   * Gère le déblocage d'une carte
+   */
+  private handleUnblockCard(card: Card): void {
+    if (this.userRole !== 'admin') {
+      this.notificationService.showError('Action non autorisée', card);
+      return;
+    }
+
+    this.notificationService.confirmUnblockCard(card)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.cardService.unblockCard(card.id, 'Déblocage administratif')
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: (response) => {
+                this.notificationService.notifyCardUnblocked(card);
+                this.cardAction.emit({ type: 'unblock', card });
+              },
+              error: (error) => {
+                this.notificationService.showError(`Erreur lors du déblocage: ${error.message}`, card);
+              }
+            });
+        }
+      });
+  }
+
+  /**
+   * Gère la recharge d'une carte
+   */
+  private handleRechargeCard(card: Card): void {
+    // Émettre l'action pour que le composant parent gère la recharge
+    this.cardAction.emit({ type: 'recharge', card });
+  }
+
+  /**
+   * Gère la suppression d'une carte
+   */
+  private handleDeleteCard(card: Card): void {
+    if (this.userRole !== 'admin') {
+      this.notificationService.showError('Action non autorisée', card);
+      return;
+    }
+
+    this.notificationService.confirmDeleteCard(card)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(confirmed => {
+        if (confirmed) {
+          // Émettre l'action pour le composant parent
+          this.cardAction.emit({ type: 'delete', card });
+        }
+      });
+  }
+
+  // ========== MÉTHODES UTILITAIRES CARDUTILS ==========
+
   maskCardNumber(cardNumber: string): string {
     return CardUtils.maskCardNumber(cardNumber);
   }
@@ -206,10 +402,7 @@ export class CardListComponent implements AfterViewInit, OnChanges {
   }
 
   getUserInitials(card: Card): string {
-    if (!card.user) return 'NA';
-    const firstInitial = card.user.first_name.charAt(0).toUpperCase();
-    const lastInitial = card.user.last_name.charAt(0).toUpperCase();
-    return `${firstInitial}${lastInitial}`;
+    return CardUtils.getInitials(card);
   }
 
   isExpired(card: Card): boolean {
@@ -232,7 +425,8 @@ export class CardListComponent implements AfterViewInit, OnChanges {
     return CardUtils.generateQRData(card);
   }
 
-  // Vérification des états
+  // ========== VÉRIFICATIONS D'ÉTAT ==========
+
   get isAllSelected(): boolean {
     return this.selectedCards.length === this.dataSource.data.length && this.dataSource.data.length > 0;
   }
@@ -245,10 +439,13 @@ export class CardListComponent implements AfterViewInit, OnChanges {
     return this.dataSource.data.length > 0;
   }
 
-  // Permissions selon le rôle
+  // ========== PERMISSIONS ==========
+
   canEditCard(card: Card): boolean {
     if (this.userRole === 'admin') return true;
-    if (this.userRole === 'user' && card.user_id === this.getCurrentUserId()) return true;
+    if (this.userRole === 'user' && this.currentUser) {
+      return card.user_id === this.currentUser.id;
+    }
     return false;
   }
 
@@ -258,7 +455,9 @@ export class CardListComponent implements AfterViewInit, OnChanges {
 
   canBlockCard(card: Card): boolean {
     if (this.userRole === 'admin') return true;
-    if (this.userRole === 'user' && card.user_id === this.getCurrentUserId()) return card.status === 'activated';
+    if (this.userRole === 'user' && this.currentUser) {
+      return card.user_id === this.currentUser.id && card.status === 'activated';
+    }
     return false;
   }
 
@@ -267,46 +466,52 @@ export class CardListComponent implements AfterViewInit, OnChanges {
   }
 
   canRechargeCard(card: Card): boolean {
-    return this.userRole === 'admin' && card.status === 'activated';
+    return this.userRole === 'admin' && CardUtils.canPerformTransaction(card);
   }
 
   canRenewCard(card: Card): boolean {
     return this.userRole === 'admin' && this.isExpired(card);
   }
 
-  // Méthode utilitaire pour obtenir l'ID utilisateur actuel
-  private getCurrentUserId(): number {
-    // À remplacer par votre service d'authentification
-    return 1; // Simulé
-  }
+  // ========== ACTIONS RAPIDES ==========
 
-  // ⚠️ DEPRECATED : Remplacée par getQRCodeUrl()
-  generateQRCode(data: string): string {
-    console.warn('generateQRCode() is deprecated. Use getQRCodeUrl() instead.');
-    return this.generateQRCodeURL(data);
-  }
-
-  // Méthodes pour les actions rapides dans les cartes
   quickPay(card: Card): void {
-    this.onCardAction('view', card);
+    if (CardUtils.canPerformTransaction(card)) {
+      this.onCardAction('view', card);
+    } else {
+      this.notificationService.showWarning('Transaction impossible avec cette carte', card);
+    }
   }
 
   quickRecharge(card: Card): void {
-    this.onCardAction('recharge', card);
+    if (this.canRechargeCard(card)) {
+      this.onCardAction('recharge', card);
+    } else {
+      this.notificationService.showError('Recharge non autorisée', card);
+    }
   }
 
   quickBlock(card: Card): void {
-    this.onCardAction('block', card);
+    if (this.canBlockCard(card)) {
+      this.onCardAction('block', card);
+    } else {
+      this.notificationService.showError('Blocage non autorisé', card);
+    }
   }
 
   quickSettings(card: Card): void {
-    this.onCardAction('edit', card);
+    if (this.canEditCard(card)) {
+      this.onCardAction('edit', card);
+    } else {
+      this.notificationService.showError('Modification non autorisée', card);
+    }
   }
 
-  // Gestion des couleurs d'expiration
+  // ========== MÉTHODES D'AFFICHAGE ==========
+
   getExpiryStatusClass(card: Card): string {
     if (this.isExpired(card)) return 'expired';
-    if (this.isExpiringSoon(card)) return 'valid';
+    if (this.isExpiringSoon(card)) return 'expiring-soon';
     return 'valid';
   }
 
@@ -320,18 +525,60 @@ export class CardListComponent implements AfterViewInit, OnChanges {
     return this.formatDate(card.expires_at);
   }
 
-  // Méthode pour obtenir la couleur de fond de la carte selon le type
   getCardBackgroundClass(card: Card): string {
-    if (card.type_card === 'physical') {
-      return `physical-card ${card.status}`;
-    } else {
-      return `virtual-card ${card.status}`;
-    }
+    const baseClass = card.type_card === 'physical' ? 'physical-card' : 'virtual-card';
+    const statusClass = card.status;
+    const expiryClass = this.isExpired(card) ? 'expired' : '';
+    
+    return `${baseClass} ${statusClass} ${expiryClass}`.trim();
   }
 
-  // Méthode pour déterminer si une action est disponible
   isActionAvailable(action: string, card: Card): boolean {
     const availableActions = this.getAvailableActions(card);
     return availableActions.includes(action);
+  }
+
+  // ========== MÉTHODES DE COMPATIBILITÉ ==========
+
+  /**
+   * @deprecated Utilisez getQRCodeUrl() à la place
+   */
+  generateQRCode(data: string): string {
+    console.warn('generateQRCode() is deprecated. Use getQRCodeUrl() instead.');
+    return this.generateQRCodeURL(data);
+  }
+
+  // ========== MÉTHODES DE RAFRAÎCHISSEMENT ==========
+
+  /**
+   * Rafraîchit les données des cartes
+   */
+  refreshCards(): void {
+    this.cardService.refreshData()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (cards) => {
+          this.notificationService.showSuccess('Données actualisées');
+        },
+        error: (error) => {
+          this.notificationService.showError(`Erreur lors de l'actualisation: ${error.message}`);
+        }
+      });
+  }
+
+  // ========== GESTION DES ERREURS ==========
+
+  /**
+   * Gère les erreurs de service
+   */
+  private handleServiceError(error: any, card?: Card): void {
+    console.error('Erreur CardListComponent:', error);
+    
+    let message = 'Une erreur est survenue';
+    if (error?.message) {
+      message = error.message;
+    }
+
+    this.notificationService.showError(message, card);
   }
 }

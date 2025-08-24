@@ -1,212 +1,316 @@
 <!-- src/app/features/users/components/user-form/user-form.component.html -->
 <div class="user-form-dialog">
+  
+  <!-- Header avec animation -->
   <div mat-dialog-title class="dialog-header">
-    <h2>
-      <mat-icon>{{ isEditMode ? 'edit' : 'person_add' }}</mat-icon>
-      {{ isEditMode ? 'Modifier' : 'Nouvel' }} Utilisateur
-    </h2>
-    <button mat-icon-button mat-dialog-close>
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>{{ isEditMode ? 'edit' : 'person_add' }}</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2>{{ isEditMode ? 'Modifier' : 'Nouvel' }} Utilisateur</h2>
+        <p>{{ isEditMode ? 'Modifiez les informations de l\'utilisateur' : 'Créez un nouveau compte utilisateur' }}</p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="onCancel()" class="close-btn">
       <mat-icon>close</mat-icon>
     </button>
   </div>
 
+  <!-- Content avec scroll personnalisé -->
   <mat-dialog-content class="dialog-content">
     <form [formGroup]="userForm" class="user-form">
-      <!-- Informations personnelles -->
-      <div class="form-section">
-        <h3>
-          <mat-icon>person</mat-icon>
-          Informations personnelles
-        </h3>
-        <mat-divider></mat-divider>
-
-        <div class="form-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Prénom *</mat-label>
-            <input matInput formControlName="first_name" placeholder="Prénom">
-            <mat-error *ngIf="hasError('first_name', 'required')">
-              Le prénom est requis
-            </mat-error>
-            <mat-error *ngIf="hasError('first_name', 'minlength')">
-              Le prénom doit contenir au moins 2 caractères
-            </mat-error>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Nom *</mat-label>
-            <input matInput formControlName="last_name" placeholder="Nom de famille">
-            <mat-error *ngIf="hasError('last_name', 'required')">
-              Le nom est requis
-            </mat-error>
-            <mat-error *ngIf="hasError('last_name', 'minlength')">
-              Le nom doit contenir au moins 2 caractères
-            </mat-error>
-          </mat-form-field>
-        </div>
-      </div>
-
-      <!-- Informations de contact -->
-      <div class="form-section">
-        <h3>
-          <mat-icon>contact_mail</mat-icon>
-          Informations de contact
-        </h3>
-        <mat-divider></mat-divider>
-
-        <div class="form-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Email principal *</mat-label>
-            <input matInput type="email" formControlName="email" placeholder="email@exemple.com">
-            <mat-error *ngIf="hasError('email', 'required')">
-              L'email est requis
-            </mat-error>
-            <mat-error *ngIf="hasError('email', 'email')">
-              Format d'email invalide
-            </mat-error>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Email de contact</mat-label>
-            <input matInput type="email" formControlName="contact_email" placeholder="contact@exemple.com">
-            <mat-error *ngIf="hasError('contact_email', 'email')">
-              Format d'email invalide
-            </mat-error>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Téléphone</mat-label>
-            <input matInput formControlName="phone" placeholder="+221 77 123 45 67">
-            <mat-hint>Format: +221 XX XXX XX XX</mat-hint>
-            <mat-error *ngIf="hasError('phone', 'pattern')">
-              Format de téléphone invalide
-            </mat-error>
-          </mat-form-field>
-        </div>
-      </div>
-
-      <!-- Rôle et statut -->
-      <div class="form-section">
-        <h3>
-          <mat-icon>security</mat-icon>
-          Rôle et statut
-        </h3>
-        <mat-divider></mat-divider>
-
-        <div class="form-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Rôle *</mat-label>
-            <mat-select formControlName="role">
-              <mat-option value="patient">Patient</mat-option>
-              <mat-option value="medecin">Médecin</mat-option>
-              <mat-option value="prestataire">Prestataire</mat-option>
-              <mat-option value="admin">Administrateur</mat-option>
-            </mat-select>
-            <mat-error *ngIf="hasError('role', 'required')">
-              Le rôle est requis
-            </mat-error>
-          </mat-form-field>
-
-          <div class="checkbox-field">
-            <mat-checkbox formControlName="is_active">
-              Compte actif
-            </mat-checkbox>
-            <mat-hint>Décochez pour désactiver le compte utilisateur</mat-hint>
+      
+      <!-- Section Photo de profil -->
+      <mat-card class="form-section photo-section" [class.animate-in]="true">
+        <mat-card-header>
+          <div mat-card-avatar class="section-avatar">
+            <mat-icon>account_circle</mat-icon>
           </div>
-        </div>
-      </div>
+          <mat-card-title>Photo de profil</mat-card-title>
+          <mat-card-subtitle>Ajoutez une photo pour personnaliser le profil</mat-card-subtitle>
+        </mat-card-header>
 
-      <!-- Localisation (optionnel) -->
-      <div class="form-section">
-        <h3>
-          <mat-icon>location_on</mat-icon>
-          Localisation (optionnel)
-        </h3>
-        <mat-divider></mat-divider>
+        <mat-card-content>
+          <div class="photo-upload-container">
+            <div class="photo-preview" (click)="triggerFileInput()">
+              <div class="avatar-wrapper" [class.has-photo]="photoPreviewUrl">
+                <img *ngIf="photoPreviewUrl" [src]="photoPreviewUrl" alt="Photo de profil" class="avatar-image">
+                <div *ngIf="!photoPreviewUrl" class="avatar-placeholder">
+                  <mat-icon>add_a_photo</mat-icon>
+                  <span>Ajouter une photo</span>
+                </div>
+                <div class="avatar-overlay">
+                  <mat-icon>camera_alt</mat-icon>
+                </div>
+              </div>
+            </div>
+            
+            <div class="photo-actions">
+              <button mat-raised-button color="primary" type="button" (click)="triggerFileInput()">
+                <mat-icon>upload</mat-icon>
+                {{ photoPreviewUrl ? 'Changer' : 'Ajouter' }} la photo
+              </button>
+              <button *ngIf="photoPreviewUrl" mat-stroked-button color="warn" type="button" (click)="removePhoto()">
+                <mat-icon>delete</mat-icon>
+                Supprimer
+              </button>
+            </div>
+            
+            <input #fileInput type="file" accept="image/*" (change)="onPhotoSelected($event)" style="display: none;">
+            <div class="photo-hint">
+              <mat-icon>info</mat-icon>
+              <span>Formats acceptés : JPG, PNG, GIF, WEBP • Taille max : 5 MB</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
 
-        <div class="form-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Ville</mat-label>
-            <mat-select formControlName="city">
-              <mat-option value="">Sélectionner une ville</mat-option>
-              <mat-option value="Dakar">Dakar</mat-option>
-              <mat-option value="Thiès">Thiès</mat-option>
-              <mat-option value="Saint-Louis">Saint-Louis</mat-option>
-              <mat-option value="Kaolack">Kaolack</mat-option>
-              <mat-option value="Ziguinchor">Ziguinchor</mat-option>
-              <mat-option value="Touba">Touba</mat-option>
-              <mat-option value="Tambacounda">Tambacounda</mat-option>
-            </mat-select>
-          </mat-form-field>
+      <!-- Section Informations personnelles -->
+      <mat-card class="form-section" [class.animate-in]="true">
+        <mat-card-header>
+          <div mat-card-avatar class="section-avatar">
+            <mat-icon>person</mat-icon>
+          </div>
+          <mat-card-title>Informations personnelles</mat-card-title>
+          <mat-card-subtitle>Nom et prénom de l'utilisateur</mat-card-subtitle>
+        </mat-card-header>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Adresse complète</mat-label>
-            <textarea matInput formControlName="address" placeholder="Adresse complète" rows="3"></textarea>
-          </mat-form-field>
-        </div>
-      </div>
+        <mat-card-content>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Prénom</mat-label>
+              <input matInput formControlName="first_name" placeholder="Entrez le prénom">
+              <mat-icon matPrefix>badge</mat-icon>
+              <mat-error *ngIf="isFieldInvalid('first_name')">{{ getErrorMessage('first_name') }}</mat-error>
+            </mat-form-field>
 
-      <!-- Mot de passe (uniquement en création) -->
-      <div class="form-section" *ngIf="!isEditMode">
-        <h3>
-          <mat-icon>lock</mat-icon>
-          Sécurité
-        </h3>
-        <mat-divider></mat-divider>
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Nom</mat-label>
+              <input matInput formControlName="last_name" placeholder="Entrez le nom de famille">
+              <mat-icon matPrefix>family_restroom</mat-icon>
+              <mat-error *ngIf="isFieldInvalid('last_name')">{{ getErrorMessage('last_name') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
 
-        <div class="form-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Mot de passe *</mat-label>
-            <input matInput
-                   [type]="hidePassword ? 'password' : 'text'"
-                   formControlName="password"
-                   placeholder="Mot de passe">
-            <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
-              <mat-icon>{{ hidePassword ? 'visibility' : 'visibility_off' }}</mat-icon>
-            </button>
-            <mat-hint>Minimum 8 caractères, avec majuscule, minuscule et chiffre</mat-hint>
-            <mat-error *ngIf="hasError('password', 'required')">
-              Le mot de passe est requis
-            </mat-error>
-            <mat-error *ngIf="hasError('password', 'minlength')">
-              Le mot de passe doit contenir au moins 8 caractères
-            </mat-error>
-            <mat-error *ngIf="hasError('password', 'pattern')">
-              Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre
-            </mat-error>
-          </mat-form-field>
+      <!-- Section Informations de contact -->
+      <mat-card class="form-section" [class.animate-in]="true">
+        <mat-card-header>
+          <div mat-card-avatar class="section-avatar">
+            <mat-icon>contact_mail</mat-icon>
+          </div>
+          <mat-card-title>Informations de contact</mat-card-title>
+          <mat-card-subtitle>Email et téléphone de l'utilisateur</mat-card-subtitle>
+        </mat-card-header>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Confirmer le mot de passe *</mat-label>
-            <input matInput
-                   [type]="hideConfirmPassword ? 'password' : 'text'"
-                   formControlName="password_confirmation"
-                   placeholder="Confirmer le mot de passe">
-            <button mat-icon-button matSuffix (click)="hideConfirmPassword = !hideConfirmPassword" type="button">
-              <mat-icon>{{ hideConfirmPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
-            </button>
-            <mat-error *ngIf="hasError('password_confirmation', 'required')">
-              La confirmation du mot de passe est requise
-            </mat-error>
-            <mat-error *ngIf="userForm.hasError('mismatch')">
-              Les mots de passe ne correspondent pas
-            </mat-error>
-          </mat-form-field>
-        </div>
-      </div>
+        <mat-card-content>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Email d'authentification</mat-label>
+              <input matInput type="email" formControlName="email" placeholder="nom&#64;fajma.sn">
+              <mat-icon matPrefix>email</mat-icon>
+              <mat-hint>Doit se terminer par &#64;fajma.sn</mat-hint>
+              <mat-error *ngIf="isFieldInvalid('email')">{{ getErrorMessage('email') }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Email de contact</mat-label>
+              <input matInput type="email" formControlName="contact_email" placeholder="contact&#64;exemple.com">
+              <mat-icon matPrefix>alternate_email</mat-icon>
+              <mat-hint>Pour communications externes</mat-hint>
+              <mat-error *ngIf="isFieldInvalid('contact_email')">{{ getErrorMessage('contact_email') }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="modern-field full-width">
+              <mat-label>Téléphone</mat-label>
+              <input matInput formControlName="phone" placeholder="+221 77 123 45 67" (input)="formatPhoneNumber($event)">
+              <mat-icon matPrefix>phone</mat-icon>
+              <mat-hint>Format sénégalais: +221 XX XXX XX XX</mat-hint>
+              <mat-error *ngIf="isFieldInvalid('phone')">{{ getErrorMessage('phone') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Section Rôle et permissions -->
+      <mat-card class="form-section" [class.animate-in]="true">
+        <mat-card-header>
+          <div mat-card-avatar class="section-avatar">
+            <mat-icon>security</mat-icon>
+          </div>
+          <mat-card-title>Rôle et permissions</mat-card-title>
+          <mat-card-subtitle>Définissez le niveau d'accès de l'utilisateur</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Rôle</mat-label>
+              <mat-select formControlName="role">
+                <mat-option value="patient">
+                  <div class="role-option">
+                    <mat-icon [color]="getRoleColor('patient')">{{ getRoleIcon('patient') }}</mat-icon>
+                    <div class="role-details">
+                      <span class="role-name">Patient</span>
+                      <span class="role-description">Utilisateur standard</span>
+                    </div>
+                  </div>
+                </mat-option>
+                <mat-option value="medecin">
+                  <div class="role-option">
+                    <mat-icon [color]="getRoleColor('medecin')">{{ getRoleIcon('medecin') }}</mat-icon>
+                    <div class="role-details">
+                      <span class="role-name">Médecin</span>
+                      <span class="role-description">Professionnel de santé</span>
+                    </div>
+                  </div>
+                </mat-option>
+                <mat-option value="prestataire">
+                  <div class="role-option">
+                    <mat-icon [color]="getRoleColor('prestataire')">{{ getRoleIcon('prestataire') }}</mat-icon>
+                    <div class="role-details">
+                      <span class="role-name">Prestataire</span>
+                      <span class="role-description">Établissement de santé</span>
+                    </div>
+                  </div>
+                </mat-option>
+                <mat-option value="admin">
+                  <div class="role-option">
+                    <mat-icon [color]="getRoleColor('admin')">{{ getRoleIcon('admin') }}</mat-icon>
+                    <div class="role-details">
+                      <span class="role-name">Administrateur</span>
+                      <span class="role-description">Accès complet au système</span>
+                    </div>
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>work</mat-icon>
+              <mat-error *ngIf="isFieldInvalid('role')">{{ getErrorMessage('role') }}</mat-error>
+            </mat-form-field>
+
+            <div class="status-field" *ngIf="isEditMode">
+              <div class="status-container">
+                <mat-slide-toggle formControlName="is_active" class="status-toggle">
+                  <div class="status-content">
+                    <mat-icon [class.active]="userForm.get('is_active')?.value">
+                      {{ userForm.get('is_active')?.value ? 'check_circle' : 'cancel' }}
+                    </mat-icon>
+                    <div class="status-text">
+                      <span class="status-label">Compte {{ userForm.get('is_active')?.value ? 'actif' : 'inactif' }}</span>
+                      <span class="status-hint">{{ userForm.get('is_active')?.value ? 'L\'utilisateur peut se connecter' : 'L\'accès est désactivé' }}</span>
+                    </div>
+                  </div>
+                </mat-slide-toggle>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Section Sécurité (mot de passe) - uniquement en création -->
+      <mat-card class="form-section security-section" *ngIf="!isEditMode" [class.animate-in]="true">
+        <mat-card-header>
+          <div mat-card-avatar class="section-avatar">
+            <mat-icon>lock</mat-icon>
+          </div>
+          <mat-card-title>Sécurité</mat-card-title>
+          <mat-card-subtitle>Définissez un mot de passe sécurisé</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Mot de passe</mat-label>
+              <input matInput
+                     [type]="hidePassword ? 'password' : 'text'"
+                     formControlName="password"
+                     placeholder="Entrez un mot de passe sécurisé">
+              <mat-icon matPrefix>lock</mat-icon>
+              <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+                <mat-icon>{{ hidePassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              <mat-hint>Minimum 8 caractères avec majuscule, minuscule et chiffre</mat-hint>
+              <mat-error *ngIf="isFieldInvalid('password')">{{ getErrorMessage('password') }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Confirmer le mot de passe</mat-label>
+              <input matInput
+                     [type]="hideConfirmPassword ? 'password' : 'text'"
+                     formControlName="password_confirmation"
+                     placeholder="Confirmez le mot de passe">
+              <mat-icon matPrefix>lock_outline</mat-icon>
+              <button mat-icon-button matSuffix (click)="hideConfirmPassword = !hideConfirmPassword" type="button">
+                <mat-icon>{{ hideConfirmPassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+              </button>
+              <mat-error *ngIf="isFieldInvalid('password_confirmation')">{{ getErrorMessage('password_confirmation') }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Indicateur de force du mot de passe -->
+          <div class="password-strength-container" *ngIf="showPasswordStrength">
+            <div class="strength-header">
+              <mat-icon>security</mat-icon>
+              <span>Force du mot de passe : {{ getPasswordStrengthText() }}</span>
+            </div>
+            
+            <div class="strength-progress">
+              <mat-progress-bar 
+                mode="determinate" 
+                [value]="getPasswordStrengthPercentage()" 
+                [color]="getPasswordStrength() >= 3 ? 'primary' : 'warn'">
+              </mat-progress-bar>
+            </div>
+
+            <div class="strength-criteria">
+              <div class="criterion" [class.met]="hasMinLength()">
+                <mat-icon>{{ hasMinLength() ? 'check_circle' : 'cancel' }}</mat-icon>
+                <span>Au moins 8 caractères</span>
+              </div>
+              <div class="criterion" [class.met]="hasLowerCase()">
+                <mat-icon>{{ hasLowerCase() ? 'check_circle' : 'cancel' }}</mat-icon>
+                <span>Une lettre minuscule</span>
+              </div>
+              <div class="criterion" [class.met]="hasUpperCase()">
+                <mat-icon>{{ hasUpperCase() ? 'check_circle' : 'cancel' }}</mat-icon>
+                <span>Une lettre majuscule</span>
+              </div>
+              <div class="criterion" [class.met]="hasNumber()">
+                <mat-icon>{{ hasNumber() ? 'check_circle' : 'cancel' }}</mat-icon>
+                <span>Un chiffre</span>
+              </div>
+              <div class="criterion" [class.met]="hasSpecialChar()">
+                <mat-icon>{{ hasSpecialChar() ? 'check_circle' : 'cancel' }}</mat-icon>
+                <span>Un caractère spécial (optionnel)</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
     </form>
   </mat-dialog-content>
 
+  <!-- Actions avec design moderne -->
   <mat-dialog-actions align="end" class="dialog-actions">
-    <button mat-button mat-dialog-close type="button">
-      <mat-icon>close</mat-icon>
-      Annuler
-    </button>
-    <button mat-raised-button
-            color="primary"
-            (click)="onSubmit()"
-            [disabled]="userForm.invalid || isSubmitting">
-      <mat-icon>{{ isEditMode ? 'save' : 'person_add' }}</mat-icon>
-      {{ isSubmitting ? 'Enregistrement...' : (isEditMode ? 'Modifier' : 'Créer') }}
-    </button>
+    <div class="actions-container">
+      <button mat-stroked-button (click)="onCancel()" type="button" [disabled]="isSubmitting" class="cancel-btn">
+        <mat-icon>close</mat-icon>
+        Annuler
+      </button>
+      <button mat-raised-button
+              color="primary"
+              (click)="onSubmit()"
+              [disabled]="userForm.invalid || isSubmitting"
+              class="submit-btn">
+        <mat-icon *ngIf="!isSubmitting">{{ isEditMode ? 'save' : 'person_add' }}</mat-icon>
+        <mat-spinner *ngIf="isSubmitting" diameter="20"></mat-spinner>
+        <span *ngIf="!isSubmitting">{{ isEditMode ? 'Sauvegarder' : 'Créer l\'utilisateur' }}</span>
+        <span *ngIf="isSubmitting">{{ isEditMode ? 'Sauvegarde...' : 'Création...' }}</span>
+      </button>
+    </div>
   </mat-dialog-actions>
+
 </div>

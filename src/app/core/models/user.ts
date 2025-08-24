@@ -25,7 +25,11 @@ export interface User {
   profileType?: string;
   date_of_birth?: Date;
   gender?: 'M' | 'F';
+  
+  // ✅ AJOUT : Propriété pour la photo de profil (compatible avec votre contrôleur Laravel)
+  profile_photo?: string | null;
 }
+
 export interface UserStats {
   total: number;
   active: number;
@@ -271,6 +275,22 @@ export class UserUtils {
     }
 
     return age;
+  }
+
+  // ✅ NOUVELLES MÉTHODES pour la gestion des photos de profil
+
+  /**
+   * Obtenir l'URL de la photo de profil ou l'avatar par défaut
+   */
+  static getProfilePhotoUrl(user: User): string | null {
+    return user.profile_photo || user.avatar || null;
+  }
+
+  /**
+   * Vérifier si l'utilisateur a une photo de profil
+   */
+  static hasProfilePhoto(user: User): boolean {
+    return !!(user.profile_photo || user.avatar);
   }
 
   /**

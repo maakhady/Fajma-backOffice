@@ -7,6 +7,7 @@ import { BehaviorSubject, Observable, throwError, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { catchError, map, tap } from 'rxjs/operators';
 import { User } from '../models/user';
+import { environment } from '../../../environments/environment';
 
 export interface LoginCredentials {
   email: string;
@@ -48,15 +49,17 @@ export class AuthService {
   // ========================
   // CONSTANTES
   // ========================
-  private readonly API_BASE_URL = 'http://localhost:8000/api/auth'; // URL corrigée avec /auth
+  private readonly API_BASE_URL = `${environment.apiUrl}${environment.endpoints.auth}`;
   private readonly STORAGE_KEYS = {
-    AUTH_TOKEN: 'fajma_auth_token',
+    AUTH_TOKEN: environment.auth.tokenKey,
     USER_DATA: 'fajma_user_data',
     REMEMBER_ME: 'fajma_remember_me',
     ADMIN_EMAIL: 'fajma_admin_email',
     USER_ROLE: 'fajma_user_role',
     USER_EMAIL: 'fajma_user_email',
-    LOGIN_TIME: 'fajma_login_time'
+    LOGIN_TIME: 'fajma_login_time',
+    REFRESH_TOKEN: environment.auth.refreshTokenKey,
+    TOKEN_EXPIRY: environment.auth.tokenExpiryKey
   };
 
   private readonly isBrowser: boolean;
@@ -86,6 +89,13 @@ export class AuthService {
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
     this.initializeAuthState();
+    
+    if (environment.debug) {
+      console.log('🔧 AuthService initialisé avec:', {
+        apiUrl: this.API_BASE_URL,
+        environment: environment.production ? 'production' : 'development'
+      });
+    }
   }
 
   // ========================
@@ -115,7 +125,14 @@ export class AuthService {
         this.verifyToken().subscribe({
           error: () => this.logout()
         });
+
+        if (environment.debug) {
+          console.log('🔄 État d\'authentification restauré pour:', user.email);
+        }
       } catch (error) {
+        if (environment.debug) {
+          console.error('❌ Erreur lors de la restauration de l\'état:', error);
+        }
         this.logout();
       }
     }
@@ -157,7 +174,11 @@ export class AuthService {
   login(credentials: LoginCredentials): Observable<AuthResponse> {
     this.setLoading(true);
 
-    return this.http.post<AuthResponse>(`${this.API_BASE_URL}/login`, {
+    if (environment.debug) {
+      console.log('🔐 Tentative de connexion pour:', credentials.email);
+    }
+
+    return this.http.post<AuthResponse>(`${this.API_BASE_URL}${environment.auth.loginUrl}`, {
       email: credentials.email,
       password: credentials.password
     }, {
@@ -178,6 +199,10 @@ export class AuthService {
    */
   register(userData: RegisterData): Observable<AuthResponse> {
     this.setLoading(true);
+
+    if (environment.debug) {
+      console.log('📝 Tentative d\'inscription pour:', userData.email);
+    }
 
     const formData = new FormData();
     Object.keys(userData).forEach(key => {
@@ -210,7 +235,7 @@ export class AuthService {
     const token = this.getCurrentToken();
 
     if (token) {
-      return this.http.post(`${this.API_BASE_URL}/logout`, {}, {
+      return this.http.post(`${this.API_BASE_URL}${environment.auth.logoutUrl}`, {}, {
         headers: this.getAuthHeaders()
       }).pipe(
         tap(() => this.handleLogout()),
@@ -234,19 +259,37 @@ export class AuthService {
       return throwError(() => new Error('Aucun token à rafraîchir'));
     }
 
-    return this.http.post(`${this.API_BASE_URL}/refresh`, {}, {
+    if (environment.debug) {
+      console.log('🔄 Rafraîchissement du token...');
+    }
+
+    return this.http.post(`${this.API_BASE_URL}${environment.auth.refreshUrl}`, {}, {
       headers: this.getAuthHeaders()
     }).pipe(
       tap((response: any) => {
         if (response.token) {
           this.setStorageItem(this.STORAGE_KEYS.AUTH_TOKEN, response.token);
+          
+          // Mettre à jour l'expiration si fournie
+          if (response.expires_in) {
+            const expiryTime = new Date(Date.now() + response.expires_in * 1000);
+            this.setStorageItem(this.STORAGE_KEYS.TOKEN_EXPIRY, expiryTime.toISOString());
+          }
+
           this.updateAuthState({
             ...this.authStateSubject.value,
             token: response.token
           });
+
+          if (environment.debug) {
+            console.log('✅ Token rafraîchi avec succès');
+          }
         }
       }),
       catchError(error => {
+        if (environment.debug) {
+          console.error('❌ Erreur lors du rafraîchissement:', error);
+        }
         this.logout();
         return throwError(() => error);
       })
@@ -267,6 +310,10 @@ export class AuthService {
           ...this.authStateSubject.value,
           user
         });
+
+        if (environment.debug) {
+          console.log('👤 Données utilisateur mises à jour:', user.email);
+        }
       }),
       catchError(error => {
         if (error.status === 401) {
@@ -334,6 +381,34 @@ export class AuthService {
     return this.hasRole('admin');
   }
 
+  /**
+   * Vérifier si le token va expirer bientôt
+   */
+  isTokenExpiringSoon(): boolean {
+    const expiryTime = this.getStorageItem(this.STORAGE_KEYS.TOKEN_EXPIRY);
+    if (!expiryTime) return false;
+
+    const expiry = new Date(expiryTime);
+    const now = new Date();
+    const timeDiff = expiry.getTime() - now.getTime();
+    const minutesLeft = timeDiff / (1000 * 60);
+
+    return minutesLeft < 10; // Expire dans moins de 10 minutes
+  }
+
+  /**
+   * Obtenir des informations sur la session
+   */
+  getSessionInfo() {
+    return {
+      loginTime: this.getStorageItem(this.STORAGE_KEYS.LOGIN_TIME),
+      tokenExpiry: this.getStorageItem(this.STORAGE_KEYS.TOKEN_EXPIRY),
+      isExpiringSoon: this.isTokenExpiringSoon(),
+      environment: environment.production ? 'production' : 'development',
+      apiUrl: this.API_BASE_URL
+    };
+  }
+
   // ========================
   // MÉTHODES PRIVÉES
   // ========================
@@ -348,6 +423,12 @@ export class AuthService {
     this.setStorageItem(this.STORAGE_KEYS.USER_ROLE, response.user.role);
     this.setStorageItem(this.STORAGE_KEYS.USER_EMAIL, response.user.email);
     this.setStorageItem(this.STORAGE_KEYS.LOGIN_TIME, new Date().toISOString());
+
+    // Calculer et stocker l'expiration du token
+    if (response.expires_in) {
+      const expiryTime = new Date(Date.now() + response.expires_in * 1000);
+      this.setStorageItem(this.STORAGE_KEYS.TOKEN_EXPIRY, expiryTime.toISOString());
+    }
 
     // Gérer "Se souvenir de moi"
     if (rememberMe) {
@@ -365,6 +446,13 @@ export class AuthService {
       token: response.token,
       loading: false
     });
+
+    // Log en mode debug
+    if (environment.debug) {
+      console.log('🔐 Authentification réussie pour:', response.user.email);
+      console.log('🎭 Rôle utilisateur:', response.user.role);
+      console.log('⏰ Token expire le:', new Date(Date.now() + response.expires_in * 1000));
+    }
   }
 
   /**
@@ -372,6 +460,10 @@ export class AuthService {
    */
   private handleAuthError(error: any): string {
     let errorMessage = 'Une erreur est survenue lors de l\'authentification.';
+
+    if (environment.debug) {
+      console.error('🚨 Erreur d\'authentification:', error);
+    }
 
     if (error.error) {
       if (typeof error.error === 'string') {
@@ -395,6 +487,10 @@ export class AuthService {
    * Gérer la déconnexion
    */
   private handleLogout(): void {
+    if (environment.debug) {
+      console.log('🚪 Déconnexion utilisateur');
+    }
+    
     this.clearAllStorage();
     this.updateAuthState({
       isAuthenticated: false,
@@ -425,8 +521,7 @@ export class AuthService {
    */
   private getHeaders(): HttpHeaders {
     return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
+      ...environment.api.headers
     });
   }
 

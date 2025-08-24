@@ -1,315 +1,906 @@
 /* src/app/features/users/components/user-form/user-form.component.css */
 
-/* Variables CSS */
+/* ========================================
+   VARIABLES CSS MODERNES - ALIGNÉES SUR THÈME FAJMA
+======================================== */
 :host {
-  --fajma-primary: #2e7d32;
-  --fajma-primary-dark: #1b5e20;
-  --fajma-accent: #f44336;
-  --fajma-gray-50: #fafafa;
-  --fajma-gray-100: #f5f5f5;
-  --fajma-gray-200: #eeeeee;
-  --fajma-gray-300: #e0e0e0;
-  --fajma-gray-400: #bdbdbd;
-  --fajma-gray-500: #9e9e9e;
-  --fajma-gray-600: #757575;
-  --fajma-gray-700: #616161;
-  --fajma-gray-800: #424242;
-  --fajma-white: #ffffff;
-  --fajma-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --fajma-shadow-strong: 0 8px 24px rgba(0, 0, 0, 0.15);
+  /* Couleurs principales - THÈME FAJMA VERT CLAIR */
+  --primary-color: #66BB6A;        /* Vert clair Fajma */
+  --primary-light: #81C784;        /* Vert encore plus clair */
+  --primary-dark: #4CAF50;         /* Vert moyen */
+  --accent-color: #D32F2F;         /* Rouge de la croix médicale */
+  --accent-light: #EF5350;
+  --warn-color: #f44336;
+  --success-color: #4caf50;
+  --info-color: #2196f3;
+  --warning-color: #ff9800;
+
+  /* Couleurs de base - MODE CLAIR */
+  --white: #ffffff;
+  --black: #000000;
+  --gray-50: #fafafa;
+  --gray-100: #f5f5f5;
+  --gray-200: #eeeeee;
+  --gray-300: #e0e0e0;
+  --gray-400: #bdbdbd;
+  --gray-500: #9e9e9e;
+  --gray-600: #757575;
+  --gray-700: #616161;
+  --gray-800: #424242;
+  --gray-900: #212121;
+
+  /* Arrière-plans et surfaces */
+  --surface-primary: #ffffff;
+  --surface-secondary: #fafafa;
+  --surface-elevated: #ffffff;
+  
+  /* Texte */
+  --text-primary: #212121;
+  --text-secondary: #757575;
+  --text-disabled: #bdbdbd;
+
+  /* Ombres Fajma - adaptées au vert clair */
+  --shadow-1: 0 2px 4px rgba(102, 187, 106, 0.1);
+  --shadow-2: 0 4px 12px rgba(102, 187, 106, 0.15);
+  --shadow-3: 0 8px 24px rgba(102, 187, 106, 0.2);
+  --shadow-4: 0 6px 20px rgba(102, 187, 106, 0.12);
+  --shadow-5: 0 10px 30px rgba(102, 187, 106, 0.25);
+
+  /* Bordures et rayons */
+  --border-radius: 12px;
+  --border-radius-sm: 8px;
+  --border-radius-lg: 16px;
+  --border-radius-xl: 24px;
+
+  /* Transitions */
+  --transition-fast: 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+  --transition-normal: 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
 }
 
-/* Dialog Container */
+/* ========================================
+   DIALOG CONTAINER - COULEURS FIXES
+======================================== */
 .user-form-dialog {
-  min-width: 600px;
-  max-width: 800px;
-  max-height: 90vh;
+  width: 100%;
+  max-width: 900px;
+  max-height: 95vh;
+  overflow: hidden;
+  border-radius: var(--border-radius-lg);
+  background: var(--surface-primary) !important;
+  box-shadow: var(--shadow-5);
+  position: relative;
+  color: var(--text-primary) !important;
+}
+
+/* ========================================
+   HEADER MODERNE - COULEURS FAJMA
+======================================== */
+.dialog-header {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+  color: var(--white) !important;
+  padding: 24px 32px;
+  position: relative;
   overflow: hidden;
 }
 
-/* Dialog Header */
-.dialog-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--fajma-gray-300);
-  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
-  position: sticky;
+.dialog-header::before {
+  content: '';
+  position: absolute;
   top: 0;
-  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="50" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="30" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+  opacity: 0.3;
 }
 
-.dialog-header h2 {
+.header-content {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.header-icon {
+  width: 56px;
+  height: 56px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.header-icon mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  color: var(--white) !important;
+}
+
+.header-text h2 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.75rem;
   font-weight: 600;
-  color: var(--fajma-primary);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  color: var(--white) !important;
 }
 
-.dialog-header h2 mat-icon {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
+.header-text p {
+  margin: 4px 0 0 0;
+  font-size: 0.95rem;
+  opacity: 0.9;
+  font-weight: 400;
+  color: var(--white) !important;
 }
 
-.dialog-header button {
-  color: var(--fajma-gray-600);
-  transition: all 0.2s ease;
+.close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--white) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all var(--transition-normal);
+  z-index: 2;
 }
 
-.dialog-header button:hover {
-  color: var(--fajma-accent);
-  background-color: rgba(244, 67, 54, 0.1);
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  transform: scale(1.05);
 }
 
-/* Dialog Content */
+/* ========================================
+   CONTENT AREA - COULEURS FIXES
+======================================== */
 .dialog-content {
   padding: 0;
-  max-height: 70vh;
+  max-height: 65vh;
   overflow-y: auto;
   position: relative;
+  background: var(--surface-secondary) !important;
+  color: var(--text-primary) !important;
 }
 
 .dialog-content::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 .dialog-content::-webkit-scrollbar-track {
-  background: var(--fajma-gray-100);
+  background: var(--gray-200);
+  border-radius: 4px;
 }
 
 .dialog-content::-webkit-scrollbar-thumb {
-  background: var(--fajma-gray-400);
-  border-radius: 3px;
+  background: var(--gray-400);
+  border-radius: 4px;
+  transition: background var(--transition-normal);
 }
 
 .dialog-content::-webkit-scrollbar-thumb:hover {
-  background: var(--fajma-gray-500);
+  background: var(--gray-500);
 }
 
-/* Form Styles */
+/* ========================================
+   FORM CONTAINER - COULEURS FIXES
+======================================== */
 .user-form {
   padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
+/* ========================================
+   SECTIONS CARD DESIGN - COULEURS FIXES
+======================================== */
 .form-section {
-  margin-bottom: 32px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-1);
+  transition: all var(--transition-normal);
+  background: var(--surface-primary) !important;
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
   opacity: 0;
-  animation: fadeInUp 0.4s ease-out forwards;
+  transform: translateY(20px);
+  color: var(--text-primary) !important;
+}
+
+.form-section.animate-in {
+  animation: slideInUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
 .form-section:nth-child(1) { animation-delay: 0.1s; }
 .form-section:nth-child(2) { animation-delay: 0.2s; }
 .form-section:nth-child(3) { animation-delay: 0.3s; }
 .form-section:nth-child(4) { animation-delay: 0.4s; }
-.form-section:nth-child(5) { animation-delay: 0.5s; }
 
-.form-section h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 16px 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--fajma-gray-700);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.form-section:hover {
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
 }
 
-.form-section h3 mat-icon {
+.form-section .mat-mdc-card-header {
+  background: var(--surface-secondary) !important;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 20px 24px;
+}
+
+.section-avatar {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%) !important;
+  color: var(--white) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-2);
+}
+
+.section-avatar mat-icon {
   font-size: 20px;
   width: 20px;
   height: 20px;
-  color: var(--fajma-primary);
-  background: rgba(46, 125, 50, 0.1);
-  border-radius: 50%;
-  padding: 4px;
+  color: var(--white) !important;
 }
 
-/* Form Grid */
+.mat-mdc-card-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary) !important;
+  margin: 0;
+}
+
+.mat-mdc-card-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary) !important;
+  margin: 4px 0 0 0;
+  font-weight: 400;
+}
+
+.mat-mdc-card-content {
+  padding: 24px;
+  background: var(--surface-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ========================================
+   PHOTO UPLOAD SECTION - COULEURS FIXES
+======================================== */
+.photo-section {
+  background: var(--surface-primary) !important;
+}
+
+.photo-upload-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.photo-preview {
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.photo-preview:hover {
+  transform: scale(1.02);
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid var(--gray-200);
+  transition: all var(--transition-normal);
+  background: var(--gray-100);
+}
+
+.avatar-wrapper.has-photo {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--gray-100);
+  color: var(--text-secondary) !important;
+  transition: all var(--transition-normal);
+}
+
+.avatar-placeholder mat-icon {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 8px;
+  color: var(--text-secondary) !important;
+}
+
+.avatar-placeholder span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text-secondary) !important;
+}
+
+.avatar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(46, 125, 50, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all var(--transition-normal);
+  backdrop-filter: blur(4px);
+}
+
+.avatar-wrapper:hover .avatar-overlay {
+  opacity: 1;
+}
+
+.avatar-overlay mat-icon {
+  color: var(--white) !important;
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.photo-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.photo-actions button {
+  border-radius: var(--border-radius-sm);
+  font-weight: 500;
+  transition: all var(--transition-normal);
+  min-height: 40px;
+  padding: 8px 16px;
+}
+
+.photo-actions button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+
+/* STYLES DIRECTS POUR LES BOUTONS PHOTO - THÈME FAJMA */
+.photo-actions .mat-mdc-raised-button {
+  background: var(--primary-color) !important;  /* #66BB6A - Vert clair Fajma */
+  color: var(--white) !important;
+  border: none !important;
+}
+
+.photo-actions .mat-mdc-raised-button:hover {
+  background: var(--primary-dark) !important;   /* #4CAF50 - Vert moyen */
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+
+.photo-actions .mat-mdc-outlined-button {
+  background: var(--surface-primary) !important;
+  color: var(--accent-color) !important;        /* #D32F2F - Rouge Fajma */
+  border: 1px solid var(--accent-color) !important;
+}
+
+.photo-actions .mat-mdc-outlined-button:hover {
+  background: rgba(211, 47, 47, 0.1) !important; /* Rouge transparent */
+  border-color: var(--accent-color) !important;
+}
+
+.photo-actions button mat-icon {
+  margin-right: 8px !important;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.photo-actions .mat-mdc-raised-button mat-icon {
+  color: var(--white) !important;
+}
+
+.photo-actions .mat-mdc-outlined-button mat-icon {
+  color: var(--accent-color) !important;        /* #D32F2F - Rouge Fajma */
+}
+
+.photo-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary) !important;
+  font-size: 0.85rem;
+  text-align: center;
+  background: var(--gray-100);
+  padding: 12px 16px;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--gray-200);
+}
+
+.photo-hint mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--info-color) !important;
+}
+
+/* ========================================
+   FORM GRID
+======================================== */
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 20px;
+  align-items: start;
 }
 
 .full-width {
   grid-column: 1 / -1;
 }
 
-/* Form Fields */
-mat-form-field {
+/* ========================================
+   MODERN FORM FIELDS - COULEURS FIXES
+======================================== */
+.modern-field {
   width: 100%;
-  transition: all 0.3s ease;
+  position: relative;
+  transition: all var(--transition-normal);
 }
 
-mat-form-field:hover {
+.modern-field:hover {
   transform: translateY(-1px);
 }
 
-mat-form-field.mat-focused {
+.modern-field.mat-focused {
   transform: translateY(-2px);
-  box-shadow: var(--fajma-shadow-soft);
+  box-shadow: var(--shadow-1);
 }
 
-/* Checkbox Field */
-.checkbox-field {
+.modern-field .mat-mdc-text-field-wrapper {
+  border-radius: var(--border-radius-sm);
+  transition: all var(--transition-normal);
+  background: var(--surface-primary) !important;
+}
+
+.modern-field .mat-mdc-form-field-prefix mat-icon {
+  color: var(--text-secondary) !important;
+  margin-right: 12px;
+  transition: color var(--transition-normal);
+}
+
+.modern-field.mat-focused .mat-mdc-form-field-prefix mat-icon {
+  color: var(--primary-color) !important;
+}
+
+/* Corrections spécifiques pour les champs Material */
+.modern-field .mat-mdc-form-field-infix {
+  color: var(--text-primary) !important;
+}
+
+.modern-field .mat-mdc-input-element {
+  color: var(--text-primary) !important;
+  background: transparent !important;
+}
+
+.modern-field .mat-mdc-floating-label {
+  color: var(--text-secondary) !important;
+}
+
+.modern-field.mat-focused .mat-mdc-floating-label {
+  color: var(--primary-color) !important;
+}
+
+.modern-field .mat-mdc-form-field-hint {
+  color: var(--text-secondary) !important;
+}
+
+/* ========================================
+   ROLE SELECTION - COULEURS FIXES
+======================================== */
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  color: var(--text-primary) !important;
+}
+
+.role-details {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 16px;
-  background: var(--fajma-gray-50);
-  border-radius: 8px;
-  border: 1px solid var(--fajma-gray-200);
-  transition: all 0.3s ease;
 }
 
-.checkbox-field:hover {
-  background: var(--fajma-gray-100);
-  border-color: var(--fajma-primary);
+.role-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-primary) !important;
 }
 
-.checkbox-field mat-checkbox {
-  font-weight: 500;
+.role-description {
+  font-size: 0.8rem;
+  color: var(--text-secondary) !important;
+  margin-top: 2px;
 }
 
-.checkbox-field mat-hint {
-  font-size: 0.75rem;
-  color: var(--fajma-gray-600);
-  margin-left: 32px;
-  font-style: italic;
+/* ========================================
+   STATUS TOGGLE - COULEURS FIXES
+======================================== */
+.status-field {
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 
-/* Dialog Actions */
-.dialog-actions {
-  padding: 16px 24px;
-  border-top: 1px solid var(--fajma-gray-300);
-  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
+.status-container {
+  background: var(--gray-100) !important;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--border-radius);
+  padding: 16px;
+  width: 100%;
+  transition: all var(--transition-normal);
+}
+
+.status-container:hover {
+  border-color: var(--primary-color);
+  background: rgba(102, 187, 106, 0.02) !important; /* Vert clair Fajma transparent */
+}
+
+.status-toggle {
+  width: 100%;
+}
+
+.status-content {
+  display: flex;
+  align-items: center;
   gap: 12px;
+}
+
+.status-content mat-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  transition: all var(--transition-normal);
+}
+
+.status-content mat-icon.active {
+  color: var(--success-color) !important;
+}
+
+.status-content mat-icon:not(.active) {
+  color: var(--gray-400) !important;
+}
+
+.status-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.status-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-primary) !important;
+}
+
+.status-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary) !important;
+  margin-top: 2px;
+}
+
+/* ========================================
+   PASSWORD STRENGTH INDICATOR - COULEURS FIXES
+======================================== */
+.security-section {
+  background: var(--surface-primary) !important;
+  border: 2px solid #ffcc02;
+}
+
+.password-strength-container {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--surface-secondary) !important;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--gray-200);
+}
+
+.strength-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  color: var(--text-primary) !important;
+}
+
+.strength-header mat-icon {
+  color: var(--primary-color) !important;
+}
+
+.strength-progress {
+  margin-bottom: 20px;
+}
+
+.strength-progress .mat-mdc-progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.strength-criteria {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.criterion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--border-radius-sm);
+  background: var(--surface-primary) !important;
+  border: 1px solid var(--gray-200);
+  transition: all var(--transition-normal);
+  font-size: 0.85rem;
+  color: var(--text-primary) !important;
+}
+
+.criterion.met {
+  background: rgba(76, 175, 80, 0.1) !important; /* Utilise success-color pour cohérence */
+  border-color: var(--success-color);
+  color: var(--success-color) !important;
+}
+
+.criterion mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.criterion.met mat-icon {
+  color: var(--success-color) !important;
+}
+
+.criterion:not(.met) mat-icon {
+  color: var(--gray-400) !important;
+}
+
+/* ========================================
+   DIALOG ACTIONS - COULEURS FIXES
+======================================== */
+.dialog-actions {
+  padding: 24px 32px;
+  background: var(--surface-secondary) !important;
+  border-top: 1px solid var(--gray-200);
   position: sticky;
   bottom: 0;
   z-index: 10;
 }
 
-.dialog-actions button {
+.actions-container {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.cancel-btn,
+.submit-btn {
+  padding: 12px 24px;
+  border-radius: var(--border-radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all var(--transition-normal);
+  min-width: 140px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  font-weight: 500;
-  padding: 12px 24px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
 }
 
-.dialog-actions button[mat-button] {
-  color: var(--fajma-gray-600);
+.cancel-btn {
+  color: var(--text-secondary) !important;
+  border-color: var(--gray-300);
+  background: var(--surface-primary) !important;
 }
 
-.dialog-actions button[mat-button]:hover {
-  background-color: rgba(117, 117, 117, 0.1);
-  color: var(--fajma-gray-800);
+.cancel-btn:hover:not([disabled]) {
+  background: var(--gray-100) !important;
+  border-color: var(--gray-400);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-1);
 }
 
-.dialog-actions button[mat-raised-button] {
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
-  color: var(--fajma-white);
-  box-shadow: var(--fajma-shadow-soft);
+.submit-btn {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+  color: var(--white) !important;
+  box-shadow: var(--shadow-2);
 }
 
-.dialog-actions button[mat-raised-button]:hover:not([disabled]) {
+.submit-btn:hover:not([disabled]) {
   transform: translateY(-2px);
-  box-shadow: var(--fajma-shadow-strong);
+  box-shadow: var(--shadow-3);
 }
 
-.dialog-actions button[mat-raised-button]:disabled {
-  background: var(--fajma-gray-300);
-  color: var(--fajma-gray-500);
+.submit-btn:disabled {
+  background: var(--gray-300) !important;
+  color: var(--gray-500) !important;
   opacity: 0.7;
+  cursor: not-allowed;
 }
 
-/* Divider */
-mat-divider {
-  margin-bottom: 16px;
-  background-color: var(--fajma-gray-300);
-  height: 2px;
+.submit-btn mat-spinner {
+  margin-right: 8px;
 }
 
-/* Form Validation Styles */
-.mat-mdc-form-field.mat-form-field-invalid .mat-mdc-text-field-wrapper {
-  background-color: rgba(244, 67, 54, 0.04);
-  border: 1px solid rgba(244, 67, 54, 0.3);
-  border-radius: 4px;
+/* ========================================
+   CORRECTIONS SPÉCIFIQUES POUR MATERIAL DESIGN
+======================================== */
+
+/* Correction pour les select options */
+::ng-deep .mat-mdc-select-panel {
+  background: var(--surface-primary) !important;
+  color: var(--text-primary) !important;
 }
 
-.mat-mdc-form-field.mat-form-field-invalid .mat-mdc-floating-label {
-  color: var(--fajma-accent) !important;
+::ng-deep .mat-mdc-option {
+  color: var(--text-primary) !important;
+  background: var(--surface-primary) !important;
 }
 
-/* Password Field Styles */
-.mat-mdc-form-field input[type="password"],
-.mat-mdc-form-field input[type="text"] {
-  font-family: 'Roboto Mono', monospace;
+::ng-deep .mat-mdc-option:hover {
+  background: var(--gray-100) !important;
 }
 
-/* Textarea Styles */
-textarea.mat-mdc-input-element {
-  resize: vertical;
-  min-height: 80px;
-  font-family: inherit;
+::ng-deep .mat-mdc-option.mat-mdc-option-active {
+  background: var(--primary-color) !important;
+  color: var(--white) !important;
 }
 
-/* Select Styles */
-.mat-mdc-select {
-  font-weight: 500;
+/* Correction pour les form fields */
+::ng-deep .mat-mdc-form-field {
+  color: var(--text-primary) !important;
 }
 
-/* Hint Styles */
-.mat-mdc-form-field-hint {
-  color: var(--fajma-gray-600);
-  font-size: 0.75rem;
-  font-style: italic;
+::ng-deep .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background: var(--surface-primary) !important;
 }
 
-/* Error Styles */
-.mat-mdc-form-field-error {
-  color: var(--fajma-accent);
-  font-weight: 500;
-  font-size: 0.75rem;
+::ng-deep .mat-mdc-form-field-error {
+  color: var(--warn-color) !important;
 }
 
-/* Loading States */
-.dialog-actions button[disabled] {
-  position: relative;
-  overflow: hidden;
+/* ========================================
+   CORRECTION BOUTONS MATERIAL - PRIORITÉ ÉLEVÉE
+======================================== */
+
+/* Boutons Primary (raised) */
+::ng-deep .photo-actions .mat-mdc-raised-button.mat-primary {
+  background: var(--primary-color) !important;
+  color: var(--white) !important;
+  border: none !important;
 }
 
-.dialog-actions button[disabled]::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  animation: loading-shine 1.5s infinite;
+::ng-deep .photo-actions .mat-mdc-raised-button.mat-primary:hover {
+  background: var(--primary-dark) !important;
+  color: var(--white) !important;
 }
 
-@keyframes loading-shine {
-  0% { left: -100%; }
-  100% { left: 100%; }
+::ng-deep .photo-actions .mat-mdc-raised-button.mat-primary .mdc-button__label {
+  color: var(--white) !important;
 }
 
-/* Animations */
-@keyframes fadeInUp {
+::ng-deep .photo-actions .mat-mdc-raised-button.mat-primary mat-icon {
+  color: var(--white) !important;
+}
+
+/* Boutons Warning (stroked/outlined) */
+::ng-deep .photo-actions .mat-mdc-outlined-button.mat-warn {
+  background: transparent !important;
+  color: var(--warn-color) !important;
+  border: 1px solid var(--warn-color) !important;
+}
+
+::ng-deep .photo-actions .mat-mdc-outlined-button.mat-warn:hover {
+  background: rgba(244, 67, 54, 0.1) !important;
+  color: var(--warn-color) !important;
+  border-color: var(--warn-color) !important;
+}
+
+::ng-deep .photo-actions .mat-mdc-outlined-button.mat-warn .mdc-button__label {
+  color: var(--warn-color) !important;
+}
+
+::ng-deep .photo-actions .mat-mdc-outlined-button.mat-warn mat-icon {
+  color: var(--warn-color) !important;
+}
+
+/* Correction générale pour tous les boutons Material */
+::ng-deep .mat-mdc-raised-button {
+  color: var(--white) !important;
+}
+
+::ng-deep .mat-mdc-raised-button.mat-primary {
+  background: var(--primary-color) !important;
+}
+
+::ng-deep .mat-mdc-raised-button.mat-accent {
+  background: var(--accent-color) !important;
+}
+
+::ng-deep .mat-mdc-raised-button.mat-warn {
+  background: var(--warn-color) !important;
+}
+
+::ng-deep .mat-mdc-outlined-button {
+  color: var(--text-primary) !important;
+  border-color: var(--gray-300) !important;
+  background: var(--surface-primary) !important;
+}
+
+::ng-deep .mat-mdc-outlined-button.mat-primary {
+  color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
+
+::ng-deep .mat-mdc-outlined-button.mat-warn {
+  color: var(--warn-color) !important;
+  border-color: var(--warn-color) !important;
+}
+
+/* Correction pour les icônes dans les boutons */
+::ng-deep .mat-mdc-button mat-icon,
+::ng-deep .mat-mdc-raised-button mat-icon,
+::ng-deep .mat-mdc-outlined-button mat-icon {
+  margin-right: 8px;
+}
+
+::ng-deep .mat-mdc-raised-button mat-icon {
+  color: var(--white) !important;
+}
+
+/* Correction spécifique pour les boutons de dialogue */
+::ng-deep .dialog-actions .mat-mdc-raised-button.mat-primary {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+  color: var(--white) !important;
+}
+
+::ng-deep .dialog-actions .mat-mdc-outlined-button {
+  background: var(--surface-primary) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--gray-300) !important;
+}
+
+/* ========================================
+   ANIMATIONS
+======================================== */
+@keyframes slideInUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
@@ -317,70 +908,228 @@ textarea.mat-mdc-input-element {
   }
 }
 
-/* Focus Styles */
-mat-form-field.mat-focused .mat-mdc-text-field-wrapper {
-  box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-/* Responsive Design */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
 @media (max-width: 768px) {
   .user-form-dialog {
-    min-width: unset;
     width: 100%;
-    margin: 0;
+    max-width: 100%;
+    height: 100vh;
     max-height: 100vh;
+    border-radius: 0;
+    margin: 0;
+  }
+
+  .dialog-header {
+    padding: 20px 16px;
+  }
+
+  .header-content {
+    gap: 16px;
+  }
+
+  .header-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .header-icon mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .header-text h2 {
+    font-size: 1.5rem;
+  }
+
+  .header-text p {
+    font-size: 0.9rem;
+  }
+
+  .close-btn {
+    top: 12px;
+    right: 12px;
+  }
+
+  .dialog-content {
+    max-height: calc(100vh - 200px);
+  }
+
+  .user-form {
+    padding: 16px;
+    gap: 20px;
   }
 
   .form-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 
-  .dialog-header {
-    padding: 12px 16px;
+  .mat-mdc-card-header {
+    padding: 16px 20px;
   }
 
-  .dialog-header h2 {
-    font-size: 1.2rem;
+  .mat-mdc-card-content {
+    padding: 20px;
   }
 
-  .user-form {
-    padding: 16px;
+  .section-avatar {
+    width: 36px;
+    height: 36px;
   }
 
-  .dialog-actions {
-    padding: 12px 16px;
-    flex-direction: column-reverse;
-    gap: 8px;
+  .section-avatar mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
   }
 
-  .dialog-actions button {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .form-section {
-    margin-bottom: 24px;
-  }
-
-  .checkbox-field {
-    padding: 16px;
-  }
-}
-
-@media (max-width: 480px) {
-  .dialog-header h2 {
+  .mat-mdc-card-title {
     font-size: 1.1rem;
   }
 
-  .form-section h3 {
-    font-size: 1rem;
+  .mat-mdc-card-subtitle {
+    font-size: 0.85rem;
   }
 
-  .user-form {
-    padding: 12px;
+  .avatar-wrapper {
+    width: 100px;
+    height: 100px;
   }
 
-  .form-grid {
+  .avatar-placeholder mat-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .photo-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .photo-actions button {
+    width: 100%;
+  }
+
+  .strength-criteria {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dialog-actions {
+    padding: 16px;
+  }
+
+  .actions-container {
+    flex-direction: column-reverse;
     gap: 12px;
   }
+
+  .cancel-btn,
+  .submit-btn {
+    width: 100%;
+    min-width: unset;
+  }
+}
+
+/* ========================================
+   SUPPRIMER LE MODE SOMBRE PAR DÉFAUT
+======================================== */
+/* Commenté pour forcer le mode clair */
+/*
+@media (prefers-color-scheme: dark) {
+  :host {
+    --white: #1e1e1e;
+    --gray-50: #2d2d2d;
+    ...
+  }
+}
+*/
+
+/* ========================================
+   UTILITIES
+======================================== */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.hidden { display: none; }
+.visible { visibility: visible; }
+.invisible { visibility: hidden; }
+
+.pointer { cursor: pointer; }
+.not-allowed { cursor: not-allowed; }
+
+.full-width { width: 100%; }
+.full-height { height: 100%; }
+
+.flex { display: flex; }
+.flex-column { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+
+/* ========================================
+   PERFORMANCE OPTIMIZATIONS
+======================================== */
+.user-form-dialog {
+  contain: layout style paint;
+  will-change: transform, opacity;
+}
+
+.form-section {
+  contain: layout style;
+  will-change: transform, box-shadow;
+}
+
+.modern-field {
+  contain: layout style;
+  will-change: transform;
 }
