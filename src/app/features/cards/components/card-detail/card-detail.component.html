@@ -14,7 +14,7 @@
       
       <div class="card-info-header">
         <h2 class="card-title">{{ getCardHolderName() }}</h2>
-        <p class="card-subtitle">Carte {{ getTypeLabel() }} #{{ card.card_number }}</p>
+        <p class="card-subtitle">Carte {{ getTypeLabel() }} </p>
         <div class="card-badges-header">
           <mat-chip class="status-chip" [ngClass]="'status-' + card.status">
             <mat-icon>{{ getStatusIcon() }}</mat-icon>

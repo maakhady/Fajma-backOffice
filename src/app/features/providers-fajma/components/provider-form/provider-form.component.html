@@ -1,0 +1,120 @@
+<!-- provider-form.component.html -->
+<mat-card class="fajma-card provider-form-card">
+  <div class="form-header">
+    <h2 class="title">
+      <mat-icon>{{ isEdit ? 'edit_note' : 'add_business' }}</mat-icon>
+      <span>{{ isEdit ? 'Modifier le prestataire' : 'Ajouter un prestataire' }}</span>
+    </h2>
+  </div>
+
+  <form [formGroup]="form" class="provider-form" (ngSubmit)="submit()">
+    <div class="form-content">
+      <div class="form-grid">
+
+        <mat-form-field appearance="outline" class="full-width" [class.is-invalid]="isInvalid('structure_name')">
+          <mat-label>Nom de la structure *</mat-label>
+          <input matInput formControlName="structure_name" placeholder="Ex: Pharmacie du Golf" autocomplete="organization" />
+          <mat-icon matSuffix color="primary">storefront</mat-icon>
+          <mat-error *ngIf="form.get('structure_name')?.hasError('required')">Ce champ est requis.</mat-error>
+          <mat-error *ngIf="form.get('structure_name')?.hasError('minlength')">Au moins 3 caractères sont requis.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width" [class.is-invalid]="isInvalid('address')">
+          <mat-label>Adresse *</mat-label>
+          <input matInput formControlName="address" placeholder="Ex: 123 Avenue Cheikh Anta Diop" autocomplete="street-address" />
+          <mat-icon matSuffix color="primary">location_on</mat-icon>
+          <mat-error *ngIf="form.get('address')?.hasError('required')">L'adresse est obligatoire.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" [class.is-invalid]="isInvalid('phone')">
+          <mat-label>Téléphone *</mat-label>
+          <input matInput formControlName="phone" placeholder="77 123 45 67" autocomplete="tel" />
+          <mat-icon matSuffix color="primary">phone</mat-icon>
+          <mat-hint>Format : 771234567</mat-hint>
+          <mat-error>Le format du téléphone est invalide.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" [class.is-invalid]="isInvalid('email')">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="contact@exemple.com" autocomplete="email" />
+          <mat-icon matSuffix color="primary">email</mat-icon>
+          <mat-error>Le format de l'email est invalide.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" [class.is-invalid]="isInvalid('provider_type')">
+          <mat-label>Type de prestataire *</mat-label>
+          <mat-select formControlName="provider_type">
+            <mat-option *ngFor="let t of providerTypes" [value]="t.value">
+              <mat-icon class="opt-icon">{{ t.icon }}</mat-icon>
+              <span>{{ t.label }}</span>
+            </mat-option>
+          </mat-select>
+          <mat-error>Veuillez sélectionner un type.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" [class.is-invalid]="isInvalid('status')">
+          <mat-label>Statut *</mat-label>
+          <mat-select formControlName="status">
+            <mat-option *ngFor="let s of statuses" [value]="s.value">
+              <span class="chip-inline" [ngClass]="s.chip">{{ s.label }}</span>
+            </mat-option>
+          </mat-select>
+          <mat-error>Veuillez sélectionner un statut.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width" [class.is-invalid]="isInvalid('commission_rate')">
+          <mat-label>Taux de commission (%)</mat-label>
+          <input matInput type="number" formControlName="commission_rate" placeholder="Ex: 2.5" min="0" max="100" step="0.1" />
+          <mat-icon matSuffix color="primary">percent</mat-icon>
+          <mat-hint>Taux appliqué sur les transactions</mat-hint>
+          <mat-error>La valeur doit être un nombre valide entre 0 et 100.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="logo-uploader">
+        <div class="logo-preview-container">
+          <div class="logo-preview" *ngIf="logoPreview; else emptyLogo">
+            <img [src]="logoPreview" alt="Aperçu du logo" />
+          </div>
+          <ng-template #emptyLogo>
+            <div class="logo-placeholder">
+              <mat-icon>image</mat-icon>
+              <span>Logo</span>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="logo-actions">
+          <p class="logo-instructions">
+            <strong>Ajoutez un logo.</strong><br>
+            <small>Formats acceptés : JPG, PNG, WEBP. Taille max : 2MB.</small>
+          </p>
+          <div>
+            <label for="logo-upload-input" class="upload-btn">
+              <mat-icon>{{ logoPreview ? 'edit' : 'upload' }}</mat-icon>
+              <span>{{ logoPreview ? 'Changer' : 'Importer' }}</span>
+            </label>
+            <input id="logo-upload-input" type="file" accept="image/png,image/jpeg,image/webp" (change)="onLogoFileChange($event)" />
+            <button mat-icon-button color="warn" type="button" (click)="onLogoSelected(null)" *ngIf="logoPreview">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions-bottom">
+      <button mat-stroked-button type="button" (click)="cancel()" [disabled]="isSubmitting">
+        Annuler
+      </button>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
+        <mat-icon>{{ isEdit ? 'save' : 'add' }}</mat-icon>
+        <span>
+          <ng-container *ngIf="!isSubmitting">{{ isEdit ? 'Enregistrer' : 'Créer le prestataire' }}</ng-container>
+          <ng-container *ngIf="isSubmitting">{{ isEdit ? 'Enregistrement...' : 'Création...' }}</ng-container>
+        </span>
+      </button>
+    </div>
+  </form>
+</mat-card>

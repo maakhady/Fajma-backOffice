@@ -248,7 +248,7 @@ export class UserService {
       console.log('✏️ Mise à jour utilisateur ID:', id);
     }
 
-    return this.http.post<UserUpdateResponse>(`${this.API_BASE_URL}/${id}`, formData, {
+    return this.http.put<UserUpdateResponse>(`${this.API_BASE_URL}/${id}`, formData, {
       headers: this.getMultipartHeaders()
     }).pipe(
       map(response => response.user),

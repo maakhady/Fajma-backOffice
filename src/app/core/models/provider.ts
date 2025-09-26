@@ -3,18 +3,18 @@
 export interface Provider {
   id: number;
   structure_name: string;
-  address: string;
-  phone: string | null;
-  email: string | null;
+  address?: string | null;  // Changé de string à string | null pour correspondre au service
+  phone?: string | null;
+  email?: string | null;
   provider_type: 'prestataire_sante' | 'service_finance';
   status: 'active' | 'inactive' | 'pending';
-  logo: string | null;
-  description: string | null;
-  commission_rate: number;
-  user_id: number | null;
-  created_at: Date;
-  updated_at: Date;
-  deleted_at: Date | null;
+  logo?: string | null;  // Ajouté la propriété logo
+  description?: string | null;
+  commission_rate?: number | null;
+  user_id?: number | null;
+  created_at?: string | Date;  // Changé pour accepter string aussi
+  updated_at?: string | Date;  // Changé pour accepter string aussi
+  deleted_at?: string | Date | null;
 
   // Relations (populated when needed)
   user?: {
@@ -26,9 +26,14 @@ export interface Provider {
 
   // Computed properties (si nécessaire)
   transaction_count?: number;
+  transactions_count?: number;  // Ajouté pour compatibilité
   monthly_revenue?: number;
-  last_transaction_at?: Date | null;
+  last_transaction_at?: Date | string | null;
 }
+
+
+export type ProviderType = 'prestataire_sante' | 'service_finance';
+export type ProviderStatus = 'active' | 'inactive' | 'pending';
 
 export interface ProviderStats {
   total: number;
@@ -144,20 +149,22 @@ export class ProviderUtils {
   /**
    * Formate le taux de commission
    */
-  static formatCommissionRate(rate: number): string {
-    return `${rate.toFixed(2)}%`;
-  }
-
+ static formatCommissionRate(rate: number | null | undefined): string {
+  if (rate == null) return '0%';
+  const pct = rate > 1 ? rate : rate * 100; // supporte 12 et 0.12
+  return `${pct.toFixed(2)}%`;
+}
   /**
    * Formate une date en français
    */
-  static formatDate(date: Date | null): string {
+  static formatDate(date: Date | string | null): string {
     if (!date) return 'Non défini';
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
     return new Intl.DateTimeFormat('fr-FR', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
-    }).format(new Date(date));
+    }).format(dateObj);
   }
 
   /**
@@ -212,23 +219,24 @@ export class ProviderUtils {
       }
 
       // Filtre par type
-      if (filter.provider_type && filter.provider_type !== 'all' && 
+      if (filter.provider_type && filter.provider_type !== 'all' &&
           provider.provider_type !== filter.provider_type) {
         return false;
       }
 
       // Filtre par statut
-      if (filter.status && filter.status !== 'all' && 
+      if (filter.status && filter.status !== 'all' &&
           provider.status !== filter.status) {
         return false;
       }
 
       // Filtre par date de création
-      if (filter.dateFrom && new Date(provider.created_at) < filter.dateFrom) {
+      const createdAt = provider.created_at ? new Date(provider.created_at) : null;
+      if (filter.dateFrom && createdAt && createdAt < filter.dateFrom) {
         return false;
       }
 
-      if (filter.dateTo && new Date(provider.created_at) > filter.dateTo) {
+      if (filter.dateTo && createdAt && createdAt > filter.dateTo) {
         return false;
       }
 
@@ -240,20 +248,25 @@ export class ProviderUtils {
    * Calcule les statistiques des prestataires
    */
   static calculateStats(providers: Provider[]): ProviderStats {
-    return {
-      total: providers.length,
-      active: providers.filter(p => p.status === 'active').length,
-      inactive: providers.filter(p => p.status === 'inactive').length,
-      pending: providers.filter(p => p.status === 'pending').length,
-      health_providers: providers.filter(p => p.provider_type === 'prestataire_sante').length,
-      financial_services: providers.filter(p => p.provider_type === 'service_finance').length,
-      total_commission: providers.reduce((sum, p) => sum + p.commission_rate, 0),
-      monthly_providers: providers.filter(p => {
-        const createdThisMonth = new Date(p.created_at).getMonth() === new Date().getMonth();
-        return createdThisMonth;
-      }).length
-    };
-  }
+  const now = new Date();
+  const nowMonth = now.getMonth();
+  const nowYear = now.getFullYear();
+
+  return {
+    total: providers.length,
+    active: providers.filter(p => p.status === 'active').length,
+    inactive: providers.filter(p => p.status === 'inactive').length,
+    pending: providers.filter(p => p.status === 'pending').length,
+    health_providers: providers.filter(p => p.provider_type === 'prestataire_sante').length,
+    financial_services: providers.filter(p => p.provider_type === 'service_finance').length,
+    total_commission: providers.reduce((sum, p) => sum + (p.commission_rate || 0), 0),
+    monthly_providers: providers.filter(p => {
+      if (!p.created_at) return false;
+      const d = new Date(p.created_at);
+      return d.getMonth() === nowMonth && d.getFullYear() === nowYear;
+    }).length
+  };
+}
 
   /**
    * Obtient les actions disponibles pour un prestataire

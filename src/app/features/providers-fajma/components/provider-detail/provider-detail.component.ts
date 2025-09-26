@@ -15,10 +15,14 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, forkJoin, of } from 'rxjs';
+import { catchError, finalize } from 'rxjs/operators';
 
+// Services et modèles
 import { Provider, ProviderUtils } from '../../../../core/models/provider';
+import { ProviderService, LogEntry } from './../../services/provider.service';
 
 // Interfaces pour les données complémentaires
 export interface Transaction {
@@ -64,7 +68,8 @@ export interface ProviderDetailDialogData {
     MatCheckboxModule,
     MatMenuModule,
     MatBadgeModule,
-    MatDividerModule
+    MatDividerModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './provider-detail.component.html',
   styleUrls: ['./provider-detail.component.css']
@@ -77,11 +82,14 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
   provider: Provider;
   transactions: Transaction[] = [];
   activityLogs: ActivityLog[] = [];
+  historyLogs: LogEntry[] = [];
   userRole = 'admin';
 
   // États UI
   validationNotes = '';
   isLoading = false;
+  isLoadingDetails = false;
+  isLoadingHistory = false;
 
   // Référence à Math pour le template
   Math = Math;
@@ -89,16 +97,18 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
   constructor(
     public dialogRef: MatDialogRef<ProviderDetailComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ProviderDetailDialogData,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private providerService: ProviderService
   ) {
     this.provider = data.provider;
-    this.transactions = data.transactions || this.generateMockTransactions();
-    this.activityLogs = data.activityLogs || this.generateMockActivityLogs();
+    this.transactions = data.transactions || [];
+    this.activityLogs = data.activityLogs || [];
     this.userRole = data.userRole || 'admin';
   }
 
   ngOnInit(): void {
     this.loadProviderData();
+    this.loadProviderHistory();
   }
 
   ngOnDestroy(): void {
@@ -111,8 +121,64 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
   // ========================
 
   loadProviderData(): void {
-    // En production, charger les données depuis le service
-    console.log('Chargement des données pour le prestataire:', this.provider.id);
+    this.isLoadingDetails = true;
+
+    // Charger les détails complets du prestataire
+    this.providerService.getProvider(this.provider.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Erreur lors du chargement des détails:', error);
+          this.showNotification('Erreur lors du chargement des détails', 'error');
+          return of(this.provider);
+        }),
+        finalize(() => {
+          this.isLoadingDetails = false;
+        })
+      )
+      .subscribe({
+        next: (detailedProvider) => {
+          this.provider = detailedProvider;
+          // Générer des transactions simulées si pas de données réelles
+          if (this.transactions.length === 0) {
+            this.transactions = this.generateMockTransactions();
+          }
+        }
+      });
+  }
+
+  loadProviderHistory(): void {
+    this.isLoadingHistory = true;
+
+    this.providerService.getHistory(this.provider.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Erreur lors du chargement de l\'historique:', error);
+          // Utiliser les logs simulés en cas d'erreur
+          return of(this.generateMockActivityLogs());
+        }),
+        finalize(() => {
+          this.isLoadingHistory = false;
+        })
+      )
+      .subscribe({
+        next: (history) => {
+          this.historyLogs = history;
+          // Convertir les LogEntry en ActivityLog pour l'affichage
+          this.activityLogs = this.convertLogEntriesToActivityLogs(history);
+        }
+      });
+  }
+
+  private convertLogEntriesToActivityLogs(logs: LogEntry[]): ActivityLog[] {
+    return logs.map(log => ({
+      id: log.id,
+      action: log.action,
+      description: log.description || log.action,
+      timestamp: new Date(log.created_at),
+      user_name: `Utilisateur ${log.user_id || 'Système'}`
+    }));
   }
 
   // ========================
@@ -147,18 +213,21 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
     return ProviderUtils.formatCommissionRate(rate);
   }
 
-  formatDate(date: Date | null): string {
-    return ProviderUtils.formatDate(date);
+  formatDate(date: Date | string | null): string {
+    if (!date) return 'Non défini';
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return ProviderUtils.formatDate(dateObj);
   }
 
-  formatDateTime(date: Date): string {
+  formatDateTime(date: Date | string): string {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
     return new Intl.DateTimeFormat('fr-FR', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
-    }).format(new Date(date));
+    }).format(dateObj);
   }
 
   formatCurrency(amount: number): string {
@@ -194,12 +263,12 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
   // ========================
 
   getProviderStats(): any {
-    const totalTransactions = this.provider.transaction_count || 0;
+    const totalTransactions = this.provider.transactions_count || 0;
     const monthlyRevenue = this.provider.monthly_revenue || 0;
-    const createdDate = new Date(this.provider.created_at);
+    const createdDate = new Date(this.provider.created_at || new Date());
     const today = new Date();
     const accountAge = Math.floor((today.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     let lastActivity = 0;
     if (this.provider.last_transaction_at) {
       const lastTransactionDate = new Date(this.provider.last_transaction_at);
@@ -233,7 +302,7 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
     }
 
     // Bonus pour le volume de transactions
-    const transactionCount = this.provider.transaction_count || 0;
+    const transactionCount = this.provider.transactions_count || 0;
     if (transactionCount > 100) rating += 0.5;
     if (transactionCount > 500) rating += 0.5;
 
@@ -250,8 +319,8 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
     const totalReceived = completedTransactions
       .filter(t => t.type === 'credit')
       .reduce((sum, t) => sum + t.amount, 0);
-    
-    const totalCommission = totalReceived * (this.provider.commission_rate / 100);
+
+    const totalCommission = totalReceived * ((this.provider.commission_rate || 0) / 100);
     const transactionCount = completedTransactions.length;
 
     return {
@@ -295,18 +364,18 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
 
   getActivityIcon(log: ActivityLog): string {
     const action = log.action.toLowerCase();
-    
-    if (action.includes('créé') || action.includes('ajouté')) return 'add_circle';
-    if (action.includes('modifié') || action.includes('mis à jour')) return 'edit';
-    if (action.includes('approuvé') || action.includes('validé')) return 'check_circle';
-    if (action.includes('rejeté') || action.includes('refusé')) return 'cancel';
-    if (action.includes('activé')) return 'play_arrow';
-    if (action.includes('désactivé')) return 'pause';
-    if (action.includes('supprimé')) return 'delete';
+
+    if (action.includes('créé') || action.includes('ajouté') || action.includes('create')) return 'add_circle';
+    if (action.includes('modifié') || action.includes('mis à jour') || action.includes('update')) return 'edit';
+    if (action.includes('approuvé') || action.includes('validé') || action.includes('activate')) return 'check_circle';
+    if (action.includes('rejeté') || action.includes('refusé') || action.includes('reject')) return 'cancel';
+    if (action.includes('activé') || action.includes('enabled')) return 'play_arrow';
+    if (action.includes('désactivé') || action.includes('deactivate')) return 'pause';
+    if (action.includes('supprimé') || action.includes('delete')) return 'delete';
     if (action.includes('transaction')) return 'receipt';
     if (action.includes('notification')) return 'notifications';
-    if (action.includes('connexion')) return 'login';
-    
+    if (action.includes('connexion') || action.includes('login')) return 'login';
+
     return 'info';
   }
 
@@ -321,7 +390,7 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
       name: this.provider.structure_name,
       type: this.provider.provider_type
     };
-    
+
     // URL simulée pour le QR code
     return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(JSON.stringify(qrData))}`;
   }
@@ -380,7 +449,7 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
   }
 
   // ========================
-  // ACTIONS DE VALIDATION
+  // ACTIONS DE VALIDATION AVEC API
   // ========================
 
   approveProvider(): void {
@@ -389,12 +458,29 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
     );
 
     if (confirmed) {
-      this.provider.status = 'active';
-      this.provider.updated_at = new Date();
-      
-      this.addActivityLog('Prestataire approuvé', 'Le prestataire a été approuvé et activé dans le système.');
-      this.showNotification('Prestataire approuvé avec succès', 'success');
-      this.dialogRef.close({ action: 'approve', provider: this.provider });
+      this.isLoading = true;
+
+      this.providerService.activate(this.provider.id)
+        .pipe(
+          takeUntil(this.destroy$),
+          catchError(error => {
+            console.error('Erreur lors de l\'approbation:', error);
+            this.showNotification('Erreur lors de l\'approbation', 'error');
+            return of(null);
+          }),
+          finalize(() => {
+            this.isLoading = false;
+          })
+        )
+        .subscribe({
+          next: (updatedProvider) => {
+            if (updatedProvider) {
+              this.provider = updatedProvider;
+              this.showNotification('Prestataire approuvé avec succès', 'success');
+              this.dialogRef.close({ action: 'approve', provider: this.provider });
+            }
+          }
+        });
     }
   }
 
@@ -405,26 +491,81 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
     );
 
     if (confirmed) {
-      this.addActivityLog('Prestataire rejeté', `Demande rejetée. Notes: ${this.validationNotes || 'Aucune note'}`);
-      this.showNotification('Prestataire rejeté', 'warning');
-      this.dialogRef.close({ action: 'reject', provider: this.provider });
+      this.isLoading = true;
+
+      this.providerService.deleteProvider(this.provider.id)
+        .pipe(
+          takeUntil(this.destroy$),
+          catchError(error => {
+            console.error('Erreur lors du rejet:', error);
+            this.showNotification('Erreur lors du rejet', 'error');
+            return of(null);
+          }),
+          finalize(() => {
+            this.isLoading = false;
+          })
+        )
+        .subscribe({
+          next: (result) => {
+            if (result) {
+              this.showNotification('Prestataire rejeté', 'warning');
+              this.dialogRef.close({ action: 'reject', provider: this.provider });
+            }
+          }
+        });
     }
   }
 
   activateProvider(): void {
-    this.provider.status = 'active';
-    this.provider.updated_at = new Date();
-    
-    this.addActivityLog('Prestataire activé', 'Le prestataire a été réactivé dans le système.');
-    this.showNotification('Prestataire activé avec succès', 'success');
+    this.isLoading = true;
+
+    this.providerService.activate(this.provider.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Erreur lors de l\'activation:', error);
+          this.showNotification('Erreur lors de l\'activation', 'error');
+          return of(null);
+        }),
+        finalize(() => {
+          this.isLoading = false;
+        })
+      )
+      .subscribe({
+        next: (updatedProvider) => {
+          if (updatedProvider) {
+            this.provider = updatedProvider;
+            this.showNotification('Prestataire activé avec succès', 'success');
+            this.loadProviderHistory(); // Recharger l'historique
+          }
+        }
+      });
   }
 
   deactivateProvider(): void {
-    this.provider.status = 'inactive';
-    this.provider.updated_at = new Date();
-    
-    this.addActivityLog('Prestataire désactivé', 'Le prestataire a été désactivé temporairement.');
-    this.showNotification('Prestataire désactivé', 'info');
+    this.isLoading = true;
+
+    this.providerService.deactivate(this.provider.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Erreur lors de la désactivation:', error);
+          this.showNotification('Erreur lors de la désactivation', 'error');
+          return of(null);
+        }),
+        finalize(() => {
+          this.isLoading = false;
+        })
+      )
+      .subscribe({
+        next: (updatedProvider) => {
+          if (updatedProvider) {
+            this.provider = updatedProvider;
+            this.showNotification('Prestataire désactivé', 'info');
+            this.loadProviderHistory(); // Recharger l'historique
+          }
+        }
+      });
   }
 
   deleteProvider(): void {
@@ -435,9 +576,28 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
     );
 
     if (confirmed) {
-      this.addActivityLog('Prestataire supprimé', 'Le prestataire a été supprimé définitivement du système.');
-      this.showNotification('Prestataire supprimé', 'error');
-      this.dialogRef.close({ action: 'delete', provider: this.provider });
+      this.isLoading = true;
+
+      this.providerService.deleteProvider(this.provider.id)
+        .pipe(
+          takeUntil(this.destroy$),
+          catchError(error => {
+            console.error('Erreur lors de la suppression:', error);
+            this.showNotification('Erreur lors de la suppression', 'error');
+            return of(null);
+          }),
+          finalize(() => {
+            this.isLoading = false;
+          })
+        )
+        .subscribe({
+          next: (result) => {
+            if (result) {
+              this.showNotification('Prestataire supprimé', 'error');
+              this.dialogRef.close({ action: 'delete', provider: this.provider });
+            }
+          }
+        });
     }
   }
 
@@ -447,7 +607,7 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
 
   copyProviderInfo(type: 'name' | 'email' | 'phone'): void {
     let textToCopy = '';
-    
+
     switch (type) {
       case 'name':
         textToCopy = this.provider.structure_name;
@@ -475,7 +635,7 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
       name: this.provider.structure_name,
       type: this.provider.provider_type
     };
-    
+
     navigator.clipboard.writeText(JSON.stringify(qrData, null, 2)).then(() => {
       this.showNotification('Données QR copiées', 'success');
     }).catch(() => {
@@ -496,8 +656,10 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
   }
 
   openMaps(): void {
-    const address = encodeURIComponent(this.provider.address);
-    window.open(`https://www.google.com/maps/search/?api=1&query=${address}`, '_blank');
+    if (this.provider.address) {
+      const address = encodeURIComponent(this.provider.address);
+      window.open(`https://www.google.com/maps/search/?api=1&query=${address}`, '_blank');
+    }
   }
 
   viewUserProfile(): void {
@@ -517,8 +679,8 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
       id: 0, // Nouvel ID sera généré
       structure_name: `${this.provider.structure_name} (Copie)`,
       status: 'pending' as const,
-      created_at: new Date(),
-      updated_at: new Date()
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
 
     this.dialogRef.close({ action: 'duplicate', provider: providerCopy });
@@ -539,6 +701,7 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
       provider: this.provider,
       transactions: this.transactions,
       statistics: this.getProviderStats(),
+      history: this.historyLogs,
       exportDate: new Date().toISOString()
     };
 
@@ -555,24 +718,47 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
   }
 
   // ========================
+  // GESTION DES COMMISSIONS
+  // ========================
+
+  updateCommission(newRate: number): void {
+    if (newRate < 0 || newRate > 100) {
+      this.showNotification('Le taux de commission doit être entre 0 et 100%', 'warning');
+      return;
+    }
+
+    this.isLoading = true;
+
+    this.providerService.updateCommission(this.provider.id, newRate)
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          console.error('Erreur lors de la mise à jour de la commission:', error);
+          this.showNotification('Erreur lors de la mise à jour', 'error');
+          return of(null);
+        }),
+        finalize(() => {
+          this.isLoading = false;
+        })
+      )
+      .subscribe({
+        next: (updatedProvider) => {
+          if (updatedProvider) {
+            this.provider = updatedProvider;
+            this.showNotification('Commission mise à jour avec succès', 'success');
+            this.loadProviderHistory(); // Recharger l'historique
+          }
+        }
+      });
+  }
+
+  // ========================
   // MÉTHODES UTILITAIRES PRIVÉES
   // ========================
 
   private getCurrentUserId(): number {
     // À remplacer par votre service d'authentification
     return 1; // Simulé
-  }
-
-  private addActivityLog(action: string, description: string): void {
-    const newLog: ActivityLog = {
-      id: this.activityLogs.length + 1,
-      action,
-      description,
-      timestamp: new Date(),
-      user_name: 'Administrateur' // À remplacer par l'utilisateur actuel
-    };
-
-    this.activityLogs.unshift(newLog);
   }
 
   private showNotification(message: string, type: 'success' | 'error' | 'warning' | 'info'): void {
@@ -599,10 +785,10 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
 
       transactions.push({
         id: i + 1,
-        description: isCredit 
+        description: isCredit
           ? `Paiement consultation ${this.provider.provider_type === 'prestataire_sante' ? 'médicale' : 'financière'}`
           : `Commission FAJMA - Transaction ${i + 1}`,
-        amount: isCredit ? amount : amount * (this.provider.commission_rate / 100),
+        amount: isCredit ? amount : amount * ((this.provider.commission_rate || 0) / 100),
         type: isCredit ? 'credit' : 'debit',
         status: Math.random() > 0.1 ? 'completed' : (Math.random() > 0.5 ? 'pending' : 'failed'),
         reference: `REF${Date.now()}${i}`,
@@ -613,30 +799,41 @@ export class ProviderDetailComponent implements OnInit, OnDestroy {
     return transactions.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }
 
-  private generateMockActivityLogs(): ActivityLog[] {
-    const activities = [
-      'Prestataire créé dans le système',
-      'Informations de contact mises à jour',
-      'Statut modifié en attente de validation',
-      'Document d\'identité téléchargé',
-      'Première transaction effectuée'
-    ];
+  private generateMockActivityLogs(): LogEntry[] {
+  // Sécurité si provider pas encore chargé
+  if (!this.provider) return [];
 
-    const logs: ActivityLog[] = [];
-    const now = new Date();
+  const activities = [
+    { action: 'Prestataire créé',        description: 'Prestataire créé dans le système' },
+    { action: 'Informations mises à jour', description: 'Informations de contact mises à jour' },
+    { action: 'Statut modifié',           description: 'Statut modifié en attente de validation' },
+    { action: 'Document téléchargé',      description: 'Document d\'identité téléchargé' },
+    { action: 'Première transaction',     description: 'Première transaction effectuée' },
+  ];
 
-    activities.forEach((activity, index) => {
-      const date = new Date(now.getTime() - ((activities.length - index) * 24 * 60 * 60 * 1000));
-      
-      logs.push({
-        id: index + 1,
-        action: activity,
-        description: `${activity} le ${this.formatDate(date)}`,
-        timestamp: date,
-        user_name: index === 0 ? this.getUserFullName() : 'Administrateur'
-      });
-    });
+  const now = new Date();
+  const dayMs = 24 * 60 * 60 * 1000;
 
-    return logs.reverse(); // Plus récent en premier
-  }
+  const providerId =
+    typeof this.provider.id === 'string' ? Number(this.provider.id) : this.provider.id;
+
+  const providerUserId =
+    typeof this.provider.user_id === 'string' ? Number(this.provider.user_id) : this.provider.user_id;
+
+  const logs: LogEntry[] = activities.map((activity, index) => {
+    const date = new Date(now.getTime() - ((activities.length - index) * dayMs));
+    return {
+      id: index + 1,
+      user_id: index === 0 ? (providerUserId ?? 0) : 1,
+      action: activity.action,
+      entity_type: 'provider',
+      entity_id: providerId ?? 0,
+      description: activity.description,
+      created_at: date.toISOString(),
+      updated_at: date.toISOString(),
+    };
+  });
+
+  return logs.reverse(); // Plus récent en premier
+}
 }

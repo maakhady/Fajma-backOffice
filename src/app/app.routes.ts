@@ -65,8 +65,23 @@ export const routes: Routes = [
       },
       {
         path: 'providers',
-        loadComponent: () => import('./features/providers-fajma/providers-fajma.component').then(m => m.ProvidersFajmaComponent),
-        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/providers-fajma/providers-fajma.component').then(m => m.ProvidersFajmaComponent),
+            data: { mode: 'active' }
+          },
+          {
+            path: 'inactive',
+            loadComponent: () => import('./features/providers-fajma/providers-fajma.component').then(m => m.ProvidersFajmaComponent),
+            data: { mode: 'inactive' }
+          },
+          {
+            path: 'archived',
+            loadComponent: () => import('./features/providers-fajma/providers-fajma.component').then(m => m.ProvidersFajmaComponent),
+            data: { mode: 'archived' }
+          }
+        ]
       },
       {
         path: 'reports',

@@ -1,94 +1,43 @@
-// src/app/core/interceptors/auth.interceptor.ts
-
 import { Injectable } from '@angular/core';
 import {
-  HttpRequest,
-  HttpHandler,
-  HttpEvent,
-  HttpInterceptor,
-  HttpErrorResponse
+  HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpErrorResponse
 } from '@angular/common/http';
-import { Observable, throwError, BehaviorSubject, filter, take, switchMap } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { AuthService } from '../services/auth.service';
+import { Observable, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+import { AuthService } from '../services/auth.service'; // <-- chemin unique & cohérent
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
-  private isRefreshing = false;
-  private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
+  constructor(private auth: AuthService) {} // ✅ injection correcte par type
 
-  constructor(private authService: AuthService) {}
+  private isAuthRequest(req: HttpRequest<any>): boolean {
+    const url = req.url;
+    return url.includes('/auth/login') || url.includes('/auth/refresh') || url.includes('/auth/register');
+  }
 
-  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    // Ajouter le token à la requête si disponible
-    const authReq = this.addTokenHeader(request);
+  private withAuth(req: HttpRequest<any>): HttpRequest<any> {
+    const token = this.auth.getCurrentToken?.();
+    return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  }
+
+  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (this.isAuthRequest(req)) {
+      return next.handle(req);
+    }
+
+    const authReq = this.withAuth(req);
 
     return next.handle(authReq).pipe(
       catchError((error: HttpErrorResponse) => {
-        if (error.status === 401) {
-          return this.handle401Error(authReq, next);
+        if (error?.status === 401) {
+          return this.auth.refreshToken().pipe(
+            switchMap(() => next.handle(this.withAuth(req))),
+            catchError((e) => throwError(() => e))
+          );
         }
-
         return throwError(() => error);
       })
     );
   }
-
-  /**
-   * Ajoute le token d'authentification aux headers de la requête
-   */
-  private addTokenHeader(request: HttpRequest<any>): HttpRequest<any> {
-    const token = this.authService.getCurrentToken();
-
-    if (token) {
-      return request.clone({
-        headers: request.headers.set('Authorization', `Bearer ${token}`)
-      });
-    }
-
-    return request;
-  }
-
-  /**
-   * Gère les erreurs 401 (Non autorisé)
-   */
-  private handle401Error(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    if (!this.isRefreshing) {
-      this.isRefreshing = true;
-      this.refreshTokenSubject.next(null);
-
-      const token = this.authService.getCurrentToken();
-
-      if (token) {
-        return this.authService.refreshToken().pipe(
-          switchMap((response: any) => {
-            this.isRefreshing = false;
-
-            if (response && response.token) {
-              this.refreshTokenSubject.next(response.token);
-              return next.handle(this.addTokenHeader(request));
-            }
-
-            // Si le refresh échoue, déconnecter l'utilisateur
-            this.authService.logout();
-            return throwError(() => new Error('Token refresh failed'));
-          }),
-          catchError((err) => {
-            this.isRefreshing = false;
-            this.authService.logout();
-            return throwError(() => err);
-          })
-        );
-      }
-    }
-
-    // Si on est déjà en train de rafraîchir, attendre que ce soit terminé
-    return this.refreshTokenSubject.pipe(
-      filter(token => token !== null),
-      take(1),
-      switchMap(() => next.handle(this.addTokenHeader(request)))
-    );
-  }
 }
-

@@ -366,3 +366,48 @@ html, body {
     max-width: calc(100% - 20px) !important;
   }
 }
+
+
+/* Gabarit du dialog FAJMA (Version Corrigée & Améliorée) */
+
+.fajma-dialog .mat-mdc-dialog-surface {
+  /* --- Configuration du conteneur principal --- */
+  display: flex;                  /* ✅ Active le mode Flexbox */
+  flex-direction: column;         /* Met les enfants (header, content, actions) en colonne */
+  
+  max-width: 960px;               /* ✅ Largeur maximale sur grand écran */
+  width: calc(100vw - 48px);      /* Occupe toute la largeur moins les marges */
+  
+  max-height: calc(100vh - 48px); /* Hauteur maximale avec des marges */
+  height: auto;                   /* La hauteur s'adapte au contenu */
+  
+  padding: 0;                     /* Le padding est géré par les composants internes */
+  border-radius: 16px;
+  overflow: hidden;               /* Cache tout ce qui dépasse */
+}
+
+/* --- Section du contenu scrollable --- */
+.fajma-dialog .mat-mdc-dialog-content {
+  flex: 1 1 auto;                 /* ✅ Permet au contenu de prendre toute la place restante */
+  overflow-y: auto;               /* Active le scroll vertical si nécessaire */
+  padding: 0;                     /* On laisse le mat-card gérer les marges */
+}
+
+/* --- Section du header et des actions (ne changent pas de taille) --- */
+.fajma-dialog .mat-mdc-dialog-title,
+.fajma-dialog .mat-mdc-dialog-actions {
+  flex-shrink: 0;                 /* Empêche le header et les actions de rétrécir */
+}
+
+
+/* --- Optimisation pour les écrans mobiles --- */
+@media (max-width: 600px) {
+  .fajma-dialog .mat-mdc-dialog-surface {
+    /* Sur mobile, la modale prend tout l'écran */
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0; /* Pas de coins arrondis en plein écran */
+  }
+}

@@ -9,6 +9,7 @@
           <ng-container matColumnDef="select">
             <th mat-header-cell *matHeaderCellDef>
               <mat-checkbox
+                (click)="$event.stopPropagation()"
                 (change)="onSelectAll()"
                 [checked]="isAllSelected"
                 [indeterminate]="isIndeterminate"
@@ -17,6 +18,7 @@
             </th>
             <td mat-cell *matCellDef="let provider">
               <mat-checkbox
+                (click)="$event.stopPropagation()"
                 (change)="toggleSelection(provider)"
                 [checked]="isSelected(provider)"
                 color="primary">
@@ -95,13 +97,13 @@
 
           <!-- Colonne Date de création -->
           <ng-container matColumnDef="created_at">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Créé le</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ getDateColumnLabel() }}</th>
             <td mat-cell *matCellDef="let provider">
-              <span class="creation-date">{{ formatDate(provider.created_at) }}</span>
+              <span class="creation-date">{{ formatDate(getDateValue(provider)) }}</span>
             </td>
           </ng-container>
 
-          <!-- Colonne Actions -->
+          <!-- Colonne Actions - MISE À JOUR CONTEXTUELLE -->
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Actions</th>
             <td mat-cell *matCellDef="let provider">
@@ -109,43 +111,64 @@
                 <mat-icon>more_vert</mat-icon>
               </button>
               <mat-menu #actionsMenu="matMenu" class="fajma-menu">
+                <!-- Actions communes -->
                 <button mat-menu-item (click)="onProviderAction('view', provider)">
                   <mat-icon>visibility</mat-icon>
                   <span>Voir détails</span>
                 </button>
-                <button mat-menu-item (click)="onProviderAction('edit', provider)" *ngIf="canEditProvider(provider)">
+                
+                <!-- Modification (sauf pour pending et archived) -->
+                <button mat-menu-item (click)="onProviderAction('edit', provider)" 
+                        *ngIf="canEditProvider(provider) && listContext !== 'archived'">
                   <mat-icon>edit</mat-icon>
                   <span>Modifier</span>
                 </button>
-                <mat-divider *ngIf="provider.status === 'pending'"></mat-divider>
-                <button mat-menu-item (click)="onProviderAction('approve', provider)" *ngIf="provider.status === 'pending'">
-                  <mat-icon>check_circle</mat-icon>
-                  <span>Approuver</span>
-                </button>
-                <button mat-menu-item (click)="onProviderAction('reject', provider)" *ngIf="provider.status === 'pending'">
-                  <mat-icon>cancel</mat-icon>
-                  <span>Rejeter</span>
-                </button>
-                <mat-divider *ngIf="provider.status === 'active' || provider.status === 'inactive'"></mat-divider>
-                <button mat-menu-item (click)="onProviderAction('deactivate', provider)" *ngIf="provider.status === 'active'">
-                  <mat-icon>pause</mat-icon>
-                  <span>Désactiver</span>
-                </button>
-                <button mat-menu-item (click)="onProviderAction('activate', provider)" *ngIf="provider.status === 'inactive'">
-                  <mat-icon>play_arrow</mat-icon>
-                  <span>Activer</span>
-                </button>
-                <mat-divider *ngIf="canDeleteProvider(provider)"></mat-divider>
-                <button mat-menu-item (click)="onProviderAction('delete', provider)" class="delete-action" *ngIf="canDeleteProvider(provider)">
-                  <mat-icon>delete</mat-icon>
-                  <span>Supprimer</span>
-                </button>
+
+                <!-- Actions pour actifs -->
+                <ng-container *ngIf="provider.status === 'active' && listContext === 'active'">
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onProviderAction('deactivate', provider)">
+                    <mat-icon>pause</mat-icon>
+                    <span>Désactiver</span>
+                  </button>
+                  <button mat-menu-item (click)="onProviderAction('delete', provider)">
+                    <mat-icon>archive</mat-icon>
+                    <span>Archiver</span>
+                  </button>
+                </ng-container>
+
+                <!-- Actions pour inactifs -->
+                <ng-container *ngIf="provider.status === 'inactive' && listContext === 'inactive'">
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onProviderAction('activate', provider)">
+                    <mat-icon>play_arrow</mat-icon>
+                    <span>Activer</span>
+                  </button>
+                  <button mat-menu-item (click)="onProviderAction('delete', provider)">
+                    <mat-icon>archive</mat-icon>
+                    <span>Archiver</span>
+                  </button>
+                </ng-container>
+
+                <!-- Actions pour archivés -->
+                <ng-container *ngIf="listContext === 'archived'">
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onProviderAction('restore', provider)">
+                    <mat-icon>restore</mat-icon>
+                    <span>Restaurer</span>
+                  </button>
+                  <button mat-menu-item (click)="onProviderAction('forceDelete', provider)" class="delete-action">
+                    <mat-icon>delete_forever</mat-icon>
+                    <span>Supprimer définitivement</span>
+                  </button>
+                </ng-container>
               </mat-menu>
             </td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="provider-row"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+              class="provider-row" [ngClass]="getRowClass(row)"></tr>
         </table>
       </div>
 
@@ -171,14 +194,21 @@
           </mat-checkbox>
         </div>
 
-        <!-- Carte Prestataire FAJMA -->
-        <div class="fajma-provider-card" [ngClass]="getProviderCardClass(provider)" (click)="onProviderAction('view', provider)">
-          
+        <!-- Carte Prestataire FAJMA avec classe contextuelle -->
+        <div class="fajma-provider-card" 
+             [ngClass]="getProviderCardClass(provider)" 
+             (click)="onProviderAction('view', provider)">
+
           <!-- Badge de statut en haut -->
           <div class="status-badge-container">
             <mat-chip class="status-badge" [ngClass]="'badge-' + provider.status">
               <mat-icon class="badge-icon">{{ getStatusIcon(provider.status) }}</mat-icon>
               {{ getStatusText(provider.status) }}
+            </mat-chip>
+            <!-- Badge contexte pour archives -->
+            <mat-chip *ngIf="listContext === 'archived'" class="context-badge archived-badge">
+              <mat-icon>archive</mat-icon>
+              Archivé
             </mat-chip>
           </div>
 
@@ -193,7 +223,7 @@
                 <mat-icon>{{ getTypeIcon(provider.provider_type) }}</mat-icon>
               </div>
             </div>
-            
+
             <div class="provider-info">
               <h3 class="provider-name">{{ provider.structure_name }}</h3>
               <p class="provider-type-label">{{ getTypeLabel(provider.provider_type) }}</p>
@@ -231,8 +261,8 @@
               <div class="metric-label">Revenus/mois</div>
             </div>
             <div class="metric-item">
-              <div class="metric-value">{{ formatShortDate(provider.created_at) }}</div>
-              <div class="metric-label">Créé le</div>
+              <div class="metric-value">{{ formatShortDate(getDateValue(provider)) }}</div>
+              <div class="metric-label">{{ getDateLabel() }}</div>
             </div>
           </div>
 
@@ -240,25 +270,11 @@
           <div class="provider-description" *ngIf="provider.description">
             <p>{{ truncateDescription(provider.description) }}</p>
           </div>
+          <!-- Actions rapides selon le contexte et statut -->
+          <div class="provider-actions" [ngClass]="'actions-' + provider.status + ' context-' + listContext">
 
-          <!-- Actions rapides selon le statut -->
-          <div class="provider-actions" [ngClass]="'actions-' + provider.status">
-            <!-- Actions pour prestataires en attente -->
-            <div class="pending-actions" *ngIf="provider.status === 'pending'">
-              <button mat-raised-button color="primary" class="action-btn approve-btn"
-                      (click)="quickApprove(provider); $event.stopPropagation()">
-                <mat-icon>check_circle</mat-icon>
-                <span>Approuver</span>
-              </button>
-              <button mat-raised-button color="warn" class="action-btn reject-btn"
-                      (click)="quickReject(provider); $event.stopPropagation()">
-                <mat-icon>cancel</mat-icon>
-                <span>Rejeter</span>
-              </button>
-            </div>
-
-            <!-- Actions pour prestataires actifs -->
-            <div class="active-actions" *ngIf="provider.status === 'active'">
+            <!-- Actions pour prestataires actifs (mode active) -->
+            <div class="active-actions" *ngIf="provider.status === 'active' && listContext === 'active'">
               <button mat-raised-button class="action-btn details-btn"
                       (click)="onProviderAction('view', provider); $event.stopPropagation()">
                 <mat-icon>visibility</mat-icon>
@@ -277,8 +293,8 @@
               </button>
             </div>
 
-            <!-- Actions pour prestataires inactifs -->
-            <div class="inactive-actions" *ngIf="provider.status === 'inactive'">
+            <!-- Actions pour prestataires inactifs (mode inactive) -->
+            <div class="inactive-actions" *ngIf="provider.status === 'inactive' && listContext === 'inactive'">
               <button mat-raised-button color="primary" class="action-btn activate-btn"
                       (click)="quickActivate(provider); $event.stopPropagation()">
                 <mat-icon>play_arrow</mat-icon>
@@ -289,45 +305,99 @@
                 <mat-icon>visibility</mat-icon>
                 <span>Détails</span>
               </button>
+              <button mat-raised-button color="warn" class="action-btn archive-btn"
+                      (click)="quickArchive(provider); $event.stopPropagation()">
+                <mat-icon>archive</mat-icon>
+                <span>Archiver</span>
+              </button>
+            </div>
+
+            <!-- Actions pour prestataires archivés (mode archived) -->
+            <div class="archived-actions" *ngIf="listContext === 'archived'">
+              <button mat-raised-button color="primary" class="action-btn restore-btn"
+                      (click)="quickRestore(provider); $event.stopPropagation()">
+                <mat-icon>restore</mat-icon>
+                <span>Restaurer</span>
+              </button>
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onProviderAction('view', provider); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+              <button mat-raised-button color="warn" class="action-btn force-delete-btn"
+                      (click)="quickForceDelete(provider); $event.stopPropagation()">
+                <mat-icon>delete_forever</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </div>
+
+            <!-- Actions génériques pour tous les autres cas -->
+            <div class="generic-actions" *ngIf="!isContextSpecificAction(provider)">
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onProviderAction('view', provider); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Voir détails</span>
+              </button>
             </div>
           </div>
 
-          <!-- Menu d'actions contextuelles -->
+          <!-- Menu d'actions contextuelles - MISE À JOUR -->
           <div class="provider-menu">
             <button mat-icon-button [matMenuTriggerFor]="providerMenu" class="menu-trigger" (click)="$event.stopPropagation()">
               <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #providerMenu="matMenu" class="fajma-menu">
+              <!-- Actions communes -->
               <button mat-menu-item (click)="onProviderAction('view', provider)">
                 <mat-icon>visibility</mat-icon>
                 <span>Voir détails</span>
               </button>
-              <button mat-menu-item (click)="onProviderAction('edit', provider)" *ngIf="canEditProvider(provider)">
+              
+              <!-- Modification (sauf pour archived) -->
+              <button mat-menu-item (click)="onProviderAction('edit', provider)" 
+                      *ngIf="canEditProvider(provider) && listContext !== 'archived'">
                 <mat-icon>edit</mat-icon>
                 <span>Modifier</span>
               </button>
-              <mat-divider></mat-divider>
-              <button mat-menu-item (click)="onProviderAction('approve', provider)" *ngIf="provider.status === 'pending'">
-                <mat-icon>check_circle</mat-icon>
-                <span>Approuver</span>
-              </button>
-              <button mat-menu-item (click)="onProviderAction('reject', provider)" *ngIf="provider.status === 'pending'">
-                <mat-icon>cancel</mat-icon>
-                <span>Rejeter</span>
-              </button>
-              <button mat-menu-item (click)="onProviderAction('deactivate', provider)" *ngIf="provider.status === 'active'">
-                <mat-icon>pause</mat-icon>
-                <span>Désactiver</span>
-              </button>
-              <button mat-menu-item (click)="onProviderAction('activate', provider)" *ngIf="provider.status === 'inactive'">
-                <mat-icon>play_arrow</mat-icon>
-                <span>Activer</span>
-              </button>
-              <mat-divider *ngIf="canDeleteProvider(provider)"></mat-divider>
-              <button mat-menu-item (click)="onProviderAction('delete', provider)" class="delete-action" *ngIf="canDeleteProvider(provider)">
-                <mat-icon>delete</mat-icon>
-                <span>Supprimer</span>
-              </button>
+
+              <!-- Actions pour actifs (mode active) -->
+              <ng-container *ngIf="provider.status === 'active' && listContext === 'active'">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onProviderAction('deactivate', provider)">
+                  <mat-icon>pause</mat-icon>
+                  <span>Désactiver</span>
+                </button>
+                <button mat-menu-item (click)="onProviderAction('delete', provider)">
+                  <mat-icon>archive</mat-icon>
+                  <span>Archiver</span>
+                </button>
+              </ng-container>
+
+              <!-- Actions pour inactifs (mode inactive) -->
+              <ng-container *ngIf="provider.status === 'inactive' && listContext === 'inactive'">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onProviderAction('activate', provider)">
+                  <mat-icon>play_arrow</mat-icon>
+                  <span>Activer</span>
+                </button>
+                <button mat-menu-item (click)="onProviderAction('delete', provider)">
+                  <mat-icon>archive</mat-icon>
+                  <span>Archiver</span>
+                </button>
+              </ng-container>
+
+              <!-- Actions pour archivés -->
+              <ng-container *ngIf="listContext === 'archived'">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onProviderAction('restore', provider)">
+                  <mat-icon>restore</mat-icon>
+                  <span>Restaurer</span>
+                </button>
+                <button mat-menu-item (click)="onProviderAction('forceDelete', provider)" class="delete-action">
+                  <mat-icon>delete_forever</mat-icon>
+                  <span>Supprimer définitivement</span>
+                </button>
+              </ng-container>
             </mat-menu>
           </div>
         </div>
@@ -335,32 +405,48 @@
     </div>
   </div>
 
-  <!-- État de chargement -->
+  <!-- État de chargement - MISE À JOUR CONTEXTUELLE -->
   <div class="loading-section" *ngIf="isLoading">
     <mat-card class="fajma-card loading-card">
       <mat-card-content class="fajma-card-content">
         <div class="loading-content">
           <mat-icon class="loading-icon">hourglass_empty</mat-icon>
-          <h3>Chargement des prestataires...</h3>
+          <h3>{{ getLoadingMessage() }}</h3>
           <p>Veuillez patienter pendant le chargement des données.</p>
         </div>
       </mat-card-content>
     </mat-card>
   </div>
 
-  <!-- État vide -->
+  <!-- État vide - MISE À JOUR CONTEXTUELLE -->
   <div class="empty-section" *ngIf="!isLoading && !hasProviders">
     <mat-card class="fajma-card empty-card">
       <mat-card-content class="fajma-card-content">
         <div class="empty-content">
-          <mat-icon class="empty-icon">business_center</mat-icon>
-          <h3>Aucun prestataire trouvé</h3>
-          <p>Il n'y a aucun prestataire correspondant à vos critères de recherche.<br>
-          Essayez de modifier vos filtres ou d'ajouter un nouveau prestataire.</p>
-          <button mat-raised-button color="primary" class="fajma-btn-primary add-provider-empty">
+          <mat-icon class="empty-icon" [ngClass]="getEmptyIconClass()">{{ getEmptyIcon() }}</mat-icon>
+          <h3>{{ getEmptyTitle() }}</h3>
+          <p>{{ getEmptyMessage() }}</p>
+          
+          <!-- Bouton d'action selon le contexte -->
+          <button mat-raised-button color="primary" 
+                  class="fajma-btn-primary add-provider-empty" 
+                  *ngIf="listContext === 'active'"
+                  (click)="onAddProvider()">
             <mat-icon>add_business</mat-icon>
             Ajouter un prestataire
           </button>
+          
+          <!-- Boutons de navigation pour les autres contextes -->
+          <div class="empty-navigation" *ngIf="listContext !== 'active'">
+            <button mat-raised-button color="primary" (click)="navigateToActive()">
+              <mat-icon>arrow_back</mat-icon>
+              Voir les prestataires actifs
+            </button>
+            <button mat-stroked-button *ngIf="listContext === 'archived'" (click)="navigateToInactive()">
+              <mat-icon>pause</mat-icon>
+              Voir les inactifs
+            </button>
+          </div>
         </div>
       </mat-card-content>
     </mat-card>

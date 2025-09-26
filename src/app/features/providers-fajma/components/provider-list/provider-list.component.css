@@ -32,6 +32,8 @@
   cursor: pointer;
 }
 
+
+
 .provider-row:hover {
   background: var(--fajma-gray-50);
   transform: translateX(2px);
@@ -298,13 +300,10 @@
   transform: scaleX(1);
 }
 
-/* Types de prestataires */
-.fajma-provider-card.health-provider {
-  border-left: 4px solid var(--fajma-primary);
-}
+
 
 .fajma-provider-card.financial-provider {
-  border-left: 4px solid #2196F3;
+  /* border-left: 4px solid #2196F3; */
   background: linear-gradient(135deg, rgba(33, 150, 243, 0.02) 0%, var(--fajma-white) 100%);
 }
 
@@ -318,14 +317,14 @@
 
 /* États des cartes */
 .fajma-provider-card.pending {
-  border-left-color: #FF9800;
+  /* border-left-color: #FF9800; */
   background: linear-gradient(135deg, rgba(255, 152, 0, 0.02) 0%, var(--fajma-white) 100%);
 }
 
 .fajma-provider-card.inactive {
   filter: grayscale(20%);
   opacity: 0.8;
-  border-left-color: var(--fajma-gray-400);
+  /* border-left-color: var(--fajma-gray-400); */
 }
 
 /* Badge de statut en haut */
@@ -591,10 +590,20 @@
 
 .pending-actions,
 .active-actions,
+.archived-actions,
 .inactive-actions {
   display: flex;
   gap: var(--fajma-spacing-sm);
   flex-wrap: wrap;
+}
+
+
+.archived-actions {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .action-btn {
@@ -801,6 +810,7 @@
 
   .pending-actions,
   .active-actions,
+  .archived-actions,
   .inactive-actions {
     flex-direction: column;
   }
@@ -1179,13 +1189,13 @@
   .fajma-provider-card {
     border: 2px solid var(--fajma-gray-800);
   }
-  
+
   .status-badge,
   .type-chip,
   .status-chip {
     border-width: 2px;
   }
-  
+
   .action-btn {
     border: 2px solid currentColor;
   }
@@ -1358,7 +1368,7 @@
   .fajma-provider-card:hover {
     transform: translateY(-4px) scale(1.01);
   }
-  
+
   .provider-container.selected .fajma-provider-card {
     transform: translateY(-2px);
   }
@@ -1433,9 +1443,9 @@
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, 
-    transparent 30%, 
-    rgba(102, 187, 106, 0.1) 50%, 
+  background: linear-gradient(45deg,
+    transparent 30%,
+    rgba(102, 187, 106, 0.1) 50%,
     transparent 70%);
   background-size: 200% 200%;
   animation: shimmer 3s ease-in-out infinite;
@@ -1450,9 +1460,9 @@
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, 
-    transparent 30%, 
-    rgba(33, 150, 243, 0.1) 50%, 
+  background: linear-gradient(45deg,
+    transparent 30%,
+    rgba(33, 150, 243, 0.1) 50%,
     transparent 70%);
   background-size: 200% 200%;
   animation: shimmer 3s ease-in-out infinite;
@@ -1483,18 +1493,18 @@
   .fajma-provider-card {
     border: 2px solid var(--fajma-gray-800) !important;
   }
-  
+
   .fajma-provider-card:hover {
     border-color: var(--fajma-primary) !important;
     border-width: 3px !important;
   }
-  
+
   .provider-container.selected .fajma-provider-card {
     border: 3px solid var(--fajma-primary) !important;
     outline: 2px solid var(--fajma-gray-800) !important;
     outline-offset: 2px !important;
   }
-  
+
   .action-btn {
     border: 2px solid currentColor !important;
   }
@@ -1509,11 +1519,11 @@
     animation: none !important;
     transition: none !important;
   }
-  
+
   .fajma-provider-card:hover {
     transform: none !important;
   }
-  
+
   .provider-row:hover {
     transform: none !important;
   }
@@ -1527,19 +1537,19 @@
     border: 1px solid var(--fajma-gray-300) !important;
     margin-bottom: var(--fajma-spacing-md) !important;
   }
-  
+
   .provider-selection,
   .provider-menu,
   .provider-actions,
   .action-menu-btn {
     display: none !important;
   }
-  
+
   .providers-grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: var(--fajma-spacing-md) !important;
   }
-  
+
   .provider-row {
     break-inside: avoid !important;
   }
@@ -1695,4 +1705,74 @@
   --fajma-animation-duration-normal: 0.3s;
   --fajma-animation-duration-slow: 0.5s;
   --fajma-animation-easing: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+
+/* === TABLE: colonne sélection — compat MDC === */
+.providers-table th.mat-mdc-header-cell:first-child,
+.providers-table td.mat-mdc-cell:first-child {
+  width: 52px;
+  min-width: 52px;
+  max-width: 52px;
+  text-align: center;
+  padding: 0 8px;
+}
+.providers-table .mat-mdc-checkbox,
+.providers-table .mat-mdc-checkbox .mdc-checkbox {
+  margin: 0;
+}
+.providers-table .mat-mdc-checkbox .mdc-checkbox__background {
+  width: 18px;
+  height: 18px;
+}
+
+/* === CARDS: empêcher toute superposition des contrôles de coin === */
+.provider-container { position: relative; }
+
+/* Checkbox de sélection (coin haut-gauche) */
+.provider-selection {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 30;
+  background: rgba(255,255,255,0.95);
+  border-radius: 16px;
+  padding: 2px;
+  box-shadow: var(--fajma-shadow-light);
+}
+
+/* Menu ••• (coin haut-droit) */
+.provider-menu {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 40;            /* au-dessus du badge si chevauchement */
+}
+
+/* Badge de statut : décalé sous le menu pour éviter l’empilement */
+.status-badge-container {
+  position: absolute;
+  top: 56px;              /* (menu 10px + bouton ~32px + marge) */
+  right: 12px;
+  z-index: 20;            /* sous le menu, au-dessus de la carte */
+}
+
+/* L’en-tête de carte garde un “ciel dégagé” pour les overlays */
+.fajma-provider-card {
+  padding-top: 56px;      /* réserve l’espace pour selection/menu/badge */
+}
+
+/* Bouton menu : pastille discrète */
+.menu-trigger {
+  background: rgba(255,255,255,0.95) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--fajma-shadow-light) !important;
+}
+
+/* === Responsive: rapprocher un peu en écrans étroits === */
+@media (max-width: 600px) {
+  .provider-selection { top: 8px; left: 8px; }
+  .provider-menu      { top: 8px; right: 8px; }
+  .status-badge-container { top: 44px; right: 8px; }
+  .fajma-provider-card { padding-top: 54px; }
 }

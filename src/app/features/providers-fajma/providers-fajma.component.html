@@ -4,14 +4,24 @@
   <div class="page-header">
     <div class="header-content">
       <div class="header-text">
-        <h1 class="page-title">Gestion des Prestataires</h1>
-        <p class="page-subtitle">Gérez et validez les prestataires de santé et services financiers</p>
+        <h1 class="page-title">{{ pageTitle }}</h1>
+        <p class="page-subtitle">{{ pageSubtitle }}</p>
       </div>
       <div class="header-actions">
-        <button mat-raised-button color="primary" class="add-provider-btn" (click)="addProvider()">
+        <!-- Bouton Nouveau Prestataire (uniquement en mode active) -->
+        <button mat-raised-button color="primary" class="add-provider-btn" 
+                (click)="addProvider()" *ngIf="mode === 'active'">
           <mat-icon>add_business</mat-icon>
           Nouveau Prestataire
         </button>
+        
+        <!-- Bouton Retour pour les autres modes -->
+        <button mat-raised-button class="back-btn" 
+                (click)="router.navigate(['/providers'])" *ngIf="mode !== 'active'">
+          <mat-icon>arrow_back</mat-icon>
+          Retour aux actifs
+        </button>
+        
         <button mat-raised-button (click)="refreshData()" [disabled]="isLoading" class="refresh-btn">
           <mat-icon>refresh</mat-icon>
           Actualiser
@@ -20,8 +30,8 @@
     </div>
   </div>
 
-  <!-- Cartes Statistiques -->
-  <div class="stats-section">
+  <!-- Cartes Statistiques - AFFICHÉES UNIQUEMENT EN MODE ACTIVE -->
+  <div class="stats-section" *ngIf="mode === 'active'">
     <div class="stats-grid">
       <mat-card class="stat-card">
         <mat-card-content>
@@ -69,21 +79,21 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="stat-card stat-warning">
+      <mat-card class="stat-card stat-secondary">
         <mat-card-content>
           <div class="stat-header">
             <div class="stat-info">
-              <h3 class="stat-value">{{ providerStats.pending }}</h3>
-              <p class="stat-title">En Attente de Validation</p>
+              <h3 class="stat-value">{{ providerStats.inactive }}</h3>
+              <p class="stat-title">Prestataires Inactifs</p>
             </div>
             <div class="stat-icon-container">
-              <mat-icon class="stat-icon">hourglass_empty</mat-icon>
+              <mat-icon class="stat-icon">pause</mat-icon>
             </div>
           </div>
           <div class="stat-footer">
-            <div class="action-link" (click)="navigateToValidation()">
+            <div class="action-link" (click)="getInactive()">
               <mat-icon class="action-icon">arrow_forward</mat-icon>
-              <span>Valider maintenant</span>
+              <span>Voir les inactifs</span>
             </div>
           </div>
         </mat-card-content>
@@ -111,25 +121,6 @@
     </div>
   </div>
 
-  <!-- Alertes Prestataires en Attente -->
-  <div class="alerts-section" *ngIf="providerStats.pending > 0">
-    <mat-card class="alert-card">
-      <mat-card-content>
-        <div class="alert-content alert-warning">
-          <mat-icon class="alert-icon">schedule</mat-icon>
-          <div class="alert-text">
-            <strong>{{ providerStats.pending }} prestataire(s) en attente de validation</strong>
-            <p>Ces demandes nécessitent votre attention</p>
-          </div>
-          <button mat-raised-button color="accent" class="alert-action" (click)="navigateToValidation()">
-            <mat-icon>visibility</mat-icon>
-            Voir les demandes
-          </button>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
   <!-- Barre d'Outils -->
   <mat-card class="toolbar-card">
     <mat-card-content>
@@ -147,25 +138,48 @@
           </form>
         </div>
 
-        <!-- Actions de groupe -->
+        <!-- Actions de groupe - ADAPTÉES SELON LE MODE -->
         <div class="bulk-actions" *ngIf="selectedProviders.length > 0">
           <div class="bulk-actions-info">
             <mat-icon class="bulk-icon">checklist</mat-icon>
             <span class="selected-count">{{ selectedProviders.length }} sélectionné(s)</span>
           </div>
           <div class="bulk-actions-buttons">
-            <button mat-raised-button color="primary" (click)="bulkApprove()">
-              <mat-icon>check_circle</mat-icon>
-              Approuver
-            </button>
-            <button mat-raised-button color="accent" (click)="bulkReject()">
-              <mat-icon>cancel</mat-icon>
-              Rejeter
-            </button>
-            <button mat-raised-button color="warn" (click)="bulkDeactivate()">
-              <mat-icon>pause</mat-icon>
-              Désactiver
-            </button>
+            <!-- Actions pour mode ACTIVE -->
+            <ng-container *ngIf="mode === 'active'">
+              <button mat-raised-button color="warn" (click)="bulkDeactivate()">
+                <mat-icon>pause</mat-icon>
+                Désactiver
+              </button>
+              <button mat-raised-button color="accent" (click)="bulkArchive()">
+                <mat-icon>archive</mat-icon>
+                Archiver
+              </button>
+            </ng-container>
+
+            <!-- Actions pour mode INACTIVE -->
+            <ng-container *ngIf="mode === 'inactive'">
+              <button mat-raised-button color="primary" (click)="bulkActivate()">
+                <mat-icon>play_arrow</mat-icon>
+                Activer
+              </button>
+              <button mat-raised-button color="accent" (click)="bulkArchive()">
+                <mat-icon>archive</mat-icon>
+                Archiver
+              </button>
+            </ng-container>
+
+            <!-- Actions pour mode ARCHIVED -->
+            <ng-container *ngIf="mode === 'archived'">
+              <button mat-raised-button color="primary" (click)="bulkRestore()">
+                <mat-icon>restore</mat-icon>
+                Restaurer
+              </button>
+              <button mat-raised-button color="warn" (click)="bulkForceDelete()">
+                <mat-icon>delete_forever</mat-icon>
+                Supprimer définitivement
+              </button>
+            </ng-container>
           </div>
         </div>
 
@@ -219,7 +233,8 @@
               </mat-select>
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
+            <!-- Filtre de statut adapté selon le mode -->
+            <mat-form-field appearance="outline" *ngIf="mode === 'active'">
               <mat-label>Statut</mat-label>
               <mat-select formControlName="status">
                 <mat-option value="all">Tous les statuts</mat-option>
@@ -231,14 +246,8 @@
                 </mat-option>
                 <mat-option value="inactive">
                   <div class="select-option">
-                    <mat-icon>cancel</mat-icon>
+                    <mat-icon>pause</mat-icon>
                     <span>Inactif</span>
-                  </div>
-                </mat-option>
-                <mat-option value="pending">
-                  <div class="select-option">
-                    <mat-icon>hourglass_empty</mat-icon>
-                    <span>En attente</span>
                   </div>
                 </mat-option>
               </mat-select>
@@ -246,27 +255,27 @@
 
             <mat-form-field appearance="outline">
               <mat-label>Commission minimum</mat-label>
-              <input matInput type="number" formControlName="commissionMin" 
+              <input matInput type="number" formControlName="commissionMin"
                      placeholder="0" step="0.1">
               <span matSuffix>%</span>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Commission maximum</mat-label>
-              <input matInput type="number" formControlName="commissionMax" 
+              <input matInput type="number" formControlName="commissionMax"
                      placeholder="100" step="0.1">
               <span matSuffix>%</span>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Créé depuis le</mat-label>
+              <mat-label>{{ getDateFilterLabel('from') }}</mat-label>
               <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
               <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
               <mat-datepicker #fromPicker></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Créé jusqu'au</mat-label>
+              <mat-label>{{ getDateFilterLabel('to') }}</mat-label>
               <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
               <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
               <mat-datepicker #toPicker></mat-datepicker>
@@ -291,26 +300,45 @@
   <!-- Actions Rapides -->
   <div class="quick-actions-section">
     <mat-card class="quick-actions-card">
-      <mat-card-header>
-        <mat-card-title>Actions Rapides</mat-card-title>
-      </mat-card-header>
       <mat-card-content>
         <div class="quick-actions-grid">
-          <button mat-raised-button class="quick-action-btn" (click)="navigateToValidation()">
-            <mat-icon>how_to_reg</mat-icon>
-            Valider Prestataires
-          </button>
+          <!-- Mode ACTIVE -->
+          <ng-container *ngIf="mode === 'active'">
+            <button mat-raised-button class="quick-action-btn" (click)="getInactive()">
+              <mat-icon>pause</mat-icon>
+              Prestataires Inactifs
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getTrashed()">
+              <mat-icon>archive</mat-icon>
+              Prestataires Archivés
+            </button>
+          </ng-container>
 
-          <button mat-raised-button class="quick-action-btn" (click)="addProvider()">
-            <mat-icon>add_business</mat-icon>
-            Ajouter Prestataire
-          </button>
+          <!-- Mode INACTIVE -->
+          <ng-container *ngIf="mode === 'inactive'">
+            <button mat-raised-button class="quick-action-btn" (click)="router.navigate(['/providers'])">
+              <mat-icon>check_circle</mat-icon>
+              Prestataires Actifs
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getTrashed()">
+              <mat-icon>archive</mat-icon>
+              Prestataires Archivés
+            </button>
+          </ng-container>
 
-          <button mat-raised-button class="quick-action-btn" (click)="navigateToStats()">
-            <mat-icon>assessment</mat-icon>
-            Voir Statistiques
-          </button>
+          <!-- Mode ARCHIVED -->
+          <ng-container *ngIf="mode === 'archived'">
+            <button mat-raised-button class="quick-action-btn" (click)="router.navigate(['/providers'])">
+              <mat-icon>check_circle</mat-icon>
+              Prestataires Actifs
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getInactive()">
+              <mat-icon>pause</mat-icon>
+              Prestataires Inactifs
+            </button>
+          </ng-container>
 
+          <!-- Action commune -->
           <button mat-raised-button class="quick-action-btn" (click)="exportProviders()">
             <mat-icon>file_download</mat-icon>
             Exporter Données
@@ -327,6 +355,7 @@
     [viewMode]="viewMode"
     [isLoading]="isLoading"
     [userRole]="currentUserRole"
+    [listContext]="mode"
     (providerAction)="onProviderAction($event)"
     (selectionChange)="onSelectionChange($event)"
     (selectAll)="onSelectAll()">
