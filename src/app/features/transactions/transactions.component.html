@@ -1,1 +1,416 @@
-<p>transactions works!</p>
+<!-- src/app/features/transactions/transactions.component.html -->
+<div class="transactions-container" [class.loading]="isLoading">
+
+  <!-- Barre de progression pour les opérations -->
+  <mat-progress-bar
+    *ngIf="isLoading"
+    mode="indeterminate"
+    class="global-progress-bar">
+  </mat-progress-bar>
+
+  <!-- En-tête de Page style Dashboard -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="page-title">
+          <!-- ✅ TITRE DYNAMIQUE -->
+          <span *ngIf="!isArchiveView">Gestion des Transactions</span>
+          <span *ngIf="isArchiveView">Transactions Archivées</span>
+          <span class="transaction-count" *ngIf="totalTransactions > 0">({{ totalTransactions }})</span>
+        </h1>
+        <p class="page-subtitle">
+          Gérez efficacement les transactions de votre plateforme Fajma
+          <span *ngIf="paginationInfo.from && paginationInfo.to" class="pagination-info">
+            - Affichage de {{ paginationInfo.from }} à {{ paginationInfo.to }}
+          </span>
+        </p>
+      </div>
+      <div class="header-actions">
+        <!-- ✅ BOUTON RETOUR -->
+        <button
+          *ngIf="isArchiveView"
+          mat-raised-button
+          color="primary"
+          (click)="toggleArchiveView()"
+          [disabled]="isLoading">
+          <mat-icon>arrow_back</mat-icon>
+          Retour à la liste
+        </button>
+        <!-- <button
+          *ngIf="!isArchiveView"
+          mat-raised-button
+          color="primary"
+          class="fajma-btn-primary add-transaction-btn"
+          (click)="newDeposit()"
+          [disabled]="!canManageTransactions || isLoading"
+          matTooltip="Effectuer un nouveau dépôt (Ctrl+N)">
+          <mat-icon>add_circle</mat-icon>
+          Nouveau Dépôt
+        </button> -->
+        <!-- ✅ BOUTON ARCHIVES -->
+        <button
+            *ngIf="isAdmin && !isArchiveView"
+            mat-raised-button
+            (click)="toggleArchiveView()"
+            matTooltip="Voir les transactions archivées">
+            <mat-icon>archive</mat-icon>
+            Listes des Archives
+          </button>
+          <!-- ✅ BOUTON raffraichir -->
+        <button
+          mat-raised-button
+          (click)="refreshData()"
+          [disabled]="isLoading"
+          class="refresh-btn"
+          matTooltip="Actualiser les données (Ctrl+R)">
+          <mat-icon [class.spinning]="isLoading">refresh</mat-icon>
+          Actualiser
+        </button>
+        <!-- Bouton Debug (dev uniquement) -->
+        <!-- <button
+          *ngIf="!sessionInfo?.environment || sessionInfo?.environment === 'development'"
+          mat-icon-button
+          (click)="debugTransactions()"
+          matTooltip="Informations de debug">
+          <mat-icon>bug_report</mat-icon>
+        </button> -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques Rapides (cachées en mode archive) -->
+  <div class="stats-section" *ngIf="!isArchiveView">
+    <div class="stats-grid">
+      <!-- Total Transactions -->
+      <mat-card class="fajma-card stat-card" (click)="filterByStatus('Tous')">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ transactionStats.total | number }}</h3>
+              <p class="stat-title">Total Transactions</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">receipt_long</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-details">
+              <span class="stat-detail amount">
+                <mat-icon class="detail-icon">payments</mat-icon>
+                {{ formatCurrency(transactionStats.totalAmount) }}
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Dépôts ce mois -->
+      <mat-card class="fajma-card stat-card stat-success" (click)="filterByType('deposit')">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ transactionStats.deposits | number }}</h3>
+              <p class="stat-title">Dépôts ce mois</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">arrow_downward</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-change positive">
+              <mat-icon class="change-icon">trending_up</mat-icon>
+              <span class="change-text">{{ formatCurrency(transactionStats.depositsAmount) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Paiements ce mois -->
+      <mat-card class="fajma-card stat-card stat-info" (click)="filterByType('payment')">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ transactionStats.payments | number }}</h3>
+              <p class="stat-title">Paiements ce mois</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">arrow_upward</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-change negative">
+              <mat-icon class="change-icon">trending_down</mat-icon>
+              <span class="change-text">{{ formatCurrency(transactionStats.paymentsAmount) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- En attente -->
+      <mat-card class="fajma-card stat-card stat-warning" (click)="filterByStatus('En attente')">
+        <mat-card-content class="fajma-card-content">
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ transactionStats.pending | number }}</h3>
+              <p class="stat-title">Transactions en attente</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">hourglass_empty</mat-icon>
+            </div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-change warning">
+              <mat-icon class="change-icon">schedule</mat-icon>
+              <span class="change-text">{{ formatCurrency(transactionStats.pendingAmount) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Barre d'Outils style Dashboard -->
+  <mat-card class="fajma-card toolbar-card">
+    <mat-card-content class="fajma-card-content">
+      <div class="toolbar-content">
+
+        <!-- Section Recherche -->
+        <div class="search-section">
+          <form [formGroup]="searchForm" class="search-form">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher une transaction...</mat-label>
+              <input
+                matInput
+                formControlName="searchTerm"
+                placeholder="Référence, description, montant"
+                autocomplete="off"
+                matTooltip="Recherche rapide (Ctrl+F)">
+              <mat-icon matSuffix>search</mat-icon>
+              <mat-hint *ngIf="currentParams.search">
+                Recherche active : "{{ currentParams.search }}"
+              </mat-hint>
+            </mat-form-field>
+          </form>
+        </div>
+
+        <!-- Actions de groupe -->
+        <div class="bulk-actions" *ngIf="hasSelection">
+          <div class="bulk-actions-info">
+            <mat-icon class="bulk-icon">checklist</mat-icon>
+            <span class="selected-count">{{ selectedTransactions.length }} sélectionné(s)</span>
+          </div>
+          <div class="bulk-actions-buttons">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="bulkExport()"
+              [disabled]="!canManageTransactions || isLoading"
+              matTooltip="Exporter les transactions sélectionnées">
+              <mat-icon>file_download</mat-icon>
+              Exporter
+            </button>
+          </div>
+        </div>
+
+        <!-- Outils de vue -->
+        <div class="view-tools">
+          <button
+            mat-raised-button
+            [color]="showFilters ? 'primary' : ''"
+            (click)="toggleFilters()"
+            matTooltip="Afficher/masquer les filtres avancés">
+            <mat-icon>filter_list</mat-icon>
+            Filtres
+            <span *ngIf="activeFiltersCount > 0" class="filter-badge">{{ activeFiltersCount }}</span>
+          </button>
+
+          <button
+            mat-raised-button
+            [color]="viewMode === 'cards' ? 'primary' : ''"
+            (click)="toggleViewMode()"
+            matTooltip="Changer de vue (tableau/cartes)">
+            <mat-icon>{{ viewMode === 'table' ? 'view_module' : 'view_list' }}</mat-icon>
+            {{ viewMode === 'table' ? 'Cartes' : 'Tableau' }}
+          </button>
+
+          <button
+            mat-raised-button
+            (click)="exportTransactions()"
+            [disabled]="isLoading || !hasTransactions"
+            matTooltip="Exporter la liste des transactions (Ctrl+E)">
+            <mat-icon>file_download</mat-icon>
+            Exporter
+          </button>
+        
+        </div>
+      </div>
+
+      <!-- Filtres Avancés style Dashboard -->
+      <div class="filters-section" *ngIf="showFilters">
+        <div class="filters-header">
+          <h4>
+            Filtres Avancés
+            <span class="active-filters-count" *ngIf="activeFiltersCount > 0">
+              ({{ activeFiltersCount }} actifs)
+            </span>
+          </h4>
+          <button mat-icon-button (click)="toggleFilters()" matTooltip="Fermer">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <form [formGroup]="filterForm" class="filters-form">
+          <div class="filters-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let status of statusOptions" [value]="status">
+                  <span>{{ status }}</span>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Type</mat-label>
+              <mat-select formControlName="type">
+                <mat-option *ngFor="let type of typeOptions" [value]="type">
+                  <span>{{ type | titlecase }}</span>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Date début</mat-label>
+              <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+              <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+              <mat-datepicker #fromPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Date fin</mat-label>
+              <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+              <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+              <mat-datepicker #toPicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Montant minimum</mat-label>
+              <input matInput type="number" formControlName="amountMin" placeholder="0">
+              <span matPrefix>FCFA&nbsp;</span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Montant maximum</mat-label>
+              <input matInput type="number" formControlName="amountMax" placeholder="0">
+              <span matPrefix>FCFA&nbsp;</span>
+            </mat-form-field>
+          </div>
+
+          <div class="filter-actions">
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              class="fajma-btn-primary"
+              (click)="loadTransactions(true)"
+              [disabled]="isLoading">
+              <mat-icon>search</mat-icon>
+              Appliquer les filtres
+            </button>
+            <button
+              mat-raised-button
+              type="button"
+              (click)="clearFilters()"
+              [disabled]="isLoading">
+              <mat-icon>clear</mat-icon>
+              Effacer tout
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Message d'état vide -->
+  <div class="empty-state" *ngIf="!isLoading && !hasTransactions">
+    <mat-card class="fajma-card empty-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="empty-content">
+          <mat-icon class="empty-icon">{{ isArchiveView ? 'archive' : 'receipt_long' }}</mat-icon>
+          <h3>{{ isArchiveView ? 'Aucune archive' : 'Aucune transaction trouvée' }}</h3>
+          <p *ngIf="!isArchiveView && activeFiltersCount > 0">
+            Aucune transaction ne correspond à vos critères de recherche.
+            <br>Essayez de modifier ou d'effacer les filtres.
+          </p>
+          <p *ngIf="!isArchiveView && activeFiltersCount === 0">
+            Il n'y a pas encore de transactions dans le système.
+            <br>Commencez par effectuer votre première transaction.
+          </p>
+          <p *ngIf="isArchiveView">Il n'y a aucune transaction dans les archives.</p>
+          <div class="empty-actions">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="newDeposit()"
+              *ngIf="!isArchiveView && canManageTransactions && activeFiltersCount === 0">
+              <mat-icon>add_circle</mat-icon>
+              Effectuer un dépôt
+            </button>
+            <button
+              mat-raised-button
+              (click)="clearFilters()"
+              *ngIf="!isArchiveView && activeFiltersCount > 0">
+              <mat-icon>clear</mat-icon>
+              Effacer les filtres
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+<!-- Composant Transaction List -->
+<!-- ✅ MISE À JOUR : Passer l'état `isArchiveView` au composant enfant -->
+<app-transaction-list
+  *ngIf="hasTransactions"
+  [transactions]="filteredTransactions"
+  [selectedTransactions]="selectedTransactions"
+  [viewMode]="viewMode"
+  [isLoading]="isLoading"
+  [isAdmin]="isAdmin"
+  [isArchiveView]="isArchiveView"
+  (transactionAction)="onTransactionAction($event)"
+  (selectionChange)="onSelectionChange($event)"
+  (selectAll)="onSelectAll()">
+</app-transaction-list>
+
+  <!-- Informations de session (dev uniquement) -->
+  <!-- <div class="session-info" *ngIf="sessionInfo?.environment === 'development'">
+    <mat-card class="fajma-card debug-card">
+      <mat-card-content class="fajma-card-content">
+        <details>
+          <summary>🔧 Informations de Debug</summary>
+          <div class="debug-content">
+            <p><strong>Environment:</strong> {{ sessionInfo.environment }}</p>
+            <p><strong>API URL:</strong> {{ sessionInfo.apiUrl }}</p>
+            <p><strong>Current User:</strong> {{ currentUser?.email }}</p>
+            <p><strong>Permissions:</strong> Admin: {{ isAdmin }}, Manage: {{ canManageTransactions }}</p>
+            <p><strong>Current Params:</strong> {{ currentParams | json }}</p>
+            <p><strong>Selected Transactions:</strong> {{ selectedTransactions.length }}</p>
+            <p><strong>Mode Archive:</strong> {{ isArchiveView }}</p>
+          </div>
+        </details>
+      </mat-card-content>
+    </mat-card>
+  </div> -->
+
+</div>
+
+<!-- Overlay de chargement global -->
+<div class="loading-overlay" *ngIf="isLoading">
+  <div class="loading-content">
+    <mat-progress-spinner diameter="50" color="primary"></mat-progress-spinner>
+    <p class="loading-text">Chargement en cours...</p>
+  </div>
+</div>
+

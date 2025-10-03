@@ -3,7 +3,7 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpHeaders, HttpParams, HttpErrorResponse } from '@angular/common/http';
-import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
+import { Observable, BehaviorSubject, throwError } from 'rxjs';
 import { map, tap, catchError, finalize } from 'rxjs/operators';
 import { User, UserFilter, UserStats } from '../../../core/models/user';
 import { environment } from '../../../../environments/environment';
@@ -66,6 +66,46 @@ export interface ArchivedUsersResponse {
   last_page: number;
 }
 
+// ✅ NOUVELLES INTERFACES pour les utilisateurs anonymisés
+export interface AnonymizedUser extends User {
+  transactions_count?: number;
+  cards_count?: number;
+}
+
+export interface AnonymizedUsersResponse {
+  message: string;
+  data: {
+    data: AnonymizedUser[];
+    total: number;
+    current_page: number;
+    per_page: number;
+    last_page: number;
+  };
+}
+
+export interface AnonymizedUserDetailsResponse {
+  message: string;
+  data: {
+    user: AnonymizedUser;
+    statistics: {
+      total_transactions: number;
+      total_amount: number;
+      total_cards: number;
+      first_transaction: string | null;
+      last_transaction: string | null;
+    };
+    transactions: any[];
+    cards: any[];
+    logs: any[];
+  };
+}
+
+export interface ForceDeleteResponse {
+  message: string;
+  action?: 'anonymized' | 'deleted';
+  user_details?: any;
+}
+
 // ========================
 // INTERFACES DE REQUÊTE
 // ========================
@@ -111,7 +151,7 @@ export interface ChangePasswordRequest {
 export interface ResetPasswordRequest {
   password: string;
   password_confirmation: string;
-  current_password?: string; // Requis si l'utilisateur change son propre mot de passe
+  current_password?: string;
 }
 
 export interface ChangeRoleRequest {
@@ -149,6 +189,7 @@ export class UserService {
   private selectedUserSubject = new BehaviorSubject<User | null>(null);
   private userStatsSubject = new BehaviorSubject<UserStats | null>(null);
   private archivedUsersSubject = new BehaviorSubject<User[]>([]);
+  private anonymizedUsersSubject = new BehaviorSubject<AnonymizedUser[]>([]);
 
   // Observables publics
   public users$ = this.usersSubject.asObservable();
@@ -156,6 +197,7 @@ export class UserService {
   public selectedUser$ = this.selectedUserSubject.asObservable();
   public userStats$ = this.userStatsSubject.asObservable();
   public archivedUsers$ = this.archivedUsersSubject.asObservable();
+  public anonymizedUsers$ = this.anonymizedUsersSubject.asObservable();
 
   // ========================
   // CONSTRUCTEUR
@@ -178,9 +220,6 @@ export class UserService {
   // MÉTHODES CRUD PRINCIPALES
   // ========================
 
-  /**
-   * Récupérer la liste des utilisateurs avec pagination et filtres
-   */
   getUsers(params: UserListParams = {}): Observable<PaginatedUsersResponse> {
     this.setLoading(true);
 
@@ -211,9 +250,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Récupérer un utilisateur spécifique par ID
-   */
   getUserById(id: number): Observable<User> {
     this.setLoading(true);
 
@@ -236,9 +272,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Mettre à jour un utilisateur (Admin uniquement)
-   */
   updateUser(id: number, userData: UpdateUserRequest): Observable<User> {
     this.setLoading(true);
 
@@ -264,9 +297,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Activer/Désactiver un utilisateur
-   */
   toggleUserStatus(id: number): Observable<User> {
     this.setLoading(true);
 
@@ -290,9 +320,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Changer le rôle d'un utilisateur
-   */
   changeUserRole(id: number, roleData: ChangeRoleRequest): Observable<User> {
     this.setLoading(true);
 
@@ -316,9 +343,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Réinitialiser le mot de passe d'un utilisateur
-   */
   resetUserPassword(id: number, passwordData: ResetPasswordRequest): Observable<PasswordResetResponse> {
     this.setLoading(true);
 
@@ -326,7 +350,7 @@ export class UserService {
       console.log('🔑 Réinitialisation mot de passe utilisateur ID:', id);
     }
 
-    return this.http.patch<PasswordResetResponse>(`${this.API_BASE_URL}/${id}/reset-password`, passwordData, {
+    return this.http.post<PasswordResetResponse>(`${this.API_BASE_URL}/${id}/reset-password`, passwordData, {
       headers: this.getAuthHeaders()
     }).pipe(
       tap(response => {
@@ -338,10 +362,7 @@ export class UserService {
       finalize(() => this.setLoading(false))
     );
   }
-
-  /**
-   * Archiver un utilisateur (Soft Delete)
-   */
+//Archiver un utilisateur
   deleteUser(id: number): Observable<any> {
     this.setLoading(true);
 
@@ -363,13 +384,42 @@ export class UserService {
     );
   }
 
+  // ✅ NOUVELLE MÉTHODE: Suppression définitive avec raison optionnelle
+  forceDeleteUser(id: number, reason?: string): Observable<ForceDeleteResponse> {
+    this.setLoading(true);
+
+    if (environment.debug) {
+      console.log('🔥 SUPPRESSION DÉFINITIVE utilisateur ID:', id, reason ? `Raison: ${reason}` : '');
+    }
+
+    const requestBody = reason ? { reason } : {};
+
+    return this.http.request<ForceDeleteResponse>('delete', `${this.API_BASE_URL}/${id}/force`, {
+      headers: this.getAuthHeaders(),
+      body: requestBody
+    }).pipe(
+      tap(response => {
+        this.removeUserFromList(id);
+        this.removeArchivedUserFromList(id);
+        
+        const currentSelected = this.selectedUserSubject.value;
+        if (currentSelected && currentSelected.id === id) {
+          this.selectedUserSubject.next(null);
+        }
+
+        if (environment.debug) {
+          console.log('🔥 Utilisateur ID', id, response.action === 'anonymized' ? 'anonymisé' : 'supprimé DÉFINITIVEMENT');
+        }
+      }),
+      catchError(error => this.handleError('forceDeleteUser', error)),
+      finalize(() => this.setLoading(false))
+    );
+  }
+
   // ========================
   // MÉTHODES PROFIL UTILISATEUR
   // ========================
 
-  /**
-   * Mettre à jour son propre profil
-   */
   updateProfile(profileData: UpdateProfileRequest): Observable<User> {
     this.setLoading(true);
 
@@ -379,7 +429,7 @@ export class UserService {
       console.log('👤 Mise à jour profil personnel');
     }
 
-    return this.http.post<UserUpdateResponse>(`${this.API_BASE_URL}/profile`, formData, {
+    return this.http.put<UserUpdateResponse>(`${this.API_BASE_URL}/profile`, formData, {
       headers: this.getMultipartHeaders()
     }).pipe(
       map(response => response.user),
@@ -393,9 +443,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Changer son propre mot de passe
-   */
   changePassword(passwordData: ChangePasswordRequest): Observable<any> {
     this.setLoading(true);
 
@@ -403,7 +450,7 @@ export class UserService {
       console.log('🔐 Changement de mot de passe personnel');
     }
 
-    return this.http.patch(`${this.API_BASE_URL}/change-password`, passwordData, {
+    return this.http.post(`${this.API_BASE_URL}/change-password`, passwordData, {
       headers: this.getAuthHeaders()
     }).pipe(
       tap(response => {
@@ -420,9 +467,6 @@ export class UserService {
   // MÉTHODES UTILISATEURS ARCHIVÉS
   // ========================
 
-  /**
-   * Récupérer les utilisateurs archivés
-   */
   getArchivedUsers(page: number = 1, perPage: number = 15): Observable<ArchivedUsersResponse> {
     this.setLoading(true);
 
@@ -449,9 +493,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Restaurer un utilisateur archivé
-   */
   restoreUser(id: number): Observable<User> {
     this.setLoading(true);
 
@@ -459,7 +500,7 @@ export class UserService {
       console.log('♻️ Restauration utilisateur ID:', id);
     }
 
-    return this.http.patch<UserUpdateResponse>(`${this.API_BASE_URL}/${id}/restore`, {}, {
+    return this.http.post<UserUpdateResponse>(`${this.API_BASE_URL}/${id}/restore`, {}, {
       headers: this.getAuthHeaders()
     }).pipe(
       map(response => response.user),
@@ -474,9 +515,6 @@ export class UserService {
     );
   }
 
-  /**
-   * Récupérer l'historique complet d'un utilisateur
-   */
   getUserHistory(id: number): Observable<UserHistoryResponse> {
     this.setLoading(true);
 
@@ -498,15 +536,67 @@ export class UserService {
   }
 
   // ========================
-  // MÉTHODES UTILITAIRES
+  // ✅ NOUVELLES MÉTHODES: Utilisateurs anonymisés
   // ========================
 
   /**
-   * Filtrer les utilisateurs localement
+   * Récupérer la liste des utilisateurs anonymisés
    */
+  getAnonymizedUsers(page: number = 1, perPage: number = 15): Observable<AnonymizedUsersResponse> {
+    this.setLoading(true);
+
+    let httpParams = new HttpParams()
+      .set('page', page.toString())
+      .set('per_page', perPage.toString());
+
+    if (environment.debug) {
+      console.log('👻 Récupération des utilisateurs anonymisés');
+    }
+
+    return this.http.get<AnonymizedUsersResponse>(`${this.API_BASE_URL}/anonymized`, {
+      headers: this.getAuthHeaders(),
+      params: httpParams
+    }).pipe(
+      tap(response => {
+        this.anonymizedUsersSubject.next(response.data.data);
+        if (environment.debug) {
+          console.log(`👻 ${response.data.data.length} utilisateurs anonymisés récupérés`);
+        }
+      }),
+      catchError(error => this.handleError('getAnonymizedUsers', error)),
+      finalize(() => this.setLoading(false))
+    );
+  }
+
+  /**
+   * Récupérer les détails d'un utilisateur anonymisé
+   */
+  getAnonymizedUserDetails(id: number): Observable<AnonymizedUserDetailsResponse> {
+    this.setLoading(true);
+
+    if (environment.debug) {
+      console.log('👻 Récupération détails utilisateur anonymisé ID:', id);
+    }
+
+    return this.http.get<AnonymizedUserDetailsResponse>(`${this.API_BASE_URL}/anonymized/${id}`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      tap(response => {
+        if (environment.debug) {
+          console.log('👻 Détails utilisateur anonymisé récupérés:', response.data.user.id);
+        }
+      }),
+      catchError(error => this.handleError('getAnonymizedUserDetails', error)),
+      finalize(() => this.setLoading(false))
+    );
+  }
+
+  // ========================
+  // MÉTHODES UTILITAIRES
+  // ========================
+
   filterUsers(users: User[], filter: UserFilter): User[] {
     return users.filter(user => {
-      // Filtre par terme de recherche
       if (filter.searchTerm) {
         const searchTerm = filter.searchTerm.toLowerCase();
         const fullName = `${user.first_name} ${user.last_name}`.toLowerCase();
@@ -520,13 +610,11 @@ export class UserService {
         }
       }
 
-      // Filtre par statut
       if (filter.status && filter.status !== 'Tous') {
         if (filter.status === 'Actif' && !user.is_active) return false;
         if (filter.status === 'Inactif' && user.is_active) return false;
       }
 
-      // Filtre par rôle
       if (filter.role && filter.role !== 'Tous' && user.role !== filter.role) {
         return false;
       }
@@ -535,16 +623,12 @@ export class UserService {
     });
   }
 
-  /**
-   * Calculer les statistiques des utilisateurs
-   */
   calculateUserStats(users: User[]): UserStats {
     const total = users.length;
     const active = users.filter(u => u.is_active).length;
     const inactive = total - active;
     const suspended = users.filter(u => u.deleted_at).length;
     
-    // Utilisateurs créés ce mois
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
     const newThisMonth = users.filter(u => {
@@ -565,9 +649,6 @@ export class UserService {
     return stats;
   }
 
-  /**
-   * Rechercher des utilisateurs
-   */
   searchUsers(searchTerm: string, page: number = 1, perPage: number = 20): Observable<PaginatedUsersResponse> {
     return this.getUsers({
       search: searchTerm,
@@ -576,9 +657,6 @@ export class UserService {
     });
   }
 
-  /**
-   * Obtenir les utilisateurs par rôle
-   */
   getUsersByRole(role: string, page: number = 1, perPage: number = 20): Observable<PaginatedUsersResponse> {
     return this.getUsers({
       role,
@@ -587,16 +665,10 @@ export class UserService {
     });
   }
 
-  /**
-   * Vider la sélection d'utilisateur
-   */
   clearSelectedUser(): void {
     this.selectedUserSubject.next(null);
   }
 
-  /**
-   * Rafraîchir la liste des utilisateurs
-   */
   refreshUsers(params: UserListParams = {}): Observable<PaginatedUsersResponse> {
     return this.getUsers(params);
   }
@@ -605,9 +677,6 @@ export class UserService {
   // MÉTHODES PRIVÉES
   // ========================
 
-  /**
-   * Préparer FormData pour les requêtes multipart
-   */
   private prepareFormData(data: any): FormData {
     const formData = new FormData();
     
@@ -625,9 +694,6 @@ export class UserService {
     return formData;
   }
 
-  /**
-   * Mettre à jour un utilisateur dans la liste locale
-   */
   private updateUserInList(updatedUser: User): void {
     const currentUsers = this.usersSubject.value;
     const userIndex = currentUsers.findIndex(u => u.id === updatedUser.id);
@@ -639,38 +705,27 @@ export class UserService {
     }
   }
 
-  /**
-   * Supprimer un utilisateur de la liste locale
-   */
   private removeUserFromList(userId: number): void {
     const currentUsers = this.usersSubject.value;
     const filteredUsers = currentUsers.filter(u => u.id !== userId);
     this.usersSubject.next(filteredUsers);
   }
 
-  /**
-   * Supprimer un utilisateur archivé de la liste locale
-   */
   private removeArchivedUserFromList(userId: number): void {
     const currentArchivedUsers = this.archivedUsersSubject.value;
     const filteredUsers = currentArchivedUsers.filter(u => u.id !== userId);
     this.archivedUsersSubject.next(filteredUsers);
   }
 
-  /**
-   * Définir l'état de chargement
-   */
   private setLoading(loading: boolean): void {
     this.loadingSubject.next(loading);
   }
 
-  /**
-   * Obtenir les headers HTTP avec authentification
-   */
   private getAuthHeaders(): HttpHeaders {
     const token = this.getAuthToken();
     let headers = new HttpHeaders({
-      ...environment.api.headers
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
     });
 
     if (token) {
@@ -680,9 +735,6 @@ export class UserService {
     return headers;
   }
 
-  /**
-   * Obtenir les headers HTTP pour les requêtes multipart
-   */
   private getMultipartHeaders(): HttpHeaders {
     const token = this.getAuthToken();
     let headers = new HttpHeaders({
@@ -696,17 +748,11 @@ export class UserService {
     return headers;
   }
 
-  /**
-   * Récupérer le token d'authentification depuis le localStorage
-   */
   private getAuthToken(): string | null {
     if (!this.isBrowser || typeof Storage === 'undefined') return null;
     return localStorage.getItem(environment.auth.tokenKey);
   }
 
-  /**
-   * Gérer les erreurs HTTP
-   */
   private handleError(operation: string, error: HttpErrorResponse): Observable<never> {
     let errorMessage = 'Une erreur est survenue';
 
@@ -722,7 +768,6 @@ export class UserService {
       } else if (error.error.message) {
         errorMessage = error.error.message;
       } else if (error.error.errors) {
-        // Erreurs de validation Laravel
         const validationErrors = error.error.errors;
         const firstError = Object.values(validationErrors)[0] as string[];
         errorMessage = firstError[0];

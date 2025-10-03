@@ -15,32 +15,15 @@
     <div class="fajma-logo-section">
       <div class="fajma-title-section">
         <h1 class="fajma-title">FAJ'MA</h1>
-        <span class="fajma-subtitle">Wallet Admin</span>
+        <span class="fajma-subtitle">Service Adminstratif Financier</span>
       </div>
     </div>
 
     <!-- Spacer -->
     <div class="header-spacer"></div>
 
-    <!-- Search (Hidden on mobile) -->
-    <div class="search-section" *ngIf="!isMobile">
-      <mat-icon class="search-icon">search</mat-icon>
-      <span class="search-placeholder">Rechercher...</span>
-    </div>
 
-    <!-- Notifications -->
-    <button
-      mat-icon-button
-      [matMenuTriggerFor]="notificationMenu"
-      matTooltip="Notifications"
-      class="notification-btn">
-      <mat-icon
-        [matBadge]="unreadNotificationCount"
-        [matBadgeHidden]="unreadNotificationCount === 0"
-        matBadgeColor="accent">
-        notifications
-      </mat-icon>
-    </button>
+    
 
     <!-- User Menu -->
     <button
@@ -188,14 +171,10 @@
 
     <button mat-menu-item>
       <mat-icon>security</mat-icon>
-      <span>Sécurité</span>
+      <span>Réinitialiser Mot de Passe</span>
     </button>
 
-    <!-- Affichage conditionnel pour les admins -->
-    <button mat-menu-item *ngIf="isAdmin()">
-      <mat-icon>admin_panel_settings</mat-icon>
-      <span>Administration</span>
-    </button>
+  
 
     <mat-divider></mat-divider>
 

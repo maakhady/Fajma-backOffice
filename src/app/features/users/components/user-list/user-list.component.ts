@@ -12,6 +12,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import Swal from 'sweetalert2';
 import { Subject, takeUntil } from 'rxjs';
@@ -21,8 +22,21 @@ import { UserService, UserListParams } from '../../services/user.service';
 
 export type ViewMode = 'table' | 'cards';
 
+// ✅ TYPES D'ACTIONS ÉTENDUS
+export type UserActionType =
+  | 'view'
+  | 'edit'
+  | 'activate'
+  | 'suspend'
+  | 'delete'
+  | 'restore'        // ✅ AJOUTÉ
+  | 'forceDelete'    // ✅ AJOUTÉ
+  | 'viewLogs'       // ✅ AJOUTÉ
+  | 'resetPassword'
+  | 'changeRole';
+
 export interface UserAction {
-  type: 'view' | 'edit' | 'activate' | 'suspend' | 'delete' | 'resetPassword' | 'changeRole';
+  type: UserActionType;
   user: User;
 }
 
@@ -41,7 +55,8 @@ export interface UserAction {
     MatMenuModule,
     MatCheckboxModule,
     MatDividerModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    MatTooltipModule
   ],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.css']
@@ -50,20 +65,23 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  // Inputs - Maintenant optionnels car on peut charger via le service
+  // Inputs
   @Input() users: User[] = [];
   @Input() selectedUsers: User[] = [];
   @Input() viewMode: ViewMode = 'table';
   @Input() isLoading = false;
-  @Input() autoLoad = true; // Nouveau : charge automatiquement les données
-  @Input() filterParams: UserListParams = {}; // Nouveau : paramètres de filtrage
+  @Input() autoLoad = true;
+  @Input() filterParams: UserListParams = {};
+  @Input() listContext: 'active' | 'inactive' | 'archived' | 'deleted' = 'active'; // ✅ AJOUTÉ
 
   // Outputs
   @Output() userAction = new EventEmitter<UserAction>();
   @Output() selectionChange = new EventEmitter<User[]>();
   @Output() selectAll = new EventEmitter<void>();
-  @Output() usersLoaded = new EventEmitter<User[]>(); // Nouveau : notifie quand les données sont chargées
-  @Output() loadError = new EventEmitter<string>(); // Nouveau : notifie les erreurs
+  @Output() usersLoaded = new EventEmitter<User[]>();
+  @Output() loadError = new EventEmitter<string>();
+  @Output() addUser = new EventEmitter<void>(); // ✅ AJOUTÉ
+  @Output() navigationRequest = new EventEmitter<'active' | 'inactive' | 'archived' | 'deleted'>(); // ✅ AJOUTÉ
 
   // Configuration du tableau
   displayedColumns: string[] = [
@@ -97,12 +115,10 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   ) {}
 
   ngOnInit(): void {
-    // Charger automatiquement les utilisateurs si autoLoad est activé
     if (this.autoLoad && this.users.length === 0) {
       this.loadUsers();
     }
 
-    // S'abonner aux changements du service (optionnel)
     this.userService.users$
       .pipe(takeUntil(this.destroy$))
       .subscribe(users => {
@@ -112,7 +128,6 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
         }
       });
 
-    // S'abonner à l'état de chargement du service
     this.userService.loading$
       .pipe(takeUntil(this.destroy$))
       .subscribe(loading => {
@@ -124,7 +139,6 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
 
-    // Configuration de la pagination côté serveur
     if (this.autoLoad) {
       this.paginator.page
         .pipe(takeUntil(this.destroy$))
@@ -142,7 +156,7 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
     }
 
     if (changes['filterParams'] && this.autoLoad) {
-      this.currentPage = 1; // Reset à la première page
+      this.currentPage = 1;
       this.loadUsers();
     }
   }
@@ -156,9 +170,6 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   // MÉTHODES DE CHARGEMENT
   // ========================
 
-  /**
-   * Charger les utilisateurs depuis le service
-   */
   loadUsers(): void {
     const params: UserListParams = {
       page: this.currentPage,
@@ -173,7 +184,6 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
           this.dataSource.data = response.users.data;
           this.totalUsers = response.total;
           
-          // Mettre à jour le paginator
           if (this.paginator) {
             this.paginator.length = this.totalUsers;
             this.paginator.pageIndex = this.currentPage - 1;
@@ -190,37 +200,7 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
       });
   }
 
-  /**
-   * Rafraîchir la liste
-   */
   refreshUsers(): void {
-    this.loadUsers();
-  }
-
-  /**
-   * Rechercher des utilisateurs
-   */
-  searchUsers(searchTerm: string): void {
-    this.filterParams = { ...this.filterParams, search: searchTerm };
-    this.currentPage = 1;
-    this.loadUsers();
-  }
-
-  /**
-   * Filtrer par rôle
-   */
-  filterByRole(role: string): void {
-    this.filterParams = { ...this.filterParams, role: role === 'tous' ? undefined : role };
-    this.currentPage = 1;
-    this.loadUsers();
-  }
-
-  /**
-   * Filtrer par statut
-   */
-  filterByStatus(isActive: boolean | undefined): void {
-    this.filterParams = { ...this.filterParams, is_active: isActive };
-    this.currentPage = 1;
     this.loadUsers();
   }
 
@@ -246,422 +226,120 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   }
 
   onSelectAll(): void {
-    if (this.isAllSelected) {
-      // Désélectionner tous
-      this.selectionChange.emit([]);
-    } else {
-      // Sélectionner tous les utilisateurs visibles
-      this.selectionChange.emit([...this.dataSource.data]);
-    }
+    this.selectAll.emit();
   }
 
   // ========================
   // ACTIONS SUR LES UTILISATEURS
   // ========================
 
-  onUserAction(type: UserAction['type'], user: User): void {
-    // Actions qui peuvent être gérées directement par le composant
-    switch (type) {
-      case 'activate':
-      case 'suspend':
-        this.toggleUserStatus(user);
-        break;
-      case 'delete':
-        this.confirmDeleteUser(user);
-        break;
-      default:
-        // Émettre l'action pour les autres cas (view, edit, etc.)
-        this.userAction.emit({ type, user });
+  onUserAction(type: UserActionType, user: User): void {
+    this.userAction.emit({ type, user });
+  }
+
+  // ========================
+  // ✅ MÉTHODES ADAPTATIVES SELON CONTEXTE
+  // ========================
+
+  getRowClass(user: User): string {
+    const classes = ['user-row'];
+    
+    if (!user.is_active) classes.push('row-inactive');
+    if (this.listContext === 'archived') classes.push('row-archived');
+    if (this.listContext === 'deleted') classes.push('row-deleted');
+    
+    return classes.join(' ');
+  }
+
+  getUserCardClass(user: User): string {
+    const classes = ['fajma-user-card'];
+    
+    if (!user.is_active) classes.push('inactive');
+    if (user.role) classes.push(`role-${user.role}`);
+    if (this.listContext === 'archived') classes.push('card-archived');
+    if (this.listContext === 'deleted') classes.push('card-deleted');
+    
+    return classes.join(' ');
+  }
+
+  getDateLabel(): string {
+    switch(this.listContext) {
+      case 'archived': return 'Archivé';
+      case 'inactive': return 'Inactif';
+      case 'deleted': return 'Supprimé';
+      default: return 'Inscrit';
     }
   }
 
-  /**
-   * Activer/Désactiver un utilisateur avec SweetAlert
-   */
-  private toggleUserStatus(user: User): void {
-    const action = user.is_active ? 'désactiver' : 'activer';
-    const actionCapitalized = user.is_active ? 'Désactiver' : 'Activer';
-    const emoji = user.is_active ? '🚫' : '✅';
-    
-    Swal.fire({
-      title: `${actionCapitalized} l'utilisateur`,
-      html: `
-        <div style="text-align: center; padding: 20px;">
-          <div style="font-size: 4rem; margin-bottom: 16px;">${emoji}</div>
-          <p style="font-size: 1.1rem; color: #424242; margin-bottom: 8px;">
-            Voulez-vous ${action} l'utilisateur
-          </p>
-          <p style="font-weight: 600; color: #2c3e50; font-size: 1.2rem;">
-            ${UserUtils.getFullName(user)} ?
-          </p>
-        </div>
-      `,
-      icon: undefined,
-      showCancelButton: true,
-      confirmButtonText: `${emoji} ${actionCapitalized}`,
-      cancelButtonText: 'Annuler',
-      buttonsStyling: false,
-      customClass: {
-        popup: 'fajma-swal-popup',
-        title: 'fajma-swal-title',
-        confirmButton: user.is_active ? 'fajma-btn-accent fajma-swal-confirm' : 'fajma-btn-primary fajma-swal-confirm',
-        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
-      }
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.executeToggleUserStatus(user, action);
-      }
-    });
+  getLoadingMessage(): string {
+    switch(this.listContext) {
+      case 'archived': return 'Chargement des utilisateurs archivés...';
+      case 'inactive': return 'Chargement des utilisateurs inactifs...';
+      case 'deleted': return 'Chargement des utilisateurs supprimés...';
+      default: return 'Chargement des utilisateurs...';
+    }
   }
 
-  /**
-   * Exécuter le changement de statut avec feedback
-   */
-  private executeToggleUserStatus(user: User, action: string): void {
-    this.userService.toggleUserStatus(user.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (updatedUser) => {
-          this.updateUserInList(updatedUser);
-          
-          const successEmoji = updatedUser.is_active ? '✅' : '🚫';
-          const statusText = updatedUser.is_active ? 'activé' : 'désactivé';
-          
-          Swal.fire({
-            title: 'Succès !',
-            html: `
-              <div style="text-align: center; padding: 20px;">
-                <div style="font-size: 4rem; color: #4CAF50; margin-bottom: 16px;">
-                  ${successEmoji}
-                </div>
-                <p style="font-size: 1.1rem; color: #424242;">
-                  L'utilisateur <strong>${UserUtils.getFullName(updatedUser)}</strong> a été ${statusText} avec succès.
-                </p>
-              </div>
-            `,
-            icon: undefined,
-            confirmButtonText: 'OK',
-            customClass: {
-              popup: 'fajma-swal-success',
-              confirmButton: 'fajma-btn-primary fajma-swal-confirm'
-            },
-            timer: 2500,
-            timerProgressBar: true
-          });
-        },
-        error: (error) => {
-          Swal.fire({
-            title: 'Erreur !',
-            html: `
-              <div style="text-align: center; padding: 20px;">
-                <div style="font-size: 4rem; color: #f44336; margin-bottom: 16px;">
-                  ❌
-                </div>
-                <p style="font-size: 1.1rem; color: #424242; margin-bottom: 8px;">
-                  Erreur lors de la ${action}tion
-                </p>
-                <p style="font-size: 0.9rem; color: #666;">
-                  ${error.message}
-                </p>
-              </div>
-            `,
-            icon: undefined,
-            confirmButtonText: 'Fermer',
-            customClass: {
-              popup: 'fajma-swal-popup',
-              confirmButton: 'fajma-btn-primary fajma-swal-confirm'
-            }
-          });
-        }
-      });
+  getEmptyIcon(): string {
+    switch(this.listContext) {
+      case 'archived': return 'archive';
+      case 'inactive': return 'pause';
+      case 'deleted': return 'delete_forever';
+      default: return 'people_outline';
+    }
   }
 
-  /**
-   * Confirmer et supprimer un utilisateur avec SweetAlert
-   */
-  private confirmDeleteUser(user: User): void {
-    Swal.fire({
-      title: 'Confirmer la suppression',
-      html: `
-        <div style="text-align: center; padding: 20px;">
-          <div style="font-size: 4rem; color: #f44336; margin-bottom: 16px;">
-            🗑️
-          </div>
-          <p style="font-size: 1.1rem; color: #424242; margin-bottom: 8px;">
-            Êtes-vous sûr de vouloir supprimer l'utilisateur
-          </p>
-          <p style="font-weight: 600; color: #2c3e50; font-size: 1.2rem;">
-            ${UserUtils.getFullName(user)} ?
-          </p>
-          <p style="font-size: 0.9rem; color: #666; margin-top: 16px;">
-            Cette action est irréversible.
-          </p>
-        </div>
-      `,
-      icon: undefined, // On utilise notre emoji personnalisé
-      showCancelButton: true,
-      confirmButtonText: '🗑️ Supprimer',
-      cancelButtonText: 'Annuler',
-      buttonsStyling: false,
-      customClass: {
-        popup: 'fajma-swal-popup',
-        title: 'fajma-swal-title',
-        confirmButton: 'fajma-btn-accent fajma-swal-confirm',
-        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
-      },
-      focusCancel: true
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.deleteUser(user);
-      }
-    });
+  getEmptyIconClass(): string {
+    switch(this.listContext) {
+      case 'archived': return 'empty-archived';
+      case 'inactive': return 'empty-inactive';
+      case 'deleted': return 'empty-deleted';
+      default: return 'empty-active';
+    }
   }
 
-  /**
-   * Supprimer un utilisateur avec SweetAlert pour le feedback
-   */
-  private deleteUser(user: User): void {
-    // Afficher un loader pendant la suppression
-    Swal.fire({
-      title: 'Suppression en cours...',
-      html: `
-        <div style="text-align: center; padding: 20px;">
-          <div style="font-size: 3rem; margin-bottom: 16px;">⏳</div>
-          <p>Suppression de ${UserUtils.getFullName(user)}</p>
-        </div>
-      `,
-      allowOutsideClick: false,
-      showConfirmButton: false,
-      customClass: {
-        popup: 'fajma-swal-loading'
-      }
-    });
-
-    this.userService.deleteUser(user.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.removeUserFromList(user.id);
-          
-          // Afficher le succès
-          Swal.fire({
-            title: 'Supprimé !',
-            html: `
-              <div style="text-align: center; padding: 20px;">
-                <div style="font-size: 4rem; color: #4CAF50; margin-bottom: 16px;">
-                  ✅
-                </div>
-                <p style="font-size: 1.1rem; color: #424242;">
-                  L'utilisateur <strong>${UserUtils.getFullName(user)}</strong> a été supprimé avec succès.
-                </p>
-              </div>
-            `,
-            icon: undefined,
-            confirmButtonText: 'OK',
-            customClass: {
-              popup: 'fajma-swal-success',
-              confirmButton: 'fajma-btn-primary fajma-swal-confirm'
-            },
-            timer: 3000,
-            timerProgressBar: true
-          });
-        },
-        error: (error) => {
-          // Afficher l'erreur
-          Swal.fire({
-            title: 'Erreur !',
-            html: `
-              <div style="text-align: center; padding: 20px;">
-                <div style="font-size: 4rem; color: #f44336; margin-bottom: 16px;">
-                  ❌
-                </div>
-                <p style="font-size: 1.1rem; color: #424242; margin-bottom: 8px;">
-                  Erreur lors de la suppression
-                </p>
-                <p style="font-size: 0.9rem; color: #666;">
-                  ${error.message}
-                </p>
-              </div>
-            `,
-            icon: undefined,
-            confirmButtonText: 'Fermer',
-            customClass: {
-              popup: 'fajma-swal-popup',
-              confirmButton: 'fajma-btn-primary fajma-swal-confirm'
-            }
-          });
-        }
-      });
+  getEmptyTitle(): string {
+    switch(this.listContext) {
+      case 'archived': return 'Aucun utilisateur archivé';
+      case 'inactive': return 'Aucun utilisateur inactif';
+      case 'deleted': return 'Aucun utilisateur supprimé';
+      default: return 'Aucun utilisateur trouvé';
+    }
   }
 
-  /**
-   * Réinitialiser le mot de passe d'un utilisateur avec SweetAlert
-   */
-  resetUserPassword(user: User): void {
-    Swal.fire({
-      title: 'Réinitialiser le mot de passe',
-      html: `
-        <div style="text-align: center; padding: 20px;">
-          <div style="font-size: 4rem; color: #2196F3; margin-bottom: 16px;">
-            🔑
-          </div>
-          <p style="font-size: 1.1rem; color: #424242; margin-bottom: 8px;">
-            Voulez-vous réinitialiser le mot de passe de
-          </p>
-          <p style="font-weight: 600; color: #2c3e50; font-size: 1.2rem; margin-bottom: 16px;">
-            ${UserUtils.getFullName(user)} ?
-          </p>
-          <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; margin-top: 16px;">
-            <p style="font-size: 0.9rem; color: #1565c0; margin: 0;">
-              💡 Un nouveau mot de passe temporaire sera généré et envoyé par email
-            </p>
-          </div>
-        </div>
-      `,
-      icon: undefined,
-      showCancelButton: true,
-      confirmButtonText: '🔑 Réinitialiser',
-      cancelButtonText: 'Annuler',
-      buttonsStyling: false,
-      customClass: {
-        popup: 'fajma-swal-popup',
-        title: 'fajma-swal-title',
-        confirmButton: 'fajma-btn-primary fajma-swal-confirm',
-        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
-      }
-    }).then((result) => {
-      if (result.isConfirmed) {
-        // Pour l'instant, on émet juste l'événement vers le parent
-        // car la réinitialisation nécessite un formulaire pour le nouveau mot de passe
-        this.userAction.emit({ type: 'resetPassword', user });
-        
-        // Afficher une notification temporaire
-        Swal.fire({
-          title: 'Fonctionnalité en développement',
-          html: `
-            <div style="text-align: center; padding: 20px;">
-              <div style="font-size: 4rem; color: #ff9800; margin-bottom: 16px;">
-                🚧
-              </div>
-              <p style="font-size: 1.1rem; color: #424242;">
-                La réinitialisation de mot de passe sera bientôt disponible
-              </p>
-            </div>
-          `,
-          icon: undefined,
-          confirmButtonText: 'OK',
-          customClass: {
-            popup: 'fajma-swal-popup',
-            confirmButton: 'fajma-btn-primary fajma-swal-confirm'
-          },
-          timer: 3000
-        });
-      }
-    });
+  getEmptyMessage(): string {
+    switch(this.listContext) {
+      case 'archived': return 'Il n\'y a aucun utilisateur dans les archives.';
+      case 'inactive': return 'Tous vos utilisateurs sont actuellement actifs.';
+      case 'deleted': return 'Aucun utilisateur n\'a été supprimé définitivement.';
+      default: return 'Il n\'y a actuellement aucun utilisateur dans le système.';
+    }
   }
 
-  /**
-   * Changer le rôle d'un utilisateur avec SweetAlert
-   */
-  changeUserRole(user: User): void {
-    const roles = [
-      { value: 'patient', label: '👤 Patient', color: '#4caf50' },
-      { value: 'medecin', label: '👨‍⚕️ Médecin', color: '#2196f3' },
-      { value: 'prestataire', label: '🏥 Prestataire', color: '#ff9800' },
-      { value: 'admin', label: '👑 Administrateur', color: '#f44336' }
-    ];
+  // ========================
+  // NAVIGATION
+  // ========================
 
-    const roleOptions = roles
-      .filter(role => role.value !== user.role)
-      .map(role => `
-        <div style="margin: 8px 0; padding: 12px; border-radius: 8px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.2s ease;" 
-             onmouseover="this.style.borderColor='${role.color}'; this.style.backgroundColor='${role.color}15';" 
-             onmouseout="this.style.borderColor='#e0e0e0'; this.style.backgroundColor='transparent';"
-             onclick="document.getElementById('newRole').value='${role.value}'; document.querySelectorAll('.role-option').forEach(el => el.style.backgroundColor='transparent'); this.style.backgroundColor='${role.color}20';"
-             class="role-option">
-          <span style="font-size: 1.1rem; color: ${role.color};">${role.label}</span>
-        </div>
-      `).join('');
+  onAddUser(): void {
+    this.addUser.emit();
+  }
 
-    Swal.fire({
-      title: 'Changer le rôle',
-      html: `
-        <div style="text-align: center; padding: 20px;">
-          <div style="font-size: 4rem; color: #9c27b0; margin-bottom: 16px;">
-            👑
-          </div>
-          <p style="font-size: 1.1rem; color: #424242; margin-bottom: 8px;">
-            Changer le rôle de
-          </p>
-          <p style="font-weight: 600; color: #2c3e50; font-size: 1.2rem; margin-bottom: 16px;">
-            ${UserUtils.getFullName(user)}
-          </p>
-          <p style="font-size: 0.9rem; color: #666; margin-bottom: 16px;">
-            Rôle actuel: <strong>${UserUtils.getRoleLabel(user.role)}</strong>
-          </p>
-          <div style="text-align: left;">
-            <p style="font-weight: 600; margin-bottom: 12px; color: #424242;">Nouveau rôle :</p>
-            ${roleOptions}
-          </div>
-          <input type="hidden" id="newRole" value="">
-        </div>
-      `,
-      icon: undefined,
-      showCancelButton: true,
-      confirmButtonText: '👑 Changer',
-      cancelButtonText: 'Annuler',
-      buttonsStyling: false,
-      customClass: {
-        popup: 'fajma-swal-popup',
-        title: 'fajma-swal-title',
-        confirmButton: 'fajma-btn-primary fajma-swal-confirm',
-        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
-      },
-      preConfirm: () => {
-        const newRole = (document.getElementById('newRole') as HTMLInputElement)?.value;
-        if (!newRole) {
-          Swal.showValidationMessage('Veuillez sélectionner un nouveau rôle');
-          return false;
-        }
-        return newRole;
-      }
-    }).then((result) => {
-      if (result.isConfirmed) {
-        // Pour l'instant, on émet juste l'événement vers le parent
-        this.userAction.emit({ type: 'changeRole', user });
-        
-        // Afficher une notification temporaire
-        Swal.fire({
-          title: 'Fonctionnalité en développement',
-          html: `
-            <div style="text-align: center; padding: 20px;">
-              <div style="font-size: 4rem; color: #ff9800; margin-bottom: 16px;">
-                🚧
-              </div>
-              <p style="font-size: 1.1rem; color: #424242;">
-                Le changement de rôle sera bientôt disponible
-              </p>
-            </div>
-          `,
-          icon: undefined,
-          confirmButtonText: 'OK',
-          customClass: {
-            popup: 'fajma-swal-popup',
-            confirmButton: 'fajma-btn-primary fajma-swal-confirm'
-          },
-          timer: 3000
-        });
-      }
-    });
+  navigateToActive(): void {
+    this.navigationRequest.emit('active');
+  }
+
+  navigateToInactive(): void {
+    this.navigationRequest.emit('inactive');
+  }
+
+  navigateToArchived(): void {
+    this.navigationRequest.emit('archived');
   }
 
   // ========================
   // MÉTHODES UTILITAIRES
   // ========================
 
-  /**
-   * Mettre à jour un utilisateur dans la liste
-   */
   private updateUserInList(updatedUser: User): void {
     const data = [...this.dataSource.data];
     const index = data.findIndex(u => u.id === updatedUser.id);
@@ -672,23 +350,16 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
     }
   }
 
-  /**
-   * Supprimer un utilisateur de la liste
-   */
   private removeUserFromList(userId: number): void {
     const data = this.dataSource.data.filter(u => u.id !== userId);
     this.dataSource.data = data;
     this.totalUsers--;
     
-    // Mettre à jour le paginator
     if (this.paginator) {
       this.paginator.length = this.totalUsers;
     }
   }
 
-  /**
-   * Afficher un message de succès
-   */
   private showSuccess(message: string): void {
     this.snackBar.open(message, 'Fermer', {
       duration: 5000,
@@ -696,9 +367,6 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
     });
   }
 
-  /**
-   * Afficher un message d'erreur
-   */
   private showError(message: string): void {
     this.snackBar.open(message, 'Fermer', {
       duration: 8000,
@@ -707,7 +375,7 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   }
 
   // ========================
-  // MÉTHODES UTILITAIRES DU MODÈLE (inchangées)
+  // MÉTHODES D'AFFICHAGE
   // ========================
 
   getFullName(user: User): string {
@@ -730,12 +398,34 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
     return UserUtils.getLastLoginText(user);
   }
 
-  formatDate(date: Date | null): string {
-    return UserUtils.formatDate(date);
-  }
-
   getUserInitials(user: User): string {
     return UserUtils.getInitials(user);
+  }
+
+  getRoleIcon(role: string): string {
+    const icons: { [key: string]: string } = {
+      'admin': 'admin_panel_settings',
+      'medecin': 'medical_services',
+      'patient': 'person',
+      'prestataire': 'business'
+    };
+    return icons[role] || 'person';
+  }
+
+  formatShortDate(date: Date | string | null): string {
+    if (!date) return 'N/A';
+    const d = new Date(date);
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+  }
+
+  formatDate(date: Date | string | null): string {
+    if (!date) return 'N/A';
+    const d = new Date(date);
+    return d.toLocaleDateString('fr-FR');
+  }
+
+  formatPhone(user: User): string {
+    return UserUtils.formatPhone(user.phone || '');
   }
 
   // ========================
@@ -758,11 +448,7 @@ export class UserListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
     return this.isLoading || this.internalLoading;
   }
 
-  /**
-   * TrackBy function pour optimiser le rendu des listes
-   */
   trackByUserId(index: number, user: User): number {
     return user.id;
   }
 }
-

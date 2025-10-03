@@ -13,19 +13,19 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { filter, takeUntil, Subject } from 'rxjs';
 
-// ⚠️ AJOUT: Importation du service d'authentification
 import { AuthService } from '../../core/services/auth.service';
 import { User } from '../../core/models/user';
-
-// ⚠️ AJOUT: SweetAlert2
 import Swal from 'sweetalert2';
+
+// Types pour une meilleure sécurité de typage
+type UserRole = 'admin' | 'medecin' | 'patient' | 'prestataire';
 
 interface NavigationItem {
   icon: string;
   label: string;
   route: string;
   badge?: number;
-  roles?: string[]; // ⚠️ AJOUT: Restriction par rôle
+  roles?: UserRole[];
 }
 
 interface NotificationItem {
@@ -59,29 +59,26 @@ interface NotificationItem {
 export class MainLayoutComponent implements OnInit, OnDestroy {
   @ViewChild('sidenav') sidenav!: MatSidenav;
 
-  // ⚠️ CHANGEMENT: Gestion du cycle de vie
   private destroy$ = new Subject<void>();
 
-  // ⚠️ CHANGEMENT: Utilisateur réel depuis AuthService
   currentUser: User | null = null;
-
   isMobile = false;
   sidenavOpened = true;
   currentRoute = '/dashboard';
-  isLoggingOut = false; // ⚠️ AJOUT: État de déconnexion
+  isLoggingOut = false;
 
-  // ⚠️ AJOUT: Navigation avec restriction par rôle
-  allNavigationItems: NavigationItem[] = [
+  // Navigation avec types améliorés
+  private readonly allNavigationItems: NavigationItem[] = [
     { icon: 'dashboard', label: 'Tableau de Bord', route: '/dashboard' },
-    { icon: 'people', label: 'Utilisateurs', route: '/users', badge: 5, roles: ['admin'] },
+    { icon: 'people', label: 'Utilisateurs', route: '/users', roles: ['admin'] },
     { icon: 'credit_card', label: 'Cartes Santé', route: '/cards', roles: ['admin'] },
-    { icon: 'account_balance_wallet', label: 'Transactions', route: '/transactions', badge: 12, roles: ['admin'] },
-    { icon: 'local_hospital', label: 'Prestataires', route: '/providers', badge: 3, roles: ['admin'] },
+    { icon: 'local_hospital', label: 'Prestataires', route: '/providers', roles: ['admin'] },
+    { icon: 'account_balance_wallet', label: 'Transactions', route: '/transactions', roles: ['admin'] },
+    // { icon: 'local_hospital', label: 'Prestataires', route: '/providers', roles: ['admin'] },
     { icon: 'assessment', label: 'Rapports', route: '/reports', roles: ['admin'] },
-    { icon: 'settings', label: 'Paramètres', route: '/settings' }
+    // { icon: 'settings', label: 'Paramètres', route: '/settings' }
   ];
 
-  // ⚠️ AJOUT: Navigation filtrée selon le rôle
   navigationItems: NavigationItem[] = [];
 
   notifications: NotificationItem[] = [
@@ -114,17 +111,48 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   constructor(
     private breakpointObserver: BreakpointObserver,
     private router: Router,
-    private authService: AuthService // ⚠️ AJOUT: Injection du service
+    private authService: AuthService
   ) {
-    // Détecter mobile
+    this.initializeResponsiveLayout();
+    this.trackCurrentRoute();
+  }
+
+  ngOnInit(): void {
+    // Vérification immédiate avec redirection si nécessaire
+    if (!this.authService.isAuthenticated() || !this.authService.isAdmin()) {
+      this.redirectToLogin();
+      return;
+    }
+
+    // Écouter les changements d'utilisateur
+    this.authService.currentUser$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(user => {
+        this.handleUserChange(user);
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Initialise la layout responsive
+   */
+  private initializeResponsiveLayout(): void {
     this.breakpointObserver.observe(['(max-width: 768px)'])
       .pipe(takeUntil(this.destroy$))
       .subscribe(result => {
         this.isMobile = result.matches;
         this.sidenavOpened = !this.isMobile;
       });
+  }
 
-    // Suivre la route actuelle
+  /**
+   * Suit la route actuelle pour la navigation
+   */
+  private trackCurrentRoute(): void {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
@@ -133,63 +161,58 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit(): void {
-    // ⚠️ VÉRIFICATION STRICTE: Double contrôle admin au chargement
-    this.authService.currentUser$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(user => {
-        this.currentUser = user;
-        
-        // ⚠️ Si l'utilisateur n'est pas admin, rediriger immédiatement
-        if (user && user.role !== 'admin') {
-          console.warn('Utilisateur non-admin détecté dans MainLayout:', user.role);
-          this.router.navigate(['/acces-refuse'], {
-            queryParams: { 
-              userRole: user.role,
-              reason: 'admin_only_platform'
-            }
-          });
-          return;
-        }
-        
-        this.updateNavigationItems();
-      });
+  /**
+   * Gère les changements d'utilisateur
+   */
+  private handleUserChange(user: User | null): void {
+    this.currentUser = user;
 
-    // ⚠️ SÉCURITÉ: Vérifier l'authentification et le rôle
-    if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
+    // Redirection si l'utilisateur n'est plus admin
+    if (user && user.role !== 'admin') {
+      console.warn('Utilisateur non-admin détecté:', user.role);
+      this.redirectToAccessDenied(user.role, 'role_changed');
       return;
     }
 
-    // Vérification supplémentaire du rôle admin
-    const currentUser = this.authService.getCurrentUserSync();
-    if (currentUser && currentUser.role !== 'admin') {
-      this.router.navigate(['/acces-refuse'], {
-        queryParams: { 
-          userRole: currentUser.role,
-          reason: 'admin_required_sync'
-        }
-      });
-    }
+    this.updateNavigationItems();
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+  /**
+   * Redirige vers la page de connexion
+   */
+  private redirectToLogin(): void {
+    this.router.navigate(['/login']);
   }
 
-  // ⚠️ AJOUT: Filtrer la navigation selon le rôle
+  /**
+   * Redirige vers la page d'accès refusé
+   */
+  private redirectToAccessDenied(userRole: string, reason: string): void {
+    this.router.navigate(['/acces-refuse'], {
+      queryParams: { userRole, reason }
+    });
+  }
+
+  /**
+   * Met à jour les éléments de navigation selon le rôle
+   */
   private updateNavigationItems(): void {
-    if (!this.currentUser) return;
+    if (!this.currentUser) {
+      this.navigationItems = [];
+      return;
+    }
 
     this.navigationItems = this.allNavigationItems.filter(item => {
       if (!item.roles || item.roles.length === 0) {
         return true; // Accessible à tous
       }
-      return item.roles.includes(this.currentUser!.role);
+      return item.roles.includes(this.currentUser!.role as UserRole);
     });
   }
 
+  /**
+   * Bascule l'état du sidenav
+   */
   toggleSidenav(): void {
     if (this.isMobile) {
       this.sidenav.toggle();
@@ -198,14 +221,23 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Vérifie si une route est active
+   */
   isActiveRoute(route: string): boolean {
     return this.currentRoute === route;
   }
 
+  /**
+   * Compte les notifications non lues
+   */
   get unreadNotificationCount(): number {
     return this.notifications.filter(n => !n.read).length;
   }
 
+  /**
+   * Marque une notification comme lue
+   */
   markNotificationAsRead(notificationId: string): void {
     const notification = this.notifications.find(n => n.id === notificationId);
     if (notification) {
@@ -213,11 +245,12 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ⚠️ CHANGEMENT MAJEUR: Logout avec AuthService et SweetAlert
+  /**
+   * Demande confirmation et effectue la déconnexion
+   */
   logout(): void {
-    if (this.isLoggingOut) return; // Empêcher les clics multiples
+    if (this.isLoggingOut) return;
 
-    // Afficher SweetAlert de confirmation
     Swal.fire({
       title: 'Déconnexion',
       text: 'Êtes-vous sûr de vouloir vous déconnecter ?',
@@ -236,11 +269,29 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ⚠️ AJOUT: Méthode pour effectuer la déconnexion
+  /**
+   * Effectue la déconnexion
+   */
   private performLogout(): void {
     this.isLoggingOut = true;
 
-    // Afficher notification de déconnexion en cours
+    this.showLogoutProgress();
+
+    this.authService.logout()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => this.showLogoutSuccess(),
+        error: (error) => this.handleLogoutError(error),
+        complete: () => {
+          this.isLoggingOut = false;
+        }
+      });
+  }
+
+  /**
+   * Affiche le progrès de déconnexion
+   */
+  private showLogoutProgress(): void {
     Swal.fire({
       title: 'Déconnexion en cours...',
       text: 'Veuillez patienter',
@@ -252,92 +303,93 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
         Swal.showLoading();
       }
     });
-
-    this.authService.logout()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          // Afficher notification de succès qui disparaît après 3 secondes
-          Swal.fire({
-            title: 'Déconnexion réussie !',
-            text: 'À bientôt sur FAJMA Wallet',
-            icon: 'success',
-            timer: 1500,
-            timerProgressBar: true,
-            showConfirmButton: false,
-            allowOutsideClick: false,
-            willClose: () => {
-              // La redirection est gérée automatiquement par le service
-              console.log('Déconnexion réussie - Redirection automatique');
-            }
-          });
-        },
-        error: (error) => {
-          console.error('Erreur lors de la déconnexion:', error);
-          
-          // Afficher erreur mais déconnecter quand même côté client
-          Swal.fire({
-            title: 'Erreur de déconnexion',
-            text: 'Déconnexion locale effectuée',
-            icon: 'warning',
-            timer: 1500,
-            timerProgressBar: true,
-            showConfirmButton: false,
-            allowOutsideClick: false,
-            willClose: () => {
-              this.router.navigate(['/login']);
-            }
-          });
-        },
-        complete: () => {
-          this.isLoggingOut = false;
-        }
-      });
   }
 
-  // ⚠️ SUPPRESSION: Méthode confirmLogout() plus nécessaire
-  // confirmLogout(): void {
-  //   if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-  //     this.logout();
-  //   }
-  // }
+  /**
+   * Affiche le succès de la déconnexion
+   */
+  private showLogoutSuccess(): void {
+    Swal.fire({
+      title: 'Déconnexion réussie !',
+      text: 'À bientôt sur FAJMA Wallet',
+      icon: 'success',
+      timer: 1500,
+      timerProgressBar: true,
+      showConfirmButton: false,
+      allowOutsideClick: false,
+      willClose: () => {
+        console.log('Déconnexion réussie - Redirection automatique');
+      }
+    });
+  }
 
+  /**
+   * Gère les erreurs de déconnexion
+   */
+  private handleLogoutError(error: any): void {
+    const errorMessage = error?.message || 'Erreur inconnue';
+    console.error('Erreur lors de la déconnexion:', errorMessage, error);
+
+    Swal.fire({
+      title: 'Erreur de déconnexion',
+      text: 'Déconnexion locale effectuée',
+      icon: 'warning',
+      timer: 1500,
+      timerProgressBar: true,
+      showConfirmButton: false,
+      allowOutsideClick: false,
+      willClose: () => {
+        this.router.navigate(['/login']);
+      }
+    });
+  }
+
+  /**
+   * Navigue vers le profil utilisateur
+   */
   navigateToProfile(): void {
-    // ⚠️ AMÉLIORATION: Navigation vers profil avec vérification
     if (this.currentUser) {
       this.router.navigate(['/profile']);
     }
   }
 
-  // ⚠️ AJOUT: Getter pour le nom d'affichage
+  /**
+   * Retourne le nom d'affichage de l'utilisateur
+   */
   get displayName(): string {
     if (!this.currentUser) return 'Utilisateur';
-    
-    return this.currentUser.first_name && this.currentUser.last_name 
+
+    return this.currentUser.first_name && this.currentUser.last_name
       ? `${this.currentUser.first_name} ${this.currentUser.last_name}`
       : this.currentUser.email;
   }
 
-  // ⚠️ AJOUT: Getter pour le rôle d'affichage
+  /**
+   * Retourne le rôle d'affichage de l'utilisateur
+   */
   get displayRole(): string {
     if (!this.currentUser) return '';
-    
-    const roleLabels: { [key: string]: string } = {
+
+    const roleLabels: Record<UserRole, string> = {
       'admin': 'Administrateur',
       'medecin': 'Médecin',
       'patient': 'Patient',
       'prestataire': 'Prestataire'
     };
-    
-    return roleLabels[this.currentUser.role] || this.currentUser.role;
+
+    return roleLabels[this.currentUser.role as UserRole] || this.currentUser.role;
   }
 
-  // ⚠️ AJOUT: Vérifier si l'utilisateur a un rôle spécifique
-  hasRole(role: string): boolean {
+  /**
+   * Vérifie si l'utilisateur a un rôle spécifique
+   */
+  hasRole(role: UserRole): boolean {
     return this.authService.hasRole(role);
   }
 
-  // ⚠️ AJOUT: Vérifier si l'utilisateur est admin
+  /**
+   * Vérifie si l'utilisateur est admin
+   */
   isAdmin(): boolean {
     return this.authService.isAdmin();
   }

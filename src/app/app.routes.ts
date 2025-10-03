@@ -50,8 +50,29 @@ export const routes: Routes = [
       // ========================================
       {
         path: 'users',
-        loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent),
-        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
+        canActivate: [AdminGuard], // Protection admin
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent),
+            data: { mode: 'active' } // Mode par défaut
+          },
+          {
+            path: 'inactive',
+            loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent),
+            data: { mode: 'inactive' }
+          },
+          {
+            path: 'archived',
+            loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent),
+            data: { mode: 'archived' }
+          },
+          {
+            path: 'deleted',
+            loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent),
+            data: { mode: 'deleted' }
+          }
+        ]
       },
       {
         path: 'cards',
@@ -65,6 +86,7 @@ export const routes: Routes = [
       },
       {
         path: 'providers',
+        canActivate:[AdminGuard],// Protection: Admin requis
         children: [
           {
             path: '',

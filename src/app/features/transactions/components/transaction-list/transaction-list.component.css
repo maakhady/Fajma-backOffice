@@ -1,0 +1,613 @@
+/* src/app/features/transactions/components/transaction-list/transaction-list.component.css */
+
+/* ========================================
+   VARIABLES FAJMA POUR TRANSACTION LIST
+======================================== */
+:host {
+  --fajma-primary: #66BB6A;
+  --fajma-primary-light: #81C784;
+  --fajma-primary-dark: #4CAF50;
+  --fajma-accent: #D32F2F;
+  --fajma-white: #FFFFFF;
+  --fajma-gray-50: #FAFAFA;
+  --fajma-gray-100: #F5F5F5;
+  --fajma-gray-200: #EEEEEE;
+  --fajma-gray-300: #E0E0E0;
+  --fajma-gray-400: #BDBDBD;
+  --fajma-gray-500: #9E9E9E;
+  --fajma-gray-600: #757575;
+  --fajma-gray-700: #616161;
+  --fajma-gray-800: #424242;
+  --fajma-gray-900: #212121;
+
+  --fajma-shadow-light: 0 2px 4px rgba(102, 187, 106, 0.1);
+  --fajma-shadow-medium: 0 4px 12px rgba(102, 187, 106, 0.15);
+  --fajma-shadow-strong: 0 8px 24px rgba(102, 187, 106, 0.2);
+
+  --fajma-spacing-xs: 4px;
+  --fajma-spacing-sm: 8px;
+  --fajma-spacing-md: 16px;
+  --fajma-spacing-lg: 24px;
+  --fajma-spacing-xl: 32px;
+
+  --fajma-radius-sm: 4px;
+  --fajma-radius-md: 8px;
+  --fajma-radius-lg: 12px;
+  --fajma-radius-xl: 16px;
+}
+
+/* ========================================
+   CONTAINER PRINCIPAL
+======================================== */
+.transaction-list-container {
+  margin-top: var(--fajma-spacing-lg);
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+/* ===== STYLES TABLEAU ===== */
+.table-card {
+  margin-bottom: var(--fajma-spacing-xl);
+  background: var(--fajma-white) !important;
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
+}
+
+.table-container {
+  overflow-x: auto;
+  max-height: 600px;
+  background: var(--fajma-white) !important;
+}
+
+.transactions-table {
+  width: 100%;
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+.transactions-table .mat-mdc-header-cell {
+  background: var(--fajma-gray-50) !important;
+  font-weight: 600;
+  color: var(--fajma-gray-800) !important;
+  border-bottom: 2px solid var(--fajma-gray-200);
+  font-size: 0.9rem;
+}
+
+.transaction-row {
+  transition: all 0.2s ease;
+  cursor: pointer;
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+}
+
+.transaction-row:hover {
+  background: var(--fajma-gray-50) !important;
+  transform: translateX(2px);
+}
+
+.transaction-row .mat-mdc-cell {
+  color: var(--fajma-gray-800) !important;
+}
+
+/* Type Icon */
+.type-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  box-shadow: var(--fajma-shadow-light);
+}
+
+.type-icon-container.credit {
+  background: rgba(76, 175, 80, 0.1);
+  border: 2px solid rgba(76, 175, 80, 0.3);
+}
+
+.type-icon-container.debit {
+  background: rgba(33, 150, 243, 0.1);
+  border: 2px solid rgba(33, 150, 243, 0.3);
+}
+
+.type-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.type-icon-container.credit .type-icon {
+  color: #4CAF50;
+}
+
+.type-icon-container.debit .type-icon {
+  color: #2196F3;
+}
+
+/* Référence */
+.reference-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fajma-spacing-xs);
+}
+
+.reference-text {
+  font-weight: 600;
+  color: var(--fajma-gray-800) !important;
+  font-size: 0.95rem;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.transaction-type-label {
+  color: var(--fajma-gray-600) !important;
+  font-size: 0.8rem;
+}
+
+/* Date */
+.transaction-date {
+  color: var(--fajma-gray-700) !important;
+  font-size: 0.85rem;
+}
+
+/* Montant */
+.amount-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.amount-credit {
+  color: #4CAF50 !important;
+}
+
+.amount-debit {
+  color: #2196F3 !important;
+}
+
+.amount-sign {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.amount-value {
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+/* Statut Chips */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
+  padding: 6px 12px;
+  border-radius: var(--fajma-radius-md);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.chip-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.status-chip.status-primary {
+  background: rgba(76, 175, 80, 0.1) !important;
+  color: #4CAF50 !important;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.status-chip.status-warn {
+  background: rgba(255, 152, 0, 0.1) !important;
+  color: #FF9800 !important;
+  border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+.status-chip.status-accent {
+  background: rgba(244, 67, 54, 0.1) !important;
+  color: #F44336 !important;
+  border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+/* Menu d'actions */
+.action-menu-btn {
+  color: var(--fajma-gray-600) !important;
+  transition: all 0.2s ease;
+  background: transparent !important;
+}
+
+.action-menu-btn:hover {
+  color: var(--fajma-primary) !important;
+  background: rgba(102, 187, 106, 0.1) !important;
+}
+
+.fajma-menu {
+  border-radius: var(--fajma-radius-md) !important;
+  box-shadow: var(--fajma-shadow-strong) !important;
+  background: var(--fajma-white) !important;
+}
+
+.delete-action {
+  color: var(--fajma-accent) !important;
+}
+
+.delete-action mat-icon {
+  color: var(--fajma-accent) !important;
+}
+
+/* Pagination */
+.fajma-paginator {
+  border-top: 1px solid var(--fajma-gray-200);
+  background: var(--fajma-gray-50) !important;
+  border-radius: 0 0 var(--fajma-radius-lg) var(--fajma-radius-lg);
+  color: var(--fajma-gray-800) !important;
+}
+
+/* ===== STYLES CARTES ===== */
+.cards-section {
+  margin-top: var(--fajma-spacing-lg);
+}
+
+.transactions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: var(--fajma-spacing-lg);
+  padding: var(--fajma-spacing-md) 0;
+}
+
+.transaction-card {
+  transition: all 0.3s ease;
+  border: 1px solid var(--fajma-gray-200);
+  position: relative;
+  overflow: hidden;
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
+}
+
+.transaction-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.transaction-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--fajma-shadow-strong);
+}
+
+.transaction-card:hover::before {
+  transform: scaleX(1);
+}
+
+/* Avatar carte transaction */
+.transaction-card-avatar {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  box-shadow: var(--fajma-shadow-medium);
+  transition: all 0.3s ease;
+}
+
+.transaction-card-avatar.avatar-credit {
+  background: rgba(76, 175, 80, 0.1) !important;
+  border: 2px solid rgba(76, 175, 80, 0.3);
+}
+
+.transaction-card-avatar.avatar-debit {
+  background: rgba(33, 150, 243, 0.1) !important;
+  border: 2px solid rgba(33, 150, 243, 0.3);
+}
+
+.avatar-icon {
+  font-size: 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.avatar-credit .avatar-icon {
+  color: #4CAF50 !important;
+}
+
+.avatar-debit .avatar-icon {
+  color: #2196F3 !important;
+}
+
+.transaction-card:hover .transaction-card-avatar {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* En-tête carte */
+.card-transaction-reference {
+  color: var(--fajma-gray-800) !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.card-transaction-type {
+  color: var(--fajma-gray-600) !important;
+  font-size: 0.85rem !important;
+}
+
+.card-actions {
+  margin-left: auto;
+}
+
+/* Montant dans la carte */
+.transaction-card-amount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fajma-spacing-xs);
+  margin: var(--fajma-spacing-lg) 0;
+  padding: var(--fajma-spacing-md);
+  background: var(--fajma-gray-50);
+  border-radius: var(--fajma-radius-md);
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.transaction-card-amount.amount-credit {
+  color: #4CAF50 !important;
+  background: rgba(76, 175, 80, 0.05);
+}
+
+.transaction-card-amount.amount-debit {
+  color: #2196F3 !important;
+  background: rgba(33, 150, 243, 0.05);
+}
+
+/* Info transaction */
+.transaction-card-info {
+  margin: var(--fajma-spacing-md) 0;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-sm);
+  margin-bottom: var(--fajma-spacing-sm);
+  color: var(--fajma-gray-700) !important;
+  font-size: 0.9rem;
+  padding: var(--fajma-spacing-xs) 0;
+}
+
+.info-icon {
+  color: var(--fajma-gray-500) !important;
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.description-text {
+  font-style: italic;
+  color: var(--fajma-gray-600) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Statut carte */
+.transaction-card-status {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  margin: var(--fajma-spacing-md) 0;
+  justify-content: center;
+}
+
+/* Métadonnées carte */
+.transaction-card-meta {
+  margin-top: var(--fajma-spacing-md);
+  padding-top: var(--fajma-spacing-md);
+  border-top: 1px solid var(--fajma-gray-200);
+}
+
+.balance-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fajma-spacing-sm);
+  padding: var(--fajma-spacing-sm);
+  background: var(--fajma-gray-50);
+  border-radius: var(--fajma-radius-sm);
+}
+
+.balance-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fajma-spacing-xs);
+  flex: 1;
+}
+
+.balance-label {
+  font-size: 0.7rem;
+  color: var(--fajma-gray-600) !important;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.balance-value {
+  font-size: 0.9rem;
+  color: var(--fajma-gray-800) !important;
+  font-weight: 600;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.balance-arrow {
+  color: var(--fajma-primary) !important;
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Actions carte */
+.card-action-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--fajma-spacing-md) !important;
+  border-top: 1px solid var(--fajma-gray-200);
+  background: var(--fajma-gray-50) !important;
+}
+
+.more-actions-btn {
+  color: var(--fajma-gray-600) !important;
+  background: transparent !important;
+}
+
+.more-actions-btn:hover {
+  color: var(--fajma-primary) !important;
+  background: rgba(102, 187, 106, 0.1) !important;
+}
+
+/* ===== ÉTATS CHARGEMENT ET VIDE ===== */
+.loading-section,
+.empty-section {
+  margin: var(--fajma-spacing-xl) 0;
+}
+
+.loading-card,
+.empty-card {
+  text-align: center;
+  background: var(--fajma-white) !important;
+  color: var(--fajma-gray-800) !important;
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-light);
+}
+
+.loading-content,
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fajma-spacing-md);
+  padding: var(--fajma-spacing-xl);
+}
+
+.loading-icon,
+.empty-icon {
+  font-size: 4rem !important;
+  width: 4rem !important;
+  height: 4rem !important;
+  color: var(--fajma-gray-400) !important;
+  margin-bottom: var(--fajma-spacing-md);
+}
+
+.loading-icon {
+  animation: spin 2s linear infinite;
+}
+
+.loading-content h3,
+.empty-content h3 {
+  color: var(--fajma-gray-700) !important;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.loading-content p,
+.empty-content p {
+  color: var(--fajma-gray-600) !important;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ===== PAGINATION CARTES ===== */
+.pagination-card {
+  margin-top: var(--fajma-spacing-lg);
+  background: var(--fajma-gray-50) !important;
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-lg);
+}
+
+.pagination-card .fajma-paginator {
+  background: transparent !important;
+  border: none;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .transactions-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--fajma-spacing-md);
+  }
+}
+
+@media (max-width: 768px) {
+  .transactions-grid {
+    grid-template-columns: 1fr;
+    gap: var(--fajma-spacing-md);
+  }
+
+  .table-container {
+    font-size: 0.8rem;
+  }
+
+  .transaction-card {
+    margin: 0 var(--fajma-spacing-xs);
+  }
+}
+
+/* ===== SCROLLBAR ===== */
+.table-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: var(--fajma-gray-100);
+  border-radius: var(--fajma-radius-sm);
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: var(--fajma-gray-400);
+  border-radius: var(--fajma-radius-sm);
+  transition: background 0.2s ease;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: var(--fajma-gray-500);
+}
+
+/* Utilisateur */
+.user-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fajma-spacing-xs);
+}
+
+.user-name {
+  font-weight: 600;
+  color: var(--fajma-gray-800) !important;
+  font-size: 0.95rem;
+}
+
+.user-email {
+  color: var(--fajma-gray-600) !important;
+  font-size: 0.8rem;
+} 

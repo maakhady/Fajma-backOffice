@@ -9,26 +9,28 @@
           <ng-container matColumnDef="select">
             <th mat-header-cell *matHeaderCellDef>
               <mat-checkbox
+                (click)="$event.stopPropagation()"
                 (change)="onSelectAll()"
                 [checked]="isAllSelected"
                 [indeterminate]="isIndeterminate"
                 color="primary">
               </mat-checkbox>
             </th>
-            <td mat-cell *matCellDef="let user">
+            <td mat-cell *matCellDef="let user" (click)="$event.stopPropagation()">
               <mat-checkbox
+                (click)="$event.stopPropagation()"
                 (change)="toggleSelection(user)"
                 [checked]="isSelected(user)"
                 color="primary">
               </mat-checkbox>
             </td>
-          </ng-container>
+          </ng-container> 
 
           <!-- Colonne Avatar -->
           <ng-container matColumnDef="avatar">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let user">
-              <div class="user-avatar">
+              <div class="user-avatar" [ngClass]="{'avatar-deleted': listContext === 'deleted'}">
                 <span class="avatar-initials">{{ getUserInitials(user) }}</span>
               </div>
             </td>
@@ -49,7 +51,10 @@
           <ng-container matColumnDef="email">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>Email Contact</th>
             <td mat-cell *matCellDef="let user">
-              <span class="user-contact-email">{{ user.contact_email || 'Non défini' }}</span>
+              <div class="contact-info">
+                <mat-icon class="contact-icon">email</mat-icon>
+                <span class="contact-value">{{ user.contact_email || 'Non défini' }}</span>
+              </div>
             </td>
           </ng-container>
 
@@ -57,7 +62,10 @@
           <ng-container matColumnDef="phone">
             <th mat-header-cell *matHeaderCellDef>Téléphone</th>
             <td mat-cell *matCellDef="let user">
-              <span class="user-phone">{{ user.phone || 'Non défini' }}</span>
+              <div class="contact-info">
+                <mat-icon class="contact-icon">phone</mat-icon>
+                <span class="contact-value">{{ formatPhone(user) }}</span>
+              </div>
             </td>
           </ng-container>
 
@@ -66,6 +74,7 @@
             <th mat-header-cell *matHeaderCellDef mat-sort-header>Rôle</th>
             <td mat-cell *matCellDef="let user">
               <mat-chip [class]="'role-chip role-' + user.role">
+                <mat-icon class="chip-icon">{{ getRoleIcon(user.role) }}</mat-icon>
                 {{ user.role | titlecase }}
               </mat-chip>
             </td>
@@ -82,50 +91,85 @@
             </td>
           </ng-container>
 
-          <!-- Colonne Actions -->
+          <!-- Colonne Actions ADAPTATIVE -->
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let user">
-              <button mat-icon-button [matMenuTriggerFor]="actionsMenu" class="action-menu-btn">
+            <td mat-cell *matCellDef="let user" (click)="$event.stopPropagation()">
+              <button mat-icon-button 
+                      [matMenuTriggerFor]="actionsMenu" 
+                      class="action-menu-btn"
+                      (click)="$event.stopPropagation()">
                 <mat-icon>more_vert</mat-icon>
               </button>
               <mat-menu #actionsMenu="matMenu" class="fajma-menu">
+                <!-- Actions communes -->
                 <button mat-menu-item (click)="onUserAction('view', user)">
                   <mat-icon>visibility</mat-icon>
                   <span>Voir détails</span>
                 </button>
-                <button mat-menu-item (click)="onUserAction('edit', user)">
+                
+                <!-- Modification (sauf pour deleted) -->
+                <button mat-menu-item (click)="onUserAction('edit', user)" *ngIf="listContext !== 'deleted'">
                   <mat-icon>edit</mat-icon>
                   <span>Modifier</span>
                 </button>
-                <mat-divider></mat-divider>
-                <button mat-menu-item (click)="onUserAction('activate', user)" *ngIf="!user.is_active">
-                  <mat-icon>check_circle</mat-icon>
-                  <span>Activer</span>
-                </button>
-                <button mat-menu-item (click)="onUserAction('suspend', user)" *ngIf="user.is_active">
-                  <mat-icon>block</mat-icon>
-                  <span>Suspendre</span>
-                </button>
-                <button mat-menu-item (click)="resetUserPassword(user)">
-                  <mat-icon>lock_reset</mat-icon>
-                  <span>Réinitialiser mot de passe</span>
-                </button>
-                <button mat-menu-item (click)="changeUserRole(user)">
-                  <mat-icon>admin_panel_settings</mat-icon>
-                  <span>Changer rôle</span>
-                </button>
-                <mat-divider></mat-divider>
-                <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
-                  <mat-icon>delete</mat-icon>
-                  <span>Supprimer</span>
-                </button>
+
+                <!-- Actions pour ACTIVE -->
+                <ng-container *ngIf="listContext === 'active'">
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onUserAction('suspend', user)" *ngIf="user.is_active">
+                    <mat-icon>pause</mat-icon>
+                    <span>Suspendre</span>
+                  </button>
+                  <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
+                    <mat-icon>archive</mat-icon>
+                    <span>Archiver</span>
+                  </button>
+                </ng-container>
+
+                <!-- Actions pour INACTIVE -->
+                <ng-container *ngIf="listContext === 'inactive'">
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onUserAction('activate', user)">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Activer</span>
+                  </button>
+                  <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
+                    <mat-icon>archive</mat-icon>
+                    <span>Archiver</span>
+                  </button>
+                </ng-container>
+
+                <!-- Actions pour ARCHIVED -->
+                <ng-container *ngIf="listContext === 'archived'">
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onUserAction('restore', user)">
+                    <mat-icon>restore</mat-icon>
+                    <span>Restaurer</span>
+                  </button>
+                  <button mat-menu-item (click)="onUserAction('forceDelete', user)" class="delete-action">
+                    <mat-icon>delete_forever</mat-icon>
+                    <span>Supprimer définitivement</span>
+                  </button>
+                </ng-container>
+
+                <!-- Actions pour DELETED (lecture seule) -->
+                <ng-container *ngIf="listContext === 'deleted'">
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="onUserAction('viewLogs', user)">
+                    <mat-icon>history</mat-icon>
+                    <span>Voir les logs</span>
+                  </button>
+                </ng-container>
               </mat-menu>
             </td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="user-row"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+              class="user-row" 
+              [ngClass]="getRowClass(row)"
+              (click)="onUserAction('view', row)"></tr>
         </table>
       </div>
 
@@ -133,7 +177,7 @@
       <mat-paginator
         [length]="totalUsers"
         [pageSize]="pageSize"
-        [pageSizeOptions]="[10, 20, 50, 100]"
+        [pageSizeOptions]="[10, 25, 50, 100]"
         [pageIndex]="currentPage - 1"
         showFirstLastButtons
         class="fajma-paginator">
@@ -141,100 +185,237 @@
     </mat-card>
   </div>
 
-  <!-- Vue Cartes -->
+  <!-- Vue Cartes ADAPTATIVE -->
   <div class="cards-section" *ngIf="viewMode === 'cards'">
     <div class="users-grid">
-      <mat-card *ngFor="let user of dataSource.data; trackBy: trackByUserId" class="fajma-card user-card">
-        <mat-card-header>
-          <div mat-card-avatar class="user-card-avatar">
-            <span class="avatar-initials">{{ getUserInitials(user) }}</span>
-          </div>
-          <mat-card-title class="card-user-name">{{ getFullName(user) }}</mat-card-title>
-          <mat-card-subtitle class="card-user-email">{{ user.email }}</mat-card-subtitle>
-          <div class="card-actions">
-            <mat-checkbox
-              (change)="toggleSelection(user)"
-              [checked]="isSelected(user)"
-              color="primary">
-            </mat-checkbox>
-          </div>
-        </mat-card-header>
+      <div *ngFor="let user of dataSource.data; trackBy: trackByUserId" class="user-container">
+        <!-- Checkbox de sélection (pas pour deleted car lecture seule) -->
+        <div class="user-selection" *ngIf="listContext !== 'deleted'">
+          <mat-checkbox
+            (change)="toggleSelection(user)"
+            [checked]="isSelected(user)"
+            color="primary">
+          </mat-checkbox>
+        </div>
 
-        <mat-card-content class="fajma-card-content">
-          <div class="user-card-info">
-            <div class="info-row">
-              <mat-icon class="info-icon">phone</mat-icon>
-              <span>{{ user.phone || 'Non défini' }}</span>
-            </div>
-            <div class="info-row">
-              <mat-icon class="info-icon">email</mat-icon>
-              <span>{{ user.contact_email || 'Non défini' }}</span>
-            </div>
-            <div class="info-row">
-              <mat-icon class="info-icon">access_time</mat-icon>
-              <span>{{ getLastLoginText(user) }}</span>
-            </div>
-          </div>
+        <!-- Carte Utilisateur ADAPTATIVE -->
+        <div class="fajma-user-card" 
+             [ngClass]="getUserCardClass(user)"
+             (click)="onUserAction('view', user)">
 
-          <div class="user-card-status">
-            <mat-chip [class]="'status-chip status-' + (user.is_active ? 'active' : 'inactive')">
-              <mat-icon class="chip-icon">{{ user.is_active ? 'check_circle' : 'cancel' }}</mat-icon>
+          <!-- Badge de statut + contexte -->
+          <div class="status-badge-container">
+            <mat-chip class="status-badge" [ngClass]="'badge-' + (user.is_active ? 'active' : 'inactive')">
+              <mat-icon class="badge-icon">{{ user.is_active ? 'check_circle' : 'cancel' }}</mat-icon>
               {{ getStatusText(user) }}
             </mat-chip>
-            <mat-chip [class]="'role-chip role-' + user.role">
-              {{ user.role | titlecase }}
+            <!-- Badge contexte pour archives/deleted -->
+            <mat-chip *ngIf="listContext === 'archived'" class="context-badge archived-badge">
+              <mat-icon>archive</mat-icon>
+              Archivé
+            </mat-chip>
+            <mat-chip *ngIf="listContext === 'deleted'" class="context-badge deleted-badge">
+              <mat-icon>delete_forever</mat-icon>
+              Supprimé
             </mat-chip>
           </div>
 
-          <div class="user-card-meta">
-            <div class="meta-info">
-              <mat-icon class="meta-icon">event</mat-icon>
-              <small>Inscrit le {{ formatDate(user.created_at) }}</small>
+          <!-- En-tête de la carte -->
+          <div class="user-header">
+            <div class="user-avatar-section">
+              <div class="user-avatar-large" [ngClass]="{'avatar-deleted': listContext === 'deleted'}">
+                <span class="avatar-initials-large">{{ getUserInitials(user) }}</span>
+              </div>
+              <div class="user-role-indicator" [ngClass]="'role-' + user.role">
+                <mat-icon>{{ getRoleIcon(user.role) }}</mat-icon>
+              </div>
             </div>
-            <div class="meta-info" *ngIf="user.email_verified_at">
-              <mat-icon class="meta-icon">verified</mat-icon>
-              <small>Email vérifié</small>
+
+            <div class="user-info">
+              <h3 class="user-name">{{ getFullName(user) }}</h3>
+              <p class="user-role-label">{{ user.role | titlecase }}</p>
             </div>
           </div>
-        </mat-card-content>
 
-        <mat-card-actions class="card-action-buttons">
-          <button mat-button color="primary" (click)="onUserAction('view', user)" class="fajma-btn-primary">
-            <mat-icon>visibility</mat-icon>
-            Voir
-          </button>
-          <button mat-button (click)="onUserAction('edit', user)">
-            <mat-icon>edit</mat-icon>
-            Modifier
-          </button>
-          <button mat-icon-button [matMenuTriggerFor]="cardActionsMenu" class="more-actions-btn">
-            <mat-icon>more_vert</mat-icon>
-          </button>
-          <mat-menu #cardActionsMenu="matMenu" class="fajma-menu">
-            <button mat-menu-item (click)="onUserAction('activate', user)" *ngIf="!user.is_active">
-              <mat-icon>check_circle</mat-icon>
-              <span>Activer</span>
+          <!-- Informations de contact -->
+          <div class="user-contact-info">
+            <div class="contact-item" *ngIf="user.email">
+              <mat-icon class="contact-icon">email</mat-icon>
+              <span class="contact-text">{{ user.email }}</span>
+            </div>
+            <div class="contact-item" *ngIf="user.contact_email">
+              <mat-icon class="contact-icon">alternate_email</mat-icon>
+              <span class="contact-text">{{ user.contact_email }}</span>
+            </div>
+            <div class="contact-item" *ngIf="user.phone">
+              <mat-icon class="contact-icon">phone</mat-icon>
+              <span class="contact-text">{{ user.phone }}</span>
+            </div>
+          </div>
+
+          <!-- Métriques importantes -->
+          <div class="user-metrics">
+            <div class="metric-item">
+              <div class="metric-value">{{ formatDate(user.created_at) }}</div>
+              <div class="metric-label">{{ getDateLabel() }}</div>
+            </div>
+            <div class="metric-item" *ngIf="user.last_login_at && listContext !== 'deleted'">
+              <div class="metric-value">{{ formatShortDate(user.last_login_at) }}</div>
+              <div class="metric-label">Dernière connexion</div>
+            </div>
+            <div class="metric-item" *ngIf="user.email_verified_at && listContext !== 'deleted'">
+              <div class="metric-value">
+                <mat-icon style="font-size: 20px; color: #4CAF50;">verified</mat-icon>
+              </div>
+              <div class="metric-label">Email vérifié</div>
+            </div>
+          </div>
+
+          <!-- Actions rapides SELON LE CONTEXTE -->
+          <div class="user-actions" [ngClass]="'actions-context-' + listContext">
+            
+            <!-- Actions pour ACTIVE -->
+            <div class="active-actions" *ngIf="listContext === 'active'">
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onUserAction('view', user); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+              <button mat-raised-button class="action-btn edit-btn"
+                      (click)="onUserAction('edit', user); $event.stopPropagation()">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+              <button mat-raised-button  class="action-btn suspend-btn"
+                      *ngIf="user.is_active"
+                      (click)="onUserAction('suspend', user); $event.stopPropagation()">
+                <mat-icon>pause</mat-icon>
+                <span>Suspendre</span>
+              </button>
+            </div>
+
+            <!-- Actions pour INACTIVE -->
+            <div class="inactive-actions" *ngIf="listContext === 'inactive'">
+              <button mat-raised-button color="primary" class="action-btn activate-btn"
+                      (click)="onUserAction('activate', user); $event.stopPropagation()">
+                <mat-icon>check_circle</mat-icon>
+                <span>Activer</span>
+              </button>
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onUserAction('view', user); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+              <button mat-raised-button color="warn" class="action-btn archive-btn"
+                      (click)="onUserAction('delete', user); $event.stopPropagation()">
+                <mat-icon>archive</mat-icon>
+                <span>Archiver</span>
+              </button>
+            </div>
+
+            <!-- Actions pour ARCHIVED -->
+            <div class="archived-actions" *ngIf="listContext === 'archived'">
+              <button mat-raised-button color="primary" class="action-btn restore-btn"
+                      (click)="onUserAction('restore', user); $event.stopPropagation()">
+                <mat-icon>restore</mat-icon>
+                <span>Restaurer</span>
+              </button>
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onUserAction('view', user); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+              <button mat-raised-button color="warn" class="action-btn force-delete-btn"
+                      (click)="onUserAction('forceDelete', user); $event.stopPropagation()">
+                <mat-icon>delete_forever</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </div>
+
+            <!-- Actions pour DELETED (lecture seule) -->
+            <div class="deleted-actions" *ngIf="listContext === 'deleted'">
+              <button mat-raised-button class="action-btn details-btn"
+                      (click)="onUserAction('view', user); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+              <button mat-raised-button class="action-btn logs-btn"
+                      (click)="onUserAction('viewLogs', user); $event.stopPropagation()">
+                <mat-icon>history</mat-icon>
+                <span>Voir les logs</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Menu contextuel ADAPTATIF -->
+          <div class="user-menu">
+            <button mat-icon-button [matMenuTriggerFor]="userMenu" class="menu-trigger" (click)="$event.stopPropagation()">
+              <mat-icon>more_vert</mat-icon>
             </button>
-            <button mat-menu-item (click)="onUserAction('suspend', user)" *ngIf="user.is_active">
-              <mat-icon>block</mat-icon>
-              <span>Suspendre</span>
-            </button>
-            <button mat-menu-item (click)="resetUserPassword(user)">
-              <mat-icon>lock_reset</mat-icon>
-              <span>Réinitialiser mot de passe</span>
-            </button>
-            <button mat-menu-item (click)="changeUserRole(user)">
-              <mat-icon>admin_panel_settings</mat-icon>
-              <span>Changer rôle</span>
-            </button>
-            <mat-divider></mat-divider>
-            <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
-              <mat-icon>delete</mat-icon>
-              <span>Supprimer</span>
-            </button>
-          </mat-menu>
-        </mat-card-actions>
-      </mat-card>
+            <mat-menu #userMenu="matMenu" class="fajma-menu">
+              <!-- Actions communes -->
+              <button mat-menu-item (click)="onUserAction('view', user)">
+                <mat-icon>visibility</mat-icon>
+                <span>Voir détails</span>
+              </button>
+              
+              <!-- Modification (sauf pour deleted) -->
+              <button mat-menu-item (click)="onUserAction('edit', user)" *ngIf="listContext !== 'deleted'">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+
+              <!-- Actions pour ACTIVE -->
+              <ng-container *ngIf="listContext === 'active'">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onUserAction('suspend', user)" *ngIf="user.is_active">
+                  <mat-icon>pause</mat-icon>
+                  <span>Suspendre</span>
+                </button>
+                <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
+                  <mat-icon>archive</mat-icon>
+                  <span>Archiver</span>
+                </button>
+              </ng-container>
+
+              <!-- Actions pour INACTIVE -->
+              <ng-container *ngIf="listContext === 'inactive'">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onUserAction('activate', user)">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Activer</span>
+                </button>
+                <button mat-menu-item (click)="onUserAction('delete', user)" class="delete-action">
+                  <mat-icon>archive</mat-icon>
+                  <span>Archiver</span>
+                </button>
+              </ng-container>
+
+              <!-- Actions pour ARCHIVED -->
+              <ng-container *ngIf="listContext === 'archived'">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onUserAction('restore', user)">
+                  <mat-icon>restore</mat-icon>
+                  <span>Restaurer</span>
+                </button>
+                <button mat-menu-item (click)="onUserAction('forceDelete', user)" class="delete-action">
+                  <mat-icon>delete_forever</mat-icon>
+                  <span>Supprimer définitivement</span>
+                </button>
+              </ng-container>
+
+              <!-- Actions pour DELETED -->
+              <ng-container *ngIf="listContext === 'deleted'">
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onUserAction('viewLogs', user)">
+                  <mat-icon>history</mat-icon>
+                  <span>Voir les logs</span>
+                </button>
+              </ng-container>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Pagination pour la vue cartes -->
@@ -242,7 +423,7 @@
       <mat-paginator
         [length]="totalUsers"
         [pageSize]="pageSize"
-        [pageSizeOptions]="[10, 20, 50, 100]"
+        [pageSizeOptions]="[10, 25, 50, 100]"
         [pageIndex]="currentPage - 1"
         showFirstLastButtons
         class="fajma-paginator">
@@ -250,34 +431,46 @@
     </mat-card>
   </div>
 
-  <!-- Bouton de rafraîchissement -->
-  <button 
-    mat-fab 
-    color="primary" 
-    class="refresh-fab"
-    (click)="refreshUsers()"
-    [disabled]="isLoadingState"
-    matTooltip="Actualiser la liste">
-    <mat-icon>{{ isLoadingState ? 'hourglass_empty' : 'refresh' }}</mat-icon>
-  </button>
-
-  <!-- État de chargement -->
+  <!-- État de chargement ADAPTATIF -->
   <div class="loading-section" *ngIf="isLoadingState">
     <mat-card class="fajma-card loading-card">
       <mat-card-content class="fajma-card-content">
         <div class="loading-content">
           <mat-icon class="loading-icon">hourglass_empty</mat-icon>
-          <h3>Chargement des utilisateurs...</h3>
+          <h3>{{ getLoadingMessage() }}</h3>
           <p>Veuillez patienter pendant le chargement des données.</p>
-          <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
         </div>
       </mat-card-content>
     </mat-card>
   </div>
 
-  <!-- État vide -->
+  <!-- État vide ADAPTATIF -->
   <div class="empty-section" *ngIf="!isLoadingState && !hasUsers">
     <mat-card class="fajma-card empty-card">
       <mat-card-content class="fajma-card-content">
         <div class="empty-content">
-          <mat-icon class="empty-icon">people_outline</mat-icon>
+          <mat-icon class="empty-icon" [ngClass]="getEmptyIconClass()">{{ getEmptyIcon() }}</mat-icon>
+          <h3>{{ getEmptyTitle() }}</h3>
+          <p>{{ getEmptyMessage() }}</p>
+          
+          <!-- Bouton d'action selon le contexte -->
+          <button mat-raised-button color="primary" 
+                  class="fajma-btn-primary add-user-empty" 
+                  *ngIf="listContext === 'active'"
+                  (click)="onAddUser()">
+            <mat-icon>person_add</mat-icon>
+            Ajouter un utilisateur
+          </button>
+          
+          <!-- Navigation pour les autres contextes -->
+          <div class="empty-navigation" *ngIf="listContext !== 'active'">
+            <button mat-raised-button color="primary" (click)="navigateToActive()">
+              <mat-icon>arrow_back</mat-icon>
+              Voir les utilisateurs actifs
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

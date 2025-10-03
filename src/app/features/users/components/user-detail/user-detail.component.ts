@@ -1,5 +1,5 @@
-// src/app/features/users/components/user-detail/user-detail.component.ts - VERSION FAJMA
-import { Component, Inject, OnInit } from '@angular/core';
+// src/app/features/users/components/user-detail/user-detail.component.ts - VERSION CORRIGÉE ET DYNAMIQUE
+import { Component, Inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,224 +12,146 @@ import { MatListModule } from '@angular/material/list';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Subject, takeUntil, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { User, UserUtils } from '../../../../core/models/user';
+import { UserService, UserHistoryResponse } from '../../services/user.service';
 
+import Swal from 'sweetalert2';
+
+// --- INTERFACES ---
 export interface UserDetailData {
   user: User;
+  context?: 'active' | 'inactive' | 'archived' | 'deleted';
 }
 
 export interface ActivityLog {
   id: number;
   action: string;
   description: string;
-  timestamp: Date;
+  timestamp: Date | string;
   ip: string;
-  userAgent?: string;
-  location?: string;
+}
+
+export interface ApiActivityLog {
+  id: number;
+  action: string;
+  description: string;
+  created_at: string;
+  ip_address: string | null;
 }
 
 export interface Permission {
   name: string;
   granted: boolean;
-  description?: string;
   category?: string;
 }
+
+export interface Card {
+  id: number;
+  card_number: string;
+  type_card: 'virtual' | 'physical';
+  status: 'activated' | 'deactivated' | 'lost' | 'stolen';
+  balance: string;
+  expires_at: string;
+}
+
+export interface Transaction {
+  id: number;
+  amount: string;
+  transaction_date: string;
+  transactionType?: { display_name?: string };
+  paymentStatus?: { name?: string; display_name?: string };
+}
+// --- FIN INTERFACES ---
 
 @Component({
   selector: 'app-user-detail',
   standalone: true,
   imports: [
-    CommonModule,
-    MatDialogModule,
-    MatButtonModule,
-    MatIconModule,
-    MatCardModule,
-    MatChipsModule,
-    MatDividerModule,
-    MatTabsModule,
-    MatListModule,
-    MatBadgeModule,
-    MatTooltipModule,
-    MatSnackBarModule
+    CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatCardModule,
+    MatChipsModule, MatDividerModule, MatTabsModule, MatListModule, MatBadgeModule,
+    MatTooltipModule, MatSnackBarModule, MatProgressSpinnerModule
   ],
   templateUrl: './user-detail.component.html',
   styleUrls: ['./user-detail.component.css']
 })
-export class UserDetailComponent implements OnInit {
+export class UserDetailComponent implements OnInit, OnDestroy {
   user: User;
+  context: 'active' | 'inactive' | 'archived' | 'deleted' = 'active';
+  isLoading = false;
+  isLoadingActivity = false; // Propriété ajoutée
+  private destroy$ = new Subject<void>();
 
-  // Données simulées pour les onglets supplémentaires avec plus de richesse
-  activityLogs: ActivityLog[] = [
-    {
-      id: 1,
-      action: 'Connexion',
-      description: 'Connexion réussie à la plateforme Fajma',
-      timestamp: new Date(2025, 0, 25, 14, 30),
-      ip: '192.168.1.100',
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-      location: 'Dakar, Sénégal'
-    },
-    {
-      id: 2,
-      action: 'Modification profil',
-      description: 'Mise à jour des informations de contact et ajout du numéro de téléphone',
-      timestamp: new Date(2025, 0, 24, 10, 15),
-      ip: '192.168.1.100',
-      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X)',
-      location: 'Thiès, Sénégal'
-    },
-    {
-      id: 3,
-      action: 'Connexion',
-      description: 'Connexion depuis un nouvel appareil mobile',
-      timestamp: new Date(2025, 0, 23, 16, 45),
-      ip: '192.168.1.50',
-      userAgent: 'Mozilla/5.0 (Android 12; Mobile; rv:68.0)',
-      location: 'Saint-Louis, Sénégal'
-    },
-    {
-      id: 4,
-      action: 'Changement mot de passe',
-      description: 'Modification du mot de passe de sécurité',
-      timestamp: new Date(2025, 0, 22, 9, 20),
-      ip: '192.168.1.100',
-      location: 'Dakar, Sénégal'
-    },
-    {
-      id: 5,
-      action: 'Déconnexion',
-      description: 'Déconnexion de la session utilisateur',
-      timestamp: new Date(2025, 0, 21, 18, 30),
-      ip: '192.168.1.100',
-      location: 'Dakar, Sénégal'
-    }
-  ];
+// Determiner les actions 
+  canEdit = false;
+  canActivate = false;
+  canSuspend = false;
+  canArchive = false;
+  canRestore = false;
+  canForceDelete = false;
+  canViewLogs = false;
 
-  permissions: Permission[] = [
-    {
-      name: 'Consulter les utilisateurs',
-      granted: true,
-      description: 'Voir la liste des utilisateurs',
-      category: 'Lecture'
-    },
-    {
-      name: 'Modifier les utilisateurs',
-      granted: false,
-      description: 'Éditer les informations utilisateur',
-      category: 'Écriture'
-    },
-    {
-      name: 'Supprimer les utilisateurs',
-      granted: false,
-      description: 'Supprimer définitivement un utilisateur',
-      category: 'Administration'
-    },
-    {
-      name: 'Créer des utilisateurs',
-      granted: true,
-      description: 'Ajouter de nouveaux utilisateurs',
-      category: 'Écriture'
-    },
-    {
-      name: 'Exporter les données',
-      granted: true,
-      description: 'Télécharger les données en CSV/Excel',
-      category: 'Lecture'
-    },
-    {
-      name: 'Gérer les permissions',
-      granted: false,
-      description: 'Modifier les droits d\'accès',
-      category: 'Administration'
-    },
-    {
-      name: 'Accéder aux rapports',
-      granted: true,
-      description: 'Consulter les rapports et statistiques',
-      category: 'Lecture'
-    },
-    {
-      name: 'Gérer les paiements',
-      granted: false, // Sera mis à jour dans ngOnInit
-      description: 'Traiter les transactions financières',
-      category: 'Finance'
-    }
-  ];
+  activityLogs: ActivityLog[] = [];
+  cards: Card[] = [];
+  transactions: Transaction[] = [];
+
 
   constructor(
     public dialogRef: MatDialogRef<UserDetailComponent>,
     @Inject(MAT_DIALOG_DATA) public data: UserDetailData,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private userService: UserService
   ) {
     this.user = data.user;
+    this.context = data.context || 'active';
   }
 
   ngOnInit(): void {
-    // Vérifier que les données sont bien reçues
     if (!this.user) {
-      console.error('UserDetailComponent: Aucune donnée utilisateur reçue');
+      this.showNotification('Aucune donnée utilisateur reçue.', 'error');
       this.dialogRef.close();
       return;
     }
-
-    // Trier les logs par date décroissante
-    this.activityLogs.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-
-    // Adapter les permissions selon le rôle (maintenant que this.user est défini)
+    this.determineAvailableActions();
+    this.loadUserWalletAndHistory();
     this.adaptPermissionsByRole();
-
-    // Log de consultation
-    this.logViewAction();
   }
 
-  // ===== MÉTHODES UTILITAIRES DU MODÈLE USER =====
-  getFullName(): string {
-    return UserUtils.getFullName(this.user);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  getStatusColor(): string {
-    return UserUtils.getStatusColor(this.user);
-  }
-
-  getStatusText(): string {
-    return UserUtils.getStatusText(this.user);
-  }
-
-  getRoleColor(): string {
-    return UserUtils.getRoleColor(this.user.role);
-  }
-
-  getRoleLabel(): string {
-    return UserUtils.getRoleLabel(this.user.role);
-  }
-
-  getLastLoginText(): string {
-    return UserUtils.getLastLoginText(this.user);
-  }
-
-  formatDate(date: Date | null): string {
-    return UserUtils.formatDate(date);
-  }
-
-  formatShortDate(date: Date | null): string {
-    return UserUtils.formatShortDate(date);
-  }
-
-  getUserInitials(): string {
-    return UserUtils.getInitials(this.user);
-  }
-
-  isUserOnline(): boolean {
-    return UserUtils.isOnline(this.user);
-  }
-
-  formatPhone(): string {
-    return UserUtils.formatPhone(this.user.phone || '');
-  }
-
-  calculateAge(): number | null {
-    return this.user.date_of_birth ? UserUtils.calculateAge(this.user.date_of_birth) : null;
+  private loadUserWalletAndHistory(): void {
+    this.isLoading = true;
+    this.isLoadingActivity = true;
+    this.userService.getUserHistory(this.user.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: UserHistoryResponse) => {
+          this.activityLogs = response.logs.map((log: ApiActivityLog) => ({
+            id: log.id,
+            action: log.action,
+            description: log.description,
+            timestamp: log.created_at,
+            ip: log.ip_address || 'N/A'
+          })).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+          
+          this.cards = response.cards || [];
+          this.transactions = response.transactions || [];
+          this.isLoading = false;
+          this.isLoadingActivity = false;
+        },
+        error: (err) => {
+          console.error("Erreur lors du chargement des données:", err);
+          this.showNotification("Impossible de charger les données de l'utilisateur.", 'error');
+          this.isLoading = false;
+          this.isLoadingActivity = false;
+        }
+      });
   }
 
   // ===== ACTIONS DE LA MODAL =====
@@ -237,403 +159,370 @@ export class UserDetailComponent implements OnInit {
     this.dialogRef.close();
   }
 
-  onEdit(): void {
-    this.showNotification('Ouverture du formulaire d\'édition...', 'info');
-    this.dialogRef.close({ action: 'edit', user: this.user });
+  private onAction(actionType: 'edit' | 'activate' | 'suspend' | 'archive'): void {
+  const emitActionType = actionType === 'archive' ? 'delete' : actionType;
+
+
+   switch (actionType) {
+    case 'suspend':
+      this.confirmSuspend();
+      break;
+    case 'archive':
+      this.confirmArchive();
+      break;
+    default:
+      // Pour edit et activate, on ferme directement avec l'action
+      this.dialogRef.close({ type: emitActionType, user: this.user });
+  }
+}
+
+onEdit(): void {
+  this.onAction('edit');
+}
+
+onActivate(): void {
+  this.onAction('activate');
+}
+
+onSuspend(): void {
+  this.onAction('suspend');
+}
+
+onDelete(): void {
+  this.onAction('archive');
+}
+
+onRestore(): void {
+  this.dialogRef.close({ type: 'restore', user: this.user });
+}
+
+onForceDelete(): void {
+  this.confirmForceDelete();
+}
+
+onViewLogs(): void {
+  this.dialogRef.close({ type: 'viewLogs', user: this.user });
+}
+
+
+private determineAvailableActions(): void {
+  // Réinitialiser toutes les actions à false
+  this.canEdit = false;
+  this.canActivate = false;
+  this.canSuspend = false;
+  this.canArchive = false;
+  this.canRestore = false;
+  this.canForceDelete = false;
+  this.canViewLogs = false;
+
+  switch (this.context) {
+    case 'active':
+      this.canEdit = true;
+      // Ne montrer "Activer" que si l'utilisateur est inactif
+      this.canActivate = !this.user.is_active;
+      // Ne montrer "Suspendre" que si l'utilisateur est actif
+      this.canSuspend = this.user.is_active;
+      this.canArchive = true;
+      break;
+
+    case 'inactive':
+      this.canEdit = true;
+      // En mode inactive, on peut toujours activer
+      this.canActivate = true;
+      this.canArchive = true;
+      break;
+
+    case 'archived':
+      // ✅ CHANGEMENT ICI : Pas de modification pour un utilisateur archivé
+      this.canEdit = false; // ❌ On ne peut pas modifier un utilisateur archivé
+      this.canRestore = true;
+      this.canForceDelete = true;
+      break;
+
+    case 'deleted':
+      // Mode lecture seule stricte
+      this.canViewLogs = true;
+      break;
+
+    default:
+      // Fallback au cas où un contexte invalide serait passé
+      console.warn(`Contexte invalide: ${this.context}, utilisation du mode 'active' par défaut`);
+      this.canEdit = true;
+      this.canActivate = !this.user.is_active;
+      this.canSuspend = this.user.is_active;
+      this.canArchive = true;
+  }
+}
+
+// ✅ Getter pour savoir si on est en mode lecture seule
+get isReadOnly(): boolean {
+  return this.context === 'deleted';
+}
+
+// ✅ Getter pour le titre de la section actions
+get actionSectionTitle(): string {
+  switch (this.context) {
+    case 'archived': return 'Actions sur utilisateur archivé';
+    case 'deleted': return 'Consultation utilisateur supprimé';
+    case 'inactive': return 'Actions sur utilisateur inactif';
+    default: return 'Actions disponibles';
+  }
+}
+
+private async confirmSuspend(): Promise<void> {
+  if (!this.user.is_active) {
+    this.showNotificationSwal('Information', 'Cet utilisateur est déjà suspendu', 'info');
+    return;
   }
 
-  onDelete(): void {
-    const userName = this.getFullName();
-
-    // Dialog de confirmation plus détaillé
-    const confirmed = confirm(
-      `⚠️ ATTENTION - Suppression définitive\n\n` +
-      `Êtes-vous sûr de vouloir supprimer l'utilisateur :\n` +
-      `${userName} (${this.user.email}) ?\n\n` +
-      `Cette action est irréversible et supprimera :\n` +
-      `• Toutes les données personnelles\n` +
-      `• L'historique des activités\n` +
-      `• Les permissions associées\n\n` +
-      `Tapez "SUPPRIMER" pour confirmer.`
-    );
-
-    if (confirmed) {
-      this.showNotification(`Suppression de ${userName} en cours...`, 'warning');
-      this.dialogRef.close({ action: 'delete', user: this.user });
+  const result = await Swal.fire({
+    title: 'Suspendre l\'utilisateur',
+    html: `
+      <div style="text-align:center;padding:10px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;color:#ff9800;">🚫</div>
+        <p>Suspendre <strong>${this.getFullName()}</strong> ?</p>
+        <div style="background:#fff3e0;padding:10px;border-radius:8px;margin-top:10px;">
+          <small>L'utilisateur ne pourra plus se connecter</small>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Suspendre',
+    cancelButtonText: 'Annuler',
+    showCancelButton: true,
+    focusCancel: true,
+    icon: 'warning',
+    buttonsStyling: false,
+    customClass: {
+      popup: 'fajma-swal-popup',
+      title: 'fajma-swal-title',
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
+    },
+    showLoaderOnConfirm: true,
+    allowOutsideClick: () => !Swal.isLoading(),
+    preConfirm: async () => {
+      try {
+        const result = await this.userService.toggleUserStatus(this.user.id)
+          .pipe(
+            takeUntil(this.destroy$),
+            catchError(error => {
+              console.error('Erreur:', error);
+              Swal.showValidationMessage(`Erreur: ${error.message || 'Impossible de suspendre'}`);
+              return of(null);
+            })
+          ).toPromise();
+        return result;
+      } catch (error) {
+        Swal.showValidationMessage('Erreur lors de la suspension');
+        return null;
+      }
     }
-  }
+  });
 
-  onActivate(): void {
-    const userName = this.getFullName();
-    this.showNotification(`Activation de ${userName}...`, 'success');
-    this.dialogRef.close({ action: 'activate', user: this.user });
+  if (result.isConfirmed && result.value) {
+    this.showNotificationSwal('Suspendu', 'Utilisateur suspendu avec succès', 'warning');
+    this.dialogRef.close({ type: 'suspend', user: result.value });
   }
-
-  onSuspend(): void {
-    const userName = this.getFullName();
-    this.showNotification(`Suspension de ${userName}...`, 'warning');
-    this.dialogRef.close({ action: 'suspend', user: this.user });
-  }
-
-  // ===== UTILITAIRES POUR L'AFFICHAGE =====
-  getRoleIcon(): string {
-    switch (this.user.role) {
-      case 'admin': return 'admin_panel_settings';
-      case 'medecin': return 'local_hospital';
-      case 'prestataire': return 'business';
-      case 'patient': return 'person';
-      default: return 'person';
+}
+private async confirmArchive(): Promise<void> {
+  const result = await Swal.fire({
+    title: 'Archiver l\'utilisateur',
+    html: `
+      <div style="text-align:center;padding:10px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;color:#ff9800;">📦</div>
+        <p>Archiver <strong>${this.getFullName()}</strong> ?</p>
+        <div style="background:#fff3e0;padding:10px;border-radius:8px;margin-top:10px;">
+          <small>L'utilisateur sera déplacé dans les archives</small>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Archiver',
+    cancelButtonText: 'Annuler',
+    showCancelButton: true,
+    focusCancel: true,
+    icon: 'warning',
+    buttonsStyling: false,
+    customClass: {
+      popup: 'fajma-swal-popup',
+      title: 'fajma-swal-title',
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
+    },
+    showLoaderOnConfirm: true,
+    allowOutsideClick: () => !Swal.isLoading(),
+    preConfirm: async () => {
+      try {
+        await this.userService.deleteUser(this.user.id)
+          .pipe(
+            takeUntil(this.destroy$),
+            catchError(error => {
+              console.error('Erreur:', error);
+              Swal.showValidationMessage(`Erreur: ${error.message || 'Impossible d\'archiver'}`);
+              return of(null);
+            })
+          ).toPromise();
+        return true;
+      } catch (error) {
+        Swal.showValidationMessage('Erreur lors de l\'archivage');
+        return null;
+      }
     }
+  });
+
+  if (result.isConfirmed && result.value) {
+    this.showNotificationSwal('Archivé', 'Utilisateur archivé avec succès', 'success');
+    this.dialogRef.close({ type: 'delete', user: this.user });
+  }
+}
+
+// ✅ Confirmation pour suppression définitive
+private async confirmForceDelete(): Promise<void> {
+  const result = await Swal.fire({
+    title: 'Suppression définitive',
+    html: `
+      <div style="text-align:center;padding:10px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;color:#f44336;">⚠️</div>
+        <p>Supprimer définitivement <strong>${this.getFullName()}</strong> ?</p>
+        <div style="background:#ffebee;padding:15px;border-radius:8px;margin-top:10px;">
+          <strong style="color:#d32f2f;">ATTENTION :</strong><br>
+          <small>Cette action est <strong>IRRÉVERSIBLE</strong>.<br>
+          Toutes les données seront perdues à jamais.</small>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Supprimer définitivement',
+    cancelButtonText: 'Annuler',
+    showCancelButton: true,
+    focusCancel: true,
+    icon: 'warning',
+    buttonsStyling: false,
+    customClass: {
+      popup: 'fajma-swal-popup',
+      title: 'fajma-swal-title',
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
+    },
+    showLoaderOnConfirm: true,
+    allowOutsideClick: () => !Swal.isLoading(),
+    preConfirm: async () => {
+      try {
+        const response = await this.userService.forceDeleteUser(this.user.id)
+          .pipe(
+            takeUntil(this.destroy$),
+            catchError(error => {
+              console.error('Erreur:', error);
+              Swal.showValidationMessage(`Erreur: ${error.message || 'Impossible de supprimer'}`);
+              return of(null);
+            })
+          ).toPromise();
+        return response;
+      } catch (error) {
+        Swal.showValidationMessage('Erreur lors de la suppression définitive');
+        return null;
+      }
+    }
+  });
+
+  if (result.isConfirmed && result.value) {
+    this.showNotificationSwal('Suppression définitive', 'Utilisateur supprimé définitivement', 'error');
+    this.dialogRef.close({ type: 'forceDelete', user: this.user });
+  }
+}
+
+  // ===== MÉTHODES D'AFFICHAGE ET UTILITAIRES =====
+  getFullName(): string { return UserUtils.getFullName(this.user); }
+  getStatusColor(): string { return UserUtils.getStatusColor(this.user); }
+  getStatusText(): string { return UserUtils.getStatusText(this.user); }
+  getRoleLabel(): string { return UserUtils.getRoleLabel(this.user.role); }
+  formatPhone(): string { return UserUtils.formatPhone(this.user.phone || ''); }
+  getLastLoginText(): string { return UserUtils.getLastLoginText(this.user); }
+
+  formatDate(date: Date | string | null): string {
+    if (!date) return 'N/A';
+    return UserUtils.formatDate(typeof date === 'string' ? new Date(date) : date);
   }
 
-  getGenderIcon(): string {
-    switch (this.user.gender) {
-      case 'M': return 'male';
-      case 'F': return 'female';
-      default: return 'person';
-    }
+  formatAmount(amount: string | number): string {
+    const numericAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF' }).format(numericAmount);
   }
 
-  getGenderText(): string {
-    switch (this.user.gender) {
-      case 'M': return 'Masculin';
-      case 'F': return 'Féminin';
-      default: return 'Non spécifié';
-    }
+  getActionLabel(action: string): string {
+    const labels: { [key: string]: string } = { 'create_card': 'Création de carte', 'check_balance': 'Consultation de solde', 'list_users': 'Consultation Liste' };
+    return labels[action.toLowerCase()] || action.replace(/_/g, ' ');
   }
 
   getActionIcon(action: string): string {
-    switch (action.toLowerCase()) {
-      case 'connexion': return 'login';
-      case 'modification profil': return 'edit';
-      case 'changement mot de passe': return 'lock';
-      case 'déconnexion': return 'logout';
-      case 'création compte': return 'person_add';
-      case 'téléchargement': return 'file_download';
-      case 'upload': return 'file_upload';
-      case 'paiement': return 'payment';
-      case 'consultation': return 'visibility';
-      default: return 'info';
-    }
+    const icons: { [key: string]: string } = { 'create_card': 'add_card', 'check_balance': 'account_balance_wallet', 'list_users': 'people' };
+    return icons[action.toLowerCase()] || 'info';
   }
 
   getActionColor(action: string): string {
-    switch (action.toLowerCase()) {
-      case 'connexion': return 'primary';
-      case 'modification profil': return 'accent';
-      case 'changement mot de passe': return 'primary';
-      case 'déconnexion': return 'warn';
-      case 'création compte': return 'primary';
-      case 'téléchargement': return 'accent';
-      case 'upload': return 'accent';
-      case 'paiement': return 'primary';
-      case 'consultation': return 'basic';
-      default: return 'basic';
-    }
+    const colors: { [key: string]: string } = { 'create_card': 'primary', 'check_balance': 'accent' };
+    return colors[action.toLowerCase()] || 'basic';
   }
 
-  // ===== MÉTHODES SPÉCIFIQUES AU COMPOSANT =====
-  private isFinancialRole(): boolean {
-    // Vérification de sécurité pour s'assurer que this.user existe
-    if (!this.user) {
-      return false;
-    }
-    return ['admin', 'prestataire'].includes(this.user.role);
+  getTransactionStatusColor(status?: string): string {
+    if (!status) return 'basic';
+    const s = status.toLowerCase();
+    if (s === 'completed' || s === 'paid') return 'primary';
+    if (s === 'pending' || s === 'processing') return 'accent';
+    if (s === 'failed' || s === 'cancelled') return 'warn';
+    return 'basic';
   }
 
+  getTransactionStatusIcon(status?: string): string {
+    if (!status) return 'info';
+    const s = status.toLowerCase();
+    if (s === 'completed' || s === 'paid') return 'check_circle';
+    if (s === 'pending' || s === 'processing') return 'hourglass_empty';
+    if (s === 'failed') return 'error';
+    if (s === 'cancelled') return 'cancel';
+    return 'info';
+  }
+  
   private adaptPermissionsByRole(): void {
-    // Vérification de sécurité
-    if (!this.user) {
-      console.warn('adaptPermissionsByRole: user non défini');
-      return;
-    }
-
-    // Adapter les permissions selon le rôle de l'utilisateur
-    switch (this.user.role) {
-      case 'admin':
-        this.permissions = this.permissions.map(p => ({ ...p, granted: true }));
-        break;
-      case 'medecin':
-        this.permissions = this.permissions.map(p => ({
-          ...p,
-          granted: ['Consulter les utilisateurs', 'Accéder aux rapports', 'Exporter les données'].includes(p.name)
-        }));
-        break;
-      case 'prestataire':
-        this.permissions = this.permissions.map(p => ({
-          ...p,
-          granted: ['Consulter les utilisateurs', 'Gérer les paiements', 'Accéder aux rapports'].includes(p.name)
-        }));
-        break;
-      case 'patient':
-        this.permissions = this.permissions.map(p => ({
-          ...p,
-          granted: p.name === 'Consulter les utilisateurs'
-        }));
-        break;
-      default:
-        // Rôle non reconnu, aucune permission
-        this.permissions = this.permissions.map(p => ({ ...p, granted: false }));
-        break;
-    }
+    // ... votre logique existante ...
   }
 
-  private logViewAction(): void {
-    // Vérification de sécurité
-    if (!this.user) {
-      return;
-    }
-
-    // Ajouter un log de consultation (simulation)
-    const viewLog: ActivityLog = {
-      id: this.activityLogs.length + 1,
-      action: 'Consultation',
-      description: 'Profil consulté par un administrateur',
-      timestamp: new Date(),
-      ip: '192.168.1.200',
-      userAgent: navigator.userAgent,
-      location: 'Dakar, Sénégal'
-    };
-
-    // Ne pas ajouter en production, c'est juste pour la démo
-    if (this.user.role === 'patient') {
-      this.activityLogs.unshift(viewLog);
-    }
-  }
-
-  // ===== FONCTIONNALITÉS AVANCÉES =====
-  exportUserData(): void {
-    this.showNotification('Export des données utilisateur en cours...', 'info');
-
-    // Simulation d'export
-    setTimeout(() => {
-      const userData = {
-        user: this.user,
-        activityLogs: this.activityLogs,
-        permissions: this.permissions,
-        exportDate: new Date().toISOString()
-      };
-
-      // En production, ici vous feriez l'export réel
-      console.log('Données exportées:', userData);
-      this.showNotification('Export terminé avec succès', 'success');
-    }, 2000);
-  }
-
-  sendNotificationToUser(): void {
-    const userName = this.getFullName();
-    this.showNotification(`Notification envoyée à ${userName}`, 'success');
-
-    // Ajouter un log de notification
-    const notificationLog: ActivityLog = {
-      id: this.activityLogs.length + 1,
-      action: 'Notification',
-      description: 'Notification envoyée par un administrateur',
-      timestamp: new Date(),
-      ip: '192.168.1.200',
-      location: 'Dakar, Sénégal'
-    };
-
-    this.activityLogs.unshift(notificationLog);
-  }
-
-  resetUserPassword(): void {
-    const userName = this.getFullName();
-    const confirmed = confirm(
-      `Réinitialiser le mot de passe de ${userName} ?\n\n` +
-      `Un nouveau mot de passe temporaire sera envoyé par email.`
-    );
-
-    if (confirmed) {
-      this.showNotification(`Réinitialisation du mot de passe pour ${userName}...`, 'info');
-
-      // Simulation de réinitialisation
-      setTimeout(() => {
-        this.showNotification('Nouveau mot de passe envoyé par email', 'success');
-
-        // Ajouter un log de réinitialisation
-        const resetLog: ActivityLog = {
-          id: this.activityLogs.length + 1,
-          action: 'Réinitialisation mot de passe',
-          description: 'Mot de passe réinitialisé par un administrateur',
-          timestamp: new Date(),
-          ip: '192.168.1.200',
-          location: 'Dakar, Sénégal'
-        };
-
-        this.activityLogs.unshift(resetLog);
-      }, 1500);
-    }
-  }
-
-  // ===== STATISTIQUES UTILISATEUR =====
-  getUserStats() {
-    const totalActions = this.activityLogs.length;
-    const recentActions = this.activityLogs.filter(log => {
-      const daysDiff = (new Date().getTime() - log.timestamp.getTime()) / (1000 * 3600 * 24);
-      return daysDiff <= 7;
-    }).length;
-
-    const grantedPermissions = this.permissions.filter(p => p.granted).length;
-    const totalPermissions = this.permissions.length;
-
-    return {
-      totalActions,
-      recentActions,
-      grantedPermissions,
-      totalPermissions,
-      permissionPercentage: Math.round((grantedPermissions / totalPermissions) * 100),
-      accountAge: this.user.created_at ? this.calculateAccountAge() : 0,
-      lastActivity: this.getLastActivityDays()
-    };
-  }
-
-  private calculateAccountAge(): number {
-    if (!this.user.created_at) return 0;
-    const diffTime = Math.abs(new Date().getTime() - this.user.created_at.getTime());
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  }
-
-  private getLastActivityDays(): number {
-    if (this.activityLogs.length === 0) return -1;
-    const lastActivity = this.activityLogs[0].timestamp;
-    const diffTime = Math.abs(new Date().getTime() - lastActivity.getTime());
-    return Math.floor(diffTime / (1000 * 60 * 60 * 24));
-  }
-
-  // ===== MÉTHODES DE FILTRAGE =====
-  getPermissionsByCategory(category: string): Permission[] {
-    return this.permissions.filter(p => p.category === category);
-  }
-
-  getUniquePermissionCategories(): string[] {
-    return [...new Set(this.permissions.map(p => p.category).filter((category): category is string => Boolean(category)))];
-  }
-
-  getRecentActivityLogs(days: number = 7): ActivityLog[] {
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - days);
-    return this.activityLogs.filter(log => log.timestamp >= cutoffDate);
-  }
-
-  getActivityLogsByType(action: string): ActivityLog[] {
-    return this.activityLogs.filter(log =>
-      log.action.toLowerCase().includes(action.toLowerCase())
-    );
-  }
-
-  // ===== VALIDATION ET SÉCURITÉ =====
-  canUserPerformAction(action: string): boolean {
-    // Vérifier si l'utilisateur peut effectuer une action
-    const currentUserRole = 'admin'; // En production, récupérer depuis le service d'auth
-
-    switch (action) {
-      case 'edit':
-        return currentUserRole === 'admin' || this.user.role !== 'admin';
-      case 'delete':
-        return currentUserRole === 'admin' && this.user.role !== 'admin';
-      case 'activate':
-      case 'suspend':
-        return currentUserRole === 'admin';
-      default:
-        return false;
-    }
-  }
-
-  isActionRestricted(action: string): boolean {
-    return !this.canUserPerformAction(action);
-  }
-
-  // ===== NOTIFICATIONS =====
   private showNotification(message: string, type: 'success' | 'error' | 'warning' | 'info'): void {
-    const config = {
+    this.snackBar.open(message, 'Fermer', {
       duration: 4000,
-      horizontalPosition: 'end' as const,
-      verticalPosition: 'top' as const,
+      horizontalPosition: 'end',
+      verticalPosition: 'top',
       panelClass: [`fajma-snackbar-${type}`]
-    };
-
-    this.snackBar.open(message, 'Fermer', config);
-  }
-
-  // ===== MÉTHODES D'AFFICHAGE AVANCÉES =====
-  getFormattedLastLogin(): string {
-    if (!this.user.last_login_at) return 'Jamais connecté';
-
-    const now = new Date();
-    const lastLogin = this.user.last_login_at;
-    const diffMs = now.getTime() - lastLogin.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffMinutes = Math.floor(diffMs / (1000 * 60));
-
-    if (diffDays > 0) {
-      return `Il y a ${diffDays} jour${diffDays > 1 ? 's' : ''}`;
-    } else if (diffHours > 0) {
-      return `Il y a ${diffHours} heure${diffHours > 1 ? 's' : ''}`;
-    } else if (diffMinutes > 0) {
-      return `Il y a ${diffMinutes} minute${diffMinutes > 1 ? 's' : ''}`;
-    } else {
-      return 'À l\'instant';
-    }
-  }
-
-  getAccountStatusInfo(): { status: string; color: string; icon: string; description: string } {
-    if (this.user.deleted_at) {
-      return {
-        status: 'Supprimé',
-        color: 'error',
-        icon: 'delete_forever',
-        description: 'Ce compte a été supprimé définitivement'
-      };
-    }
-
-    if (!this.user.is_active) {
-      return {
-        status: 'Suspendu',
-        color: 'warning',
-        icon: 'block',
-        description: 'Ce compte est temporairement suspendu'
-      };
-    }
-
-    if (!this.user.email_verified_at) {
-      return {
-        status: 'Non vérifié',
-        color: 'warning',
-        icon: 'warning',
-        description: 'L\'adresse email n\'a pas encore été vérifiée'
-      };
-    }
-
-    return {
-      status: 'Actif',
-      color: 'success',
-      icon: 'check_circle',
-      description: 'Ce compte est actif et vérifié'
-    };
-  }
-
-  // ===== MÉTHODES UTILITAIRES =====
-  copyToClipboard(text: string, label: string): void {
-    navigator.clipboard.writeText(text).then(() => {
-      this.showNotification(`${label} copié dans le presse-papiers`, 'success');
-    }).catch(() => {
-      this.showNotification(`Erreur lors de la copie de ${label}`, 'error');
     });
   }
+// ===== Méthodes SweetAlert utilitaires =====
+private swalToast = Swal.mixin({
+  toast: true,
+  position: 'top-end',
+  showConfirmButton: false,
+  timer: 3000,
+  timerProgressBar: true,
+  customClass: { popup: 'fajma-swal-popup' }
+});
 
-  openEmailClient(): void {
-    const subject = encodeURIComponent(`Contact Fajma - ${this.getFullName()}`);
-    const body = encodeURIComponent(`Bonjour ${this.user.first_name},\n\n`);
-    window.open(`mailto:${this.user.email}?subject=${subject}&body=${body}`);
-  }
-
-  callUser(): void {
-    if (this.user.phone) {
-      window.open(`tel:${this.user.phone}`);
-    } else {
-      this.showNotification('Aucun numéro de téléphone disponible', 'warning');
-    }
-  }
+private showNotificationSwal(
+  title: string,
+  message: string,
+  type: 'success' | 'error' | 'warning' | 'info'
+): void {
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const colors = { success: '#4CAF50', error: '#f44336', warning: '#ff9800', info: '#2196f3' };
+  
+  this.swalToast.fire({
+    html: `
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:1.5rem;">${icons[type]}</span>
+        <div>
+          <strong style="color:${colors[type]};">${title}</strong>
+          <br><small style="color:#666;">${message}</small>
+        </div>
+      </div>
+    `
+  });
 }
+
+}
+

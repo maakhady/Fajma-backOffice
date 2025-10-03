@@ -1,119 +1,64 @@
-/* src/app/features/users/components/user-list/user-list.component.css */
+/* src/app/features/users/components/user-list.component.css */
 
-/* ========================================
-   VARIABLES FAJMA POUR USER LIST
-======================================== */
-:host {
-  /* Couleurs Fajma alignées */
-  --fajma-primary: #66BB6A;        /* Vert clair principal */
-  --fajma-primary-light: #81C784;  /* Vert encore plus clair */
-  --fajma-primary-dark: #4CAF50;   /* Vert moyen */
-  --fajma-accent: #D32F2F;         /* Rouge de la croix médicale */
-  --fajma-accent-light: #EF5350;
-  --fajma-accent-dark: #B71C1C;
-
-  /* Couleurs neutres - MODE CLAIR FORCÉ */
-  --fajma-white: #FFFFFF;
-  --fajma-gray-50: #FAFAFA;
-  --fajma-gray-100: #F5F5F5;
-  --fajma-gray-200: #EEEEEE;
-  --fajma-gray-300: #E0E0E0;
-  --fajma-gray-400: #BDBDBD;
-  --fajma-gray-500: #9E9E9E;
-  --fajma-gray-600: #757575;
-  --fajma-gray-700: #616161;
-  --fajma-gray-800: #424242;
-  --fajma-gray-900: #212121;
-
-  /* Ombres Fajma */
-  --fajma-shadow-light: 0 2px 4px rgba(102, 187, 106, 0.1);
-  --fajma-shadow-medium: 0 4px 12px rgba(102, 187, 106, 0.15);
-  --fajma-shadow-strong: 0 8px 24px rgba(102, 187, 106, 0.2);
-  --fajma-shadow-protective: 0 6px 20px rgba(102, 187, 106, 0.12);
-  --fajma-shadow-extra-strong: 0 12px 40px rgba(102, 187, 106, 0.25);
-
-  /* Espacements */
-  --fajma-spacing-xs: 4px;
-  --fajma-spacing-sm: 8px;
-  --fajma-spacing-md: 16px;
-  --fajma-spacing-lg: 24px;
-  --fajma-spacing-xl: 32px;
-
-  /* Border radius */
-  --fajma-radius-sm: 4px;
-  --fajma-radius-md: 8px;
-  --fajma-radius-lg: 12px;
-  --fajma-radius-xl: 16px;
-}
-
-/* ========================================
-   CONTAINER PRINCIPAL - MODE CLAIR FORCÉ
-======================================== */
 .user-list-container {
   margin-top: var(--fajma-spacing-lg);
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
 }
 
-/* ===== STYLES TABLEAU FAJMA - CORRIGÉS ===== */
+/* ===== STYLES TABLEAU UTILISATEURS ===== */
 .table-card {
   margin-bottom: var(--fajma-spacing-xl);
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-  border: 1px solid var(--fajma-gray-200);
-  border-radius: var(--fajma-radius-lg);
-  box-shadow: var(--fajma-shadow-light);
 }
 
 .table-container {
   overflow-x: auto;
   max-height: 600px;
-  background: var(--fajma-white) !important;
 }
 
 .users-table {
   width: 100%;
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
+  background: var(--fajma-white);
 }
 
 .users-table .mat-mdc-header-cell {
-  background: var(--fajma-gray-50) !important;
+  background: var(--fajma-gray-50);
   font-weight: 600;
-  color: var(--fajma-gray-800) !important;
+  color: var(--fajma-gray-800);
   border-bottom: 2px solid var(--fajma-gray-200);
   font-size: 0.9rem;
+}
+
+/* === COLONNE SÉLECTION - COMPAT MDC === */
+.users-table th.mat-mdc-header-cell:first-child,
+.users-table td.mat-mdc-cell:first-child {
+  width: 52px;
+  min-width: 52px;
+  max-width: 52px;
+  text-align: center;
+  padding: 0 8px;
 }
 
 .user-row {
   transition: all 0.2s ease;
   cursor: pointer;
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
 }
 
 .user-row:hover {
-  background: var(--fajma-gray-50) !important;
+  background: var(--fajma-gray-50);
   transform: translateX(2px);
 }
 
-.user-row .mat-mdc-cell {
-  color: var(--fajma-gray-800) !important;
-}
-
-/* Avatar utilisateur */
+/* Avatar utilisateur dans le tableau */
 .user-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
-  color: var(--fajma-white) !important;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
   box-shadow: var(--fajma-shadow-light);
-  transition: transform 0.2s ease;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
 }
 
 .user-avatar:hover {
@@ -123,7 +68,8 @@
 .avatar-initials {
   font-size: 14px;
   font-weight: 600;
-  color: var(--fajma-white) !important;
+  color: var(--fajma-white);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 /* Cellule nom utilisateur */
@@ -135,19 +81,33 @@
 
 .user-name {
   font-weight: 600;
-  color: var(--fajma-gray-800) !important;
+  color: var(--fajma-gray-800);
   font-size: 0.95rem;
 }
 
 .user-email {
-  color: var(--fajma-gray-600) !important;
-  font-size: 0.8rem;
+  color: var(--fajma-gray-600);
+  font-size: 0.75rem;
+  text-transform: lowercase;
 }
 
-.user-contact-email,
-.user-phone {
-  color: var(--fajma-gray-700) !important;
+/* Contact info dans tableau */
+.contact-info {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
   font-size: 0.85rem;
+}
+
+.contact-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--fajma-gray-500);
+}
+
+.contact-value {
+  color: var(--fajma-gray-700);
 }
 
 /* Chips pour rôles et statuts */
@@ -165,65 +125,63 @@
 }
 
 .chip-icon {
-  font-size: 16px !important;
-  width: 16px !important;
-  height: 16px !important;
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
 }
 
 /* Chips de statut */
 .status-active {
-  background: rgba(76, 175, 80, 0.1) !important;
-  color: #4CAF50 !important;
+  background: rgba(76, 175, 80, 0.1);
+  color: #4CAF50;
   border: 1px solid rgba(76, 175, 80, 0.3);
 }
 
 .status-inactive {
-  background: rgba(158, 158, 158, 0.1) !important;
-  color: var(--fajma-gray-600) !important;
+  background: rgba(158, 158, 158, 0.1);
+  color: var(--fajma-gray-600);
   border: 1px solid rgba(158, 158, 158, 0.3);
 }
 
 /* Chips de rôle */
 .role-patient {
-  background: rgba(102, 187, 106, 0.1) !important;
-  color: var(--fajma-primary) !important;
+  background: rgba(102, 187, 106, 0.1);
+  color: var(--fajma-primary);
   border: 1px solid rgba(102, 187, 106, 0.3);
 }
 
 .role-admin {
-  background: rgba(211, 47, 47, 0.1) !important;
-  color: var(--fajma-accent) !important;
+  background: rgba(211, 47, 47, 0.1);
+  color: var(--fajma-accent);
   border: 1px solid rgba(211, 47, 47, 0.3);
 }
 
 .role-medecin {
-  background: rgba(33, 150, 243, 0.1) !important;
-  color: #2196F3 !important;
+  background: rgba(33, 150, 243, 0.1);
+  color: #2196F3;
   border: 1px solid rgba(33, 150, 243, 0.3);
 }
 
 .role-prestataire {
-  background: rgba(255, 152, 0, 0.1) !important;
-  color: #FF9800 !important;
+  background: rgba(255, 152, 0, 0.1);
+  color: #FF9800;
   border: 1px solid rgba(255, 152, 0, 0.3);
 }
 
 /* Menu d'actions */
 .action-menu-btn {
-  color: var(--fajma-gray-600) !important;
+  color: var(--fajma-gray-600);
   transition: all 0.2s ease;
-  background: transparent !important;
 }
 
 .action-menu-btn:hover {
-  color: var(--fajma-primary) !important;
-  background: rgba(102, 187, 106, 0.1) !important;
+  color: var(--fajma-primary);
+  background: rgba(102, 187, 106, 0.1);
 }
 
 .fajma-menu {
   border-radius: var(--fajma-radius-md) !important;
   box-shadow: var(--fajma-shadow-strong) !important;
-  background: var(--fajma-white) !important;
 }
 
 .delete-action {
@@ -237,35 +195,55 @@
 /* Pagination */
 .fajma-paginator {
   border-top: 1px solid var(--fajma-gray-200);
-  background: var(--fajma-gray-50) !important;
+  background: var(--fajma-gray-50);
   border-radius: 0 0 var(--fajma-radius-lg) var(--fajma-radius-lg);
-  color: var(--fajma-gray-800) !important;
 }
-
-/* ===== STYLES CARTES FAJMA - CORRIGÉS ===== */
+/* ===== VUE CARTES UTILISATEURS STYLE FAJMA ===== */
 .cards-section {
   margin-top: var(--fajma-spacing-lg);
 }
 
 .users-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-  gap: var(--fajma-spacing-lg);
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: var(--fajma-spacing-xl);
   padding: var(--fajma-spacing-md) 0;
 }
 
-.user-card {
-  transition: all 0.3s ease;
-  border: 1px solid var(--fajma-gray-200);
+.user-container {
   position: relative;
-  overflow: hidden;
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-  border-radius: var(--fajma-radius-lg);
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.user-selection {
+  position: absolute;
+  top: var(--fajma-spacing-sm);
+  left: var(--fajma-spacing-sm);
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 2px;
   box-shadow: var(--fajma-shadow-light);
 }
 
-.user-card::before {
+/* Carte utilisateur style professionnel */
+.fajma-user-card {
+  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
+  border-radius: var(--fajma-radius-lg);
+  box-shadow: var(--fajma-shadow-medium);
+  border: 1px solid var(--fajma-gray-200);
+  padding: var(--fajma-spacing-lg);
+  padding-top: 56px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+}
+
+.fajma-user-card::before {
   content: '';
   position: absolute;
   top: 0;
@@ -277,130 +255,307 @@
   transition: transform 0.3s ease;
 }
 
-.user-card:hover {
-  transform: translateY(-6px);
+.fajma-user-card:hover {
+  transform: translateY(-8px);
   box-shadow: var(--fajma-shadow-strong);
 }
 
-.user-card:hover::before {
+.fajma-user-card:hover::before {
   transform: scaleX(1);
 }
 
-/* Avatar carte utilisateur */
-.user-card-avatar {
+/* Badge de statut en haut */
+.status-badge-container {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 20;
+}
+
+.status-badge {
+  font-size: 0.7rem !important;
+  height: 24px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.3px !important;
   display: flex !important;
+  align-items: center !important;
+  gap: var(--fajma-spacing-xs) !important;
+}
+
+.badge-icon {
+  font-size: 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.badge-active {
+  background: rgba(76, 175, 80, 0.1) !important;
+  color: #4CAF50 !important;
+  border: 1px solid rgba(76, 175, 80, 0.3) !important;
+}
+
+.badge-inactive {
+  background: rgba(158, 158, 158, 0.1) !important;
+  color: var(--fajma-gray-600) !important;
+  border: 1px solid rgba(158, 158, 158, 0.3) !important;
+}
+
+/* En-tête de la carte */
+.user-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fajma-spacing-md);
+  margin-bottom: var(--fajma-spacing-lg);
+  padding-bottom: var(--fajma-spacing-md);
+  border-bottom: 2px solid var(--fajma-gray-200);
+}
+
+.user-avatar-section {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.user-avatar-large {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px !important;
-  height: 48px !important;
-  border-radius: 50% !important;
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
-  color: var(--fajma-white) !important;
-  font-weight: 600;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
   box-shadow: var(--fajma-shadow-medium);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 3px solid transparent;
 }
 
-.user-card-avatar .avatar-initials {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--fajma-white) !important;
+.fajma-user-card:hover .user-avatar-large {
+  transform: scale(1.05);
+  box-shadow: var(--fajma-shadow-strong);
 }
 
-/* En-tête de carte */
-.card-user-name {
-  color: var(--fajma-gray-800) !important;
-  font-size: 1.1rem !important;
-  font-weight: 600 !important;
+.avatar-initials-large {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--fajma-white);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-.card-user-email {
-  color: var(--fajma-gray-600) !important;
-  font-size: 0.85rem !important;
-}
-
-.card-actions {
-  margin-left: auto;
-}
-
-/* Contenu de la carte */
-.user-card-info {
-  margin: var(--fajma-spacing-md) 0;
-}
-
-.info-row {
+/* Indicateur de rôle */
+.user-role-indicator {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: var(--fajma-spacing-sm);
-  margin-bottom: var(--fajma-spacing-sm);
-  color: var(--fajma-gray-700) !important;
-  font-size: 0.9rem;
-  padding: var(--fajma-spacing-xs) 0;
+  justify-content: center;
+  border: 2px solid var(--fajma-white);
+  box-shadow: var(--fajma-shadow-light);
 }
 
-.info-icon {
-  color: var(--fajma-gray-500) !important;
-  font-size: 18px !important;
-  width: 18px !important;
-  height: 18px !important;
+.user-role-indicator.role-patient {
+  background: var(--fajma-primary);
+  color: var(--fajma-white);
 }
 
-.user-card-status {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  margin: var(--fajma-spacing-md) 0;
-  flex-wrap: wrap;
-  align-items: center;
+.user-role-indicator.role-admin {
+  background: var(--fajma-accent);
+  color: var(--fajma-white);
 }
 
-/* Métadonnées de la carte */
-.user-card-meta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fajma-spacing-xs);
-  margin-top: var(--fajma-spacing-md);
-  padding-top: var(--fajma-spacing-md);
-  border-top: 1px solid var(--fajma-gray-200);
+.user-role-indicator.role-medecin {
+  background: #2196F3;
+  color: var(--fajma-white);
 }
 
-.meta-info {
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-xs);
+.user-role-indicator.role-prestataire {
+  background: #FF9800;
+  color: var(--fajma-white);
 }
 
-.meta-icon {
-  color: var(--fajma-gray-500) !important;
+.user-role-indicator mat-icon {
   font-size: 14px !important;
   width: 14px !important;
   height: 14px !important;
 }
 
-.meta-info small {
-  color: var(--fajma-gray-600) !important;
-  font-size: 0.75rem;
+/* Informations utilisateur */
+.user-info {
+  flex: 1;
+  min-width: 0;
 }
 
-/* Actions de carte */
-.card-action-buttons {
+.user-name {
+  margin: 0 0 var(--fajma-spacing-xs) 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--fajma-gray-800);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  line-height: 1.2;
+}
+
+.user-role-label {
+  margin: 0;
+  color: var(--fajma-gray-600);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Informations de contact */
+.user-contact-info {
+  margin-bottom: var(--fajma-spacing-lg);
+}
+
+.contact-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: var(--fajma-spacing-md) !important;
+  gap: var(--fajma-spacing-sm);
+  margin-bottom: var(--fajma-spacing-xs);
+  padding: var(--fajma-spacing-xs) 0;
+  transition: all 0.2s ease;
+}
+
+.contact-item:hover {
+  background: var(--fajma-gray-50);
+  border-radius: var(--fajma-radius-sm);
+  padding-left: var(--fajma-spacing-xs);
+}
+
+.contact-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--fajma-primary);
+  flex-shrink: 0;
+}
+
+.contact-text {
+  font-size: 0.85rem;
+  color: var(--fajma-gray-700);
+  font-weight: 500;
+}
+
+/* Métriques utilisateur */
+.user-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: var(--fajma-spacing-md);
+  margin-bottom: var(--fajma-spacing-lg);
+  padding: var(--fajma-spacing-md);
+  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
+  border-radius: var(--fajma-radius-md);
+  border: 1px solid var(--fajma-gray-200);
+}
+
+.metric-item {
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.metric-item:hover {
+  transform: translateY(-2px);
+}
+
+.metric-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fajma-gray-800);
+  margin-bottom: var(--fajma-spacing-xs);
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  color: var(--fajma-gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* Actions utilisateur */
+.user-actions {
+  margin-top: auto;
+  padding-top: var(--fajma-spacing-md);
   border-top: 1px solid var(--fajma-gray-200);
-  background: var(--fajma-gray-50) !important;
 }
 
-.more-actions-btn {
+.action-btn {
+  flex: 1;
+  min-width: 100px;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--fajma-spacing-xs) !important;
+  transition: all 0.2s ease !important;
+  border-radius: var(--fajma-radius-sm) !important;
+  height: 36px !important;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--fajma-shadow-medium) !important;
+}
+
+.action-btn mat-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Boutons spécifiques */
+.details-btn {
+  background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.edit-btn {
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.activate-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.deactivate-btn {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+/* Menu contextuel */
+.user-menu {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 40;
+}
+
+.menu-trigger {
+  background: rgba(255, 255, 255, 0.95) !important;
   color: var(--fajma-gray-600) !important;
-  background: transparent !important;
+  border-radius: 10px !important;
+  box-shadow: var(--fajma-shadow-light) !important;
+  transition: all 0.2s ease !important;
 }
 
-.more-actions-btn:hover {
+.menu-trigger:hover {
+  background: var(--fajma-white) !important;
   color: var(--fajma-primary) !important;
-  background: rgba(102, 187, 106, 0.1) !important;
+  transform: scale(1.1) !important;
 }
 
-/* ===== ÉTATS DE CHARGEMENT ET VIDE - CORRIGÉS ===== */
+/* ===== ÉTATS DE CHARGEMENT ET VIDE ===== */
 .loading-section,
 .empty-section {
   margin: var(--fajma-spacing-xl) 0;
@@ -409,11 +564,7 @@
 .loading-card,
 .empty-card {
   text-align: center;
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-  border: 1px solid var(--fajma-gray-200);
-  border-radius: var(--fajma-radius-lg);
-  box-shadow: var(--fajma-shadow-light);
+  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
 }
 
 .loading-content,
@@ -430,7 +581,7 @@
   font-size: 4rem !important;
   width: 4rem !important;
   height: 4rem !important;
-  color: var(--fajma-gray-400) !important;
+  color: var(--fajma-gray-400);
   margin-bottom: var(--fajma-spacing-md);
 }
 
@@ -444,7 +595,7 @@
 
 .loading-content h3,
 .empty-content h3 {
-  color: var(--fajma-gray-700) !important;
+  color: var(--fajma-gray-700);
   margin: 0;
   font-size: 1.3rem;
   font-weight: 600;
@@ -452,7 +603,7 @@
 
 .loading-content p,
 .empty-content p {
-  color: var(--fajma-gray-600) !important;
+  color: var(--fajma-gray-600);
   margin: 0;
   line-height: 1.5;
   max-width: 400px;
@@ -460,37 +611,6 @@
 
 .add-user-empty {
   margin-top: var(--fajma-spacing-md);
-}
-
-/* ===== BOUTON DE RAFRAÎCHISSEMENT - CORRIGÉ ===== */
-.refresh-fab {
-  position: fixed;
-  bottom: var(--fajma-spacing-xl);
-  right: var(--fajma-spacing-xl);
-  z-index: 1000;
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
-  color: var(--fajma-white) !important;
-  box-shadow: var(--fajma-shadow-strong);
-  transition: all 0.3s ease;
-}
-
-.refresh-fab:hover {
-  transform: scale(1.1) rotate(180deg);
-  box-shadow: var(--fajma-shadow-extra-strong);
-}
-
-.refresh-fab:disabled {
-  background: var(--fajma-gray-400) !important;
-  transform: none;
-}
-
-.refresh-fab mat-icon {
-  transition: transform 0.3s ease;
-  color: var(--fajma-white) !important;
-}
-
-.refresh-fab:disabled mat-icon {
-  animation: spin 1s linear infinite;
 }
 
 /* ===== PAGINATION POUR VUE CARTES ===== */
@@ -506,140 +626,301 @@
   border: none;
 }
 
-/* ===== BARRE DE PROGRESSION ===== */
-.loading-content mat-progress-bar {
-  margin-top: var(--fajma-spacing-md);
-  width: 200px;
-  border-radius: var(--fajma-radius-sm);
+
+
+
+/* Classes de contexte pour les lignes du tableau */
+.user-row.row-inactive {
+  background: rgba(158, 158, 158, 0.05);
+  opacity: 0.85;
 }
 
-/* ===== ACTIONS DE L'ÉTAT VIDE ===== */
-.empty-actions {
+.user-row.row-archived {
+  background: rgba(255, 152, 0, 0.05);
+  border-left: 3px solid #FF9800;
+}
+
+.user-row.row-deleted {
+  background: rgba(244, 67, 54, 0.05);
+  border-left: 3px solid #f44336;
+  opacity: 0.8;
+}
+
+/* Classes de contexte pour les cartes */
+.fajma-user-card.card-archived {
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.02) 0%, var(--fajma-white) 100%);
+  border-left: 4px solid #FF9800;
+}
+
+.fajma-user-card.card-archived::before {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+}
+
+.fajma-user-card.card-deleted {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.02) 0%, var(--fajma-white) 100%);
+  border-left: 4px solid #f44336;
+  opacity: 0.9;
+}
+
+.fajma-user-card.card-deleted::before {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+}
+
+/* Avatar pour utilisateurs supprimés/archivés */
+.user-avatar.avatar-deleted,
+.user-avatar-large.avatar-deleted {
+  filter: grayscale(70%);
+  opacity: 0.7;
+}
+
+/* Badges de contexte spéciaux */
+.context-badge {
+  font-size: 0.65rem !important;
+  height: 20px !important;
+  margin-left: var(--fajma-spacing-xs) !important;
+}
+
+.archived-badge {
+  background: rgba(255, 152, 0, 0.1) !important;
+  color: #FF9800 !important;
+  border: 1px solid rgba(255, 152, 0, 0.3) !important;
+}
+
+.deleted-badge {
+  background: rgba(244, 67, 54, 0.1) !important;
+  color: #f44336 !important;
+  border: 1px solid rgba(244, 67, 54, 0.3) !important;
+}
+
+/* Actions selon le contexte */
+.user-actions.actions-context-archived {
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.05) 0%, var(--fajma-white) 100%);
+  border-top-color: rgba(255, 152, 0, 0.3);
+}
+
+.user-actions.actions-context-inactive {
+  background: linear-gradient(135deg, rgba(158, 158, 158, 0.05) 0%, var(--fajma-white) 100%);
+}
+
+.user-actions.actions-context-deleted {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.05) 0%, var(--fajma-white) 100%);
+  border-top-color: rgba(244, 67, 54, 0.3);
+}
+
+/* Boutons spécifiques aux modes */
+.restore-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.force-delete-btn {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.archive-btn {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.suspend-btn {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.logs-btn {
+  background: linear-gradient(135deg, #607D8B 0%, #455A64 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+/* Groupes d'actions par contexte */
+.active-actions {
   display: flex;
-  gap: var(--fajma-spacing-md);
-  margin-top: var(--fajma-spacing-lg);
+  gap: var(--fajma-spacing-sm);
   flex-wrap: wrap;
+}
+
+.inactive-actions {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.archived-actions {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.deleted-actions {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
 }
 
-.refresh-btn {
-  color: var(--fajma-gray-600) !important;
-  border: 1px solid var(--fajma-gray-300);
-  background: var(--fajma-white) !important;
+/* États vides adaptatifs */
+.empty-icon.empty-archived {
+  color: #FF9800;
+  animation: pulse 2s infinite;
 }
 
-.refresh-btn:hover {
-  background: var(--fajma-gray-50) !important;
-  border-color: var(--fajma-primary);
-  color: var(--fajma-primary) !important;
+.empty-icon.empty-inactive {
+  color: var(--fajma-gray-500);
 }
 
-/* ===== CORRECTIONS MATERIAL DESIGN POUR USER LIST ===== */
-
-/* Tables Material */
-::ng-deep .mat-mdc-table {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
+.empty-icon.empty-deleted {
+  color: #f44336;
 }
 
-::ng-deep .mat-mdc-header-row {
-  background: var(--fajma-gray-50) !important;
+.empty-icon.empty-active {
+  color: var(--fajma-primary);
 }
 
-::ng-deep .mat-mdc-header-cell {
-  background: var(--fajma-gray-50) !important;
-  color: var(--fajma-gray-800) !important;
-  font-weight: 600;
+
+/* Boutons spécifiques avec dégradés (style copié de provider-list) */
+.details-btn {
+  background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%) !important;
+  color: var(--fajma-white) !important;
 }
 
-::ng-deep .mat-mdc-row {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-row:hover {
-  background: var(--fajma-gray-50) !important;
-}
-
-::ng-deep .mat-mdc-cell {
-  color: var(--fajma-gray-800) !important;
-}
-
-/* Pagination Material */
-::ng-deep .mat-mdc-paginator {
-  background: var(--fajma-gray-50) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-paginator .mat-mdc-select-value {
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-paginator .mat-mdc-form-field {
-  color: var(--fajma-gray-800) !important;
-}
-
-/* Menu Material */
-::ng-deep .mat-mdc-menu-panel {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-menu-item {
-  color: var(--fajma-gray-800) !important;
-  background: var(--fajma-white) !important;
-}
-
-::ng-deep .mat-mdc-menu-item:hover {
-  background: var(--fajma-gray-50) !important;
-}
-
-::ng-deep .mat-mdc-menu-item mat-icon {
-  color: var(--fajma-gray-600) !important;
-}
-
-::ng-deep .mat-mdc-menu-item:hover mat-icon {
-  color: var(--fajma-primary) !important;
-}
-
-/* Card Material */
-::ng-deep .mat-mdc-card {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-card-header {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-card-title {
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-card-subtitle {
-  color: var(--fajma-gray-600) !important;
-}
-
-::ng-deep .mat-mdc-card-content {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-/* Boutons Material */
-::ng-deep .mat-mdc-fab.mat-primary {
+.edit-btn {
   background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
   color: var(--fajma-white) !important;
 }
 
-::ng-deep .mat-mdc-icon-button {
-  color: var(--fajma-gray-600) !important;
+.activate-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: var(--fajma-white) !important;
 }
 
-::ng-deep .mat-mdc-icon-button:hover {
-  background: rgba(102, 187, 106, 0.1) !important;
-  color: var(--fajma-primary) !important;
+/* Le bouton "Suspendre" utilise le même style que "Désactiver" */
+.suspend-btn {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  color: var(--fajma-white) !important;
 }
+
+/* Boutons contextuels pour les modes archivés/supprimés */
+.restore-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.force-delete-btn {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.archive-btn {
+  background: linear-gradient(135deg, #ff6600ff 0%, #ff6600ff 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.logs-btn {
+  background: linear-gradient(135deg, #607D8B 0%, #455A64 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+/* Navigation pour états vides */
+.empty-navigation {
+  margin-top: var(--fajma-spacing-md);
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Messages de chargement adaptatifs */
+.loading-content.context-archived .loading-icon {
+  color: #FF9800;
+}
+
+.loading-content.context-deleted .loading-icon {
+  color: #f44336;
+}
+
+.loading-content.context-inactive .loading-icon {
+  color: var(--fajma-gray-500);
+}
+
+/* Désactiver la sélection en mode deleted */
+.user-list-container.context-deleted .user-selection {
+  display: none;
+}
+
+.user-list-container.context-deleted .users-table th.mat-mdc-header-cell:first-child,
+.user-list-container.context-deleted .users-table td.mat-mdc-cell:first-child {
+  display: none;
+}
+
+/* Effet visuel pour cartes archivées/supprimées */
+.fajma-user-card.card-archived:hover,
+.fajma-user-card.card-deleted:hover {
+  transform: translateY(-4px) scale(1.01);
+}
+
+/* Hover spécifique pour ligne archivée */
+.user-row.row-archived:hover {
+  background: rgba(255, 152, 0, 0.1);
+  box-shadow: 2px 0 0 #FF9800;
+}
+
+.user-row.row-deleted:hover {
+  background: rgba(244, 67, 54, 0.1);
+  box-shadow: 2px 0 0 #f44336;
+}
+
+/* Menu contextuel en lecture seule pour deleted */
+.user-menu.readonly .menu-trigger {
+  opacity: 0.7;
+}
+
+/* Badge "Lecture seule" pour mode deleted */
+.readonly-badge {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(244, 67, 54, 0.1);
+  color: #f44336;
+  padding: 4px 12px;
+  border-radius: var(--fajma-radius-md);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  z-index: 15;
+}
+
+/* Animation pour éléments supprimés */
+.fajma-user-card.card-deleted::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(244, 67, 54, 0.02) 10px,
+    rgba(244, 67, 54, 0.02) 20px
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.fajma-user-card.card-deleted:hover::after {
+  opacity: 1;
+}
+
 
 /* ===== ANIMATIONS ===== */
 @keyframes fadeInUp {
@@ -663,96 +944,15 @@
   50% { opacity: 0.5; }
 }
 
-@keyframes slideInFromRight {
-  0% {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeInScale {
-  0% {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.user-card,
-.loading-card,
-.empty-card {
-  animation: fadeInUp 0.4s ease-out;
-}
-
-.user-card {
-  animation: fadeInScale 0.4s ease-out;
-}
-
-.fajma-menu {
-  animation: slideInFromRight 0.3s ease-out;
-}
-
-/* ===== INDICATEURS DE STATUT AMÉLIORÉS ===== */
-.status-chip,
-.role-chip {
-  position: relative;
-  overflow: hidden;
-}
-
-.status-chip::before,
-.role-chip::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s ease;
-}
-
-.status-chip:hover::before,
-.role-chip:hover::before {
-  left: 100%;
-}
-
-/* ===== INDICATEURS DE PERFORMANCE ===== */
-.user-row {
-  position: relative;
-}
-
-.user-row::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: 0;
-  background: var(--fajma-primary);
-  transition: width 0.3s ease;
-}
-
-.user-row:hover::after {
-  width: 100%;
-}
-
 /* ===== RESPONSIVE DESIGN ===== */
 @media (max-width: 1024px) {
   .users-grid {
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: var(--fajma-spacing-md);
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: var(--fajma-spacing-lg);
+  }
+
+  .user-metrics {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -766,8 +966,10 @@
     font-size: 0.8rem;
   }
 
-  .user-card {
+  .fajma-user-card {
     margin: 0 var(--fajma-spacing-xs);
+    padding: var(--fajma-spacing-md);
+    min-height: auto;
   }
 
   .users-table .mat-mdc-header-cell {
@@ -775,26 +977,44 @@
     padding: var(--fajma-spacing-sm);
   }
 
-  .card-action-buttons {
+  .user-header {
     flex-direction: column;
+    text-align: center;
     gap: var(--fajma-spacing-sm);
   }
 
-  .refresh-fab {
-    bottom: var(--fajma-spacing-md);
-    right: var(--fajma-spacing-md);
-    width: 48px;
-    height: 48px;
+  .user-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--fajma-spacing-sm);
   }
 
-  .empty-actions {
+  .user-actions {
     flex-direction: column;
-    align-items: center;
   }
 
-  .empty-actions button {
-    width: 100%;
-    max-width: 200px;
+  .action-btn {
+    min-width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .user-selection {
+    top: 8px;
+    left: 8px;
+  }
+  
+  .user-menu {
+    top: 8px;
+    right: 8px;
+  }
+  
+  .status-badge-container {
+    top: 44px;
+    right: 8px;
+  }
+  
+  .fajma-user-card {
+    padding-top: 54px;
   }
 }
 
@@ -807,12 +1027,34 @@
     gap: var(--fajma-spacing-sm);
   }
 
-  .info-row {
+  .fajma-user-card {
+    padding: var(--fajma-spacing-sm);
+  }
+
+  .user-avatar-large {
+    width: 56px;
+    height: 56px;
+  }
+
+  .avatar-initials-large {
+    font-size: 1.2rem;
+  }
+
+  .user-name {
+    font-size: 1.1rem;
+  }
+
+  .user-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-item {
     font-size: 0.8rem;
   }
 
-  .user-card-info {
-    margin: var(--fajma-spacing-sm) 0;
+  .action-btn {
+    height: 32px !important;
+    font-size: 0.75rem !important;
   }
 }
 
@@ -825,189 +1067,172 @@
   }
 }
 
-.fajma-menu .mat-mdc-menu-item:focus {
-  background: var(--fajma-primary) !important;
-  color: var(--fajma-white) !important;
+/* ===== SÉLECTION D'ÉTAT ===== */
+.user-container.selected .fajma-user-card {
+  border: 2px solid var(--fajma-primary);
+  box-shadow: 0 0 0 4px rgba(102, 187, 106, 0.1), var(--fajma-shadow-strong);
+  transform: translateY(-4px);
 }
 
-.fajma-menu .mat-mdc-menu-item:focus mat-icon {
-  color: var(--fajma-white) !important;
+/* ===== FOCUS STATES ===== */
+.fajma-user-card:focus-visible {
+  outline: 2px solid var(--fajma-primary);
+  outline-offset: 2px;
 }
 
-/* Indicateur de focus visible */
-.refresh-fab:focus {
-  outline: 3px solid var(--fajma-primary);
-  outline-offset: 4px;
+.action-btn:focus-visible {
+  outline: 2px solid var(--fajma-primary);
+  outline-offset: 2px;
 }
 
-/* ===== SUPPRESSION MODE SOMBRE PAR DÉFAUT ===== */
-/* Commenté pour forcer le mode clair */
-/*
-@media (prefers-color-scheme: dark) {
-  .user-list-container {
-    color-scheme: dark;
+/* ===== PRINT STYLES ===== */
+@media print {
+  .user-selection,
+  .user-menu,
+  .user-actions,
+  .action-menu-btn {
+    display: none !important;
   }
-  ...
-}
-*/
 
-/* ===== ÉTATS DE CHARGEMENT AMÉLIORÉS ===== */
-.loading-card {
-  background: var(--fajma-white) !important;
-  border: 2px solid var(--fajma-gray-200);
+  .fajma-user-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid var(--fajma-gray-300) !important;
+  }
+
+  .users-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
-.loading-content {
+@media (max-width: 768px) {
+  .active-actions,
+  .inactive-actions,
+  .archived-actions,
+  .deleted-actions {
+    flex-direction: column;
+  }
+
+  .readonly-badge {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+  }
+
+  .context-badge {
+    font-size: 0.6rem !important;
+    height: 18px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .empty-navigation {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .empty-navigation button {
+    width: 100%;
+  }
+}
+
+/* Indicateurs visuels pour différenciation rapide */
+.user-container[data-context="archived"] {
+  border-left: 2px solid #FF9800;
+  padding-left: 8px;
+}
+
+.user-container[data-context="deleted"] {
+  border-left: 2px solid #f44336;
+  padding-left: 8px;
+}
+
+.user-container[data-context="inactive"] {
+  border-left: 2px solid var(--fajma-gray-400);
+  padding-left: 8px;
+}
+
+/* Animation d'entrée séquentielle ajustée */
+.user-container:nth-child(1) { animation-delay: 0.05s; }
+.user-container:nth-child(2) { animation-delay: 0.1s; }
+.user-container:nth-child(3) { animation-delay: 0.15s; }
+.user-container:nth-child(4) { animation-delay: 0.2s; }
+.user-container:nth-child(5) { animation-delay: 0.25s; }
+.user-container:nth-child(6) { animation-delay: 0.3s; }
+.user-container:nth-child(7) { animation-delay: 0.35s; }
+.user-container:nth-child(8) { animation-delay: 0.4s; }
+
+/* Styles pour Material Menu adaptatifs */
+.mat-mdc-menu-panel.context-archived {
+  border-top: 3px solid #FF9800;
+}
+
+.mat-mdc-menu-panel.context-deleted {
+  border-top: 3px solid #f44336;
+}
+
+.mat-mdc-menu-panel.context-inactive {
+  border-top: 3px solid var(--fajma-gray-400);
+}
+
+/* État de chargement pour actions */
+.action-btn.loading {
   position: relative;
-}
-
-.loading-content::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  left: -20px;
-  right: -20px;
-  bottom: -20px;
-  background: linear-gradient(45deg, 
-    transparent 40%, 
-    rgba(102, 187, 106, 0.1) 50%, 
-    transparent 60%);
-  animation: shimmer 2s infinite;
+  color: transparent !important;
   pointer-events: none;
 }
 
-/* ===== NOUVELLES ACTIONS DE MENU ===== */
-.fajma-menu .mat-mdc-menu-item {
-  transition: all 0.2s ease;
+.action-btn.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
 }
 
-.fajma-menu .mat-mdc-menu-item:hover {
-  background: var(--fajma-gray-50) !important;
-  transform: translateX(4px);
+/* Tooltip pour actions désactivées en mode deleted */
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(50%);
 }
 
-.fajma-menu .mat-mdc-menu-item mat-icon {
-  margin-right: var(--fajma-spacing-sm);
-  transition: color 0.2s ease;
-}
+/* ===== VARIABLES CSS FAJMA ===== */
+:root {
+  --fajma-primary: #66bb6a;
+  --fajma-primary-dark: #43a047;
+  --fajma-primary-light: #81c784;
+  --fajma-accent: #ff5722;
+  --fajma-white: #ffffff;
+  --fajma-black: #000000;
+  --fajma-gray-50: #fafafa;
+  --fajma-gray-100: #f5f5f5;
+  --fajma-gray-200: #eeeeee;
+  --fajma-gray-300: #e0e0e0;
+  --fajma-gray-400: #bdbdbd;
+  --fajma-gray-500: #9e9e9e;
+  --fajma-gray-600: #757575;
+  --fajma-gray-700: #616161;
+  --fajma-gray-800: #424242;
+  --fajma-gray-900: #212121;
 
-.fajma-menu .mat-mdc-menu-item:hover mat-icon {
-  color: var(--fajma-primary) !important;
-}
+  --fajma-spacing-xs: 4px;
+  --fajma-spacing-sm: 8px;
+  --fajma-spacing-md: 16px;
+  --fajma-spacing-lg: 24px;
+  --fajma-spacing-xl: 32px;
 
-/* ===== CORRECTIONS FINALES POUR ÉLIMINER LE MODE SOMBRE ===== */
+  --fajma-radius-sm: 4px;
+  --fajma-radius-md: 8px;
+  --fajma-radius-lg: 12px;
+  --fajma-radius-xl: 16px;
 
-/* Force le mode clair sur tous les composants Angular Material */
-::ng-deep .cdk-overlay-container {
-  background: transparent !important;
-}
-
-::ng-deep .cdk-overlay-backdrop {
-  background: rgba(0, 0, 0, 0.32) !important;
-}
-
-::ng-deep .mat-mdc-dialog-container {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-/* Force tous les éléments enfants à hériter du mode clair */
-.user-list-container,
-.user-list-container * {
-  color: inherit !important;
-}
-
-/* Correction spécifique pour les cellules de tableau qui pourraient rester sombres */
-::ng-deep .mat-mdc-table .mat-mdc-cell,
-::ng-deep .mat-mdc-table .mat-mdc-header-cell {
-  color: var(--fajma-gray-800) !important;
-}
-
-/* Correction pour les icônes qui pourraient rester blanches */
-::ng-deep .user-list-container mat-icon {
-  color: var(--fajma-gray-600) !important;
-}
-
-::ng-deep .user-list-container .user-avatar mat-icon,
-::ng-deep .user-list-container .user-card-avatar mat-icon {
-  color: var(--fajma-white) !important;
-}
-
-/* Correction pour les puces de statut et rôle */
-::ng-deep .status-chip mat-icon,
-::ng-deep .role-chip mat-icon {
-  color: inherit !important;
-}
-
-/* Correction pour les boutons d'action */
-::ng-deep .action-menu-btn mat-icon,
-::ng-deep .more-actions-btn mat-icon {
-  color: var(--fajma-gray-600) !important;
-}
-
-::ng-deep .action-menu-btn:hover mat-icon,
-::ng-deep .more-actions-btn:hover mat-icon {
-  color: var(--fajma-primary) !important;
-}
-
-/* Correction pour la pagination */
-::ng-deep .mat-mdc-paginator-range-label {
-  color: var(--fajma-gray-800) !important;
-}
-
-::ng-deep .mat-mdc-paginator-navigation-previous,
-::ng-deep .mat-mdc-paginator-navigation-next,
-::ng-deep .mat-mdc-paginator-navigation-first,
-::ng-deep .mat-mdc-paginator-navigation-last {
-  color: var(--fajma-gray-600) !important;
-}
-
-::ng-deep .mat-mdc-paginator-navigation-previous:hover,
-::ng-deep .mat-mdc-paginator-navigation-next:hover,
-::ng-deep .mat-mdc-paginator-navigation-first:hover,
-::ng-deep .mat-mdc-paginator-navigation-last:hover {
-  background: rgba(102, 187, 106, 0.1) !important;
-  color: var(--fajma-primary) !important;
-}
-
-/* ===== RÈGLE DE SÉCURITÉ FINALE ===== */
-/* Si certains éléments restent encore sombres, cette règle les force en mode clair */
-.force-light-mode,
-.force-light-mode * {
-  background: var(--fajma-white) !important;
-  color: var(--fajma-gray-800) !important;
-}
-
-/* Exception pour les éléments qui doivent rester colorés */
-.force-light-mode .user-avatar,
-.force-light-mode .user-card-avatar,
-.force-light-mode .refresh-fab,
-.force-light-mode .status-chip,
-.force-light-mode .role-chip {
-  background: revert !important;
-  color: revert !important;
-}
-
-/* ===== OPTIMISATIONS FINALES ===== */
-
-/* Performance */
-.user-list-container {
-  contain: layout style paint;
-  will-change: transform, opacity;
-}
-
-.user-card,
-.user-row {
-  contain: layout style;
-  will-change: transform, box-shadow;
-}
-
-/* GPU acceleration pour les animations */
-.user-card,
-.user-row,
-.refresh-fab,
-.action-menu-btn {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  perspective: 1000px;
+  --fajma-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --fajma-shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --fajma-shadow-strong: 0 10px 25px rgba(0, 0, 0, 0.15);
 }

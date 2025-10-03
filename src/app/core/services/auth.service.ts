@@ -122,9 +122,9 @@ export class AuthService {
         });
 
         // Vérifier la validité du token avec le serveur
-        this.verifyToken().subscribe({
-          error: () => this.logout()
-        });
+        // this.verifyToken().subscribe({
+        //   error: () => this.logout()
+        // });
 
         if (environment.debug) {
           console.log('🔄 État d\'authentification restauré pour:', user.email);

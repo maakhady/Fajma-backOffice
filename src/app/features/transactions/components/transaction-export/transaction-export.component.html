@@ -1,1 +1,140 @@
-<p>transaction-export works!</p>
+<div class="export-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">file_download</mat-icon>
+      <div class="header-title">
+        <h2 mat-dialog-title>Exporter les transactions</h2>
+        <p class="subtitle">Choisissez le format et les options d'export</p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="close()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="exportForm" class="export-form">
+
+      <!-- Format Selection -->
+      <section class="form-section">
+        <h3 class="section-title">
+          <mat-icon>settings</mat-icon>
+          Format d'export
+        </h3>
+        <mat-radio-group formControlName="format" class="format-options">
+          <mat-radio-button *ngFor="let format of formatOptions" [value]="format.value" class="format-option">
+            <div class="format-content">
+              <mat-icon class="format-icon">{{ format.icon }}</mat-icon>
+              <span class="format-label">{{ format.label }}</span>
+            </div>
+          </mat-radio-button>
+        </mat-radio-group>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Scope Selection -->
+      <section class="form-section" *ngIf="hasSelectedTransactions">
+        <h3 class="section-title">
+          <mat-icon>filter_list</mat-icon>
+          Portée de l'export
+        </h3>
+        <mat-radio-group formControlName="selectedOnly" class="scope-options">
+          <mat-radio-button [value]="true" class="scope-option">
+            <div class="scope-content">
+              <span class="scope-label">Transactions sélectionnées uniquement</span>
+              <span class="scope-count">({{ selectedCount }} transaction(s))</span>
+            </div>
+          </mat-radio-button>
+          <mat-radio-button [value]="false" class="scope-option">
+            <div class="scope-content">
+              <span class="scope-label">Toutes les transactions</span>
+              <span class="scope-count">({{ totalCount }} transaction(s))</span>
+            </div>
+          </mat-radio-button>
+        </mat-radio-group>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Date Range -->
+      <section class="form-section">
+        <h3 class="section-title">
+          <mat-icon>date_range</mat-icon>
+          Période (optionnel)
+        </h3>
+        <div class="date-range">
+          <mat-form-field appearance="outline" class="date-field">
+            <mat-label>Date de début</mat-label>
+            <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+            <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+            <mat-datepicker #fromPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-icon class="date-separator">arrow_forward</mat-icon>
+
+          <mat-form-field appearance="outline" class="date-field">
+            <mat-label>Date de fin</mat-label>
+            <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+            <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+            <mat-datepicker #toPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Columns Selection -->
+      <section class="form-section">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>view_column</mat-icon>
+            Colonnes à inclure ({{ selectedColumnsCount }} sélectionnée(s))
+          </h3>
+          <div class="column-actions">
+            <button mat-button type="button" (click)="selectAllColumns()" class="action-btn">
+              <mat-icon>check_box</mat-icon>
+              Tout sélectionner
+            </button>
+            <button mat-button type="button" (click)="deselectAllColumns()" class="action-btn">
+              <mat-icon>check_box_outline_blank</mat-icon>
+              Tout désélectionner
+            </button>
+          </div>
+        </div>
+
+        <div class="columns-grid">
+          <mat-chip
+            *ngFor="let column of availableColumns"
+            [class.selected]="column.selected"
+            (click)="toggleColumn(column)"
+            class="column-chip">
+            <mat-icon class="chip-icon">{{ column.selected ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            {{ column.label }}
+          </mat-chip>
+        </div>
+      </section>
+
+    </form>
+  </mat-dialog-content>
+
+  <!-- Actions -->
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-button (click)="close()" [disabled]="exporting">
+      Annuler
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="exportTransactions()"
+      [disabled]="exporting"
+      class="export-btn">
+      <mat-spinner diameter="20" *ngIf="exporting"></mat-spinner>
+      <mat-icon *ngIf="!exporting">file_download</mat-icon>
+      <span *ngIf="!exporting">Exporter</span>
+      <span *ngIf="exporting">Export en cours...</span>
+    </button>
+  </mat-dialog-actions>
+</div>

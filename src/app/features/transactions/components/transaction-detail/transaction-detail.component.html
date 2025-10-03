@@ -1,1 +1,214 @@
-<p>transaction-detail works!</p>
+<div class="transaction-detail-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">receipt_long</mat-icon>
+      <div class="header-title">
+        <h2 mat-dialog-title>Détails de la transaction</h2>
+        <p class="transaction-id">ID: {{ transaction.transaction_uid || transaction.id }}</p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="close()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Status Badge -->
+  <div class="status-banner" [ngClass]="getStatusColor()">
+    <mat-icon>{{ getStatusIcon() }}</mat-icon>
+    <span>{{ transaction.paymentStatus?.display_name || transaction.paymentStatus?.name || 'Inconnu' }}</span>
+  </div>
+
+  <!-- Tabs Content -->
+  <mat-dialog-content class="dialog-content">
+    <mat-tab-group animationDuration="300ms" class="fajma-tabs">
+
+      <!-- ONGLET 1: Détails généraux -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">info</mat-icon>
+          Détails
+        </ng-template>
+
+        <div class="tab-content">
+          <!-- Informations principales -->
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>attach_money</mat-icon>
+              Informations de transaction
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Montant</span>
+                <span class="value amount">{{ formatAmount(transaction.amount) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Type</span>
+                <span class="value">{{ transaction.transactionType?.display_name || transaction.transactionType?.name || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Moyen de paiement</span>
+                <span class="value">{{ transaction.paymentMean?.paymentType?.display_name || transaction.paymentMean?.paymentType?.name || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Identifiant de paiement</span>
+                <span class="value">{{ transaction.paymentMean?.account_identifier || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Date de transaction</span>
+                <span class="value">{{ transaction.transaction_date | date: 'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Date de création</span>
+                <span class="value">{{ transaction.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Dernière mise à jour</span>
+                <span class="value">{{ transaction.updated_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <div class="detail-item" *ngIf="transaction.description">
+                <span class="label">Description</span>
+                <span class="value">{{ transaction.description }}</span>
+              </div>
+            </div>
+          </section>
+
+          <mat-divider></mat-divider>
+
+          <!-- Informations utilisateur -->
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>person</mat-icon>
+              Utilisateur
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Nom complet</span>
+                <span class="value">{{ transaction.user?.first_name }} {{ transaction.user?.last_name }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Email</span>
+                <span class="value">{{ transaction.user?.email || 'N/A' }}</span>
+              </div>
+            </div>
+          </section>
+
+          <mat-divider *ngIf="transaction.card"></mat-divider>
+
+          <!-- Informations carte -->
+          <section class="detail-section" *ngIf="transaction.card">
+            <h3 class="section-title">
+              <mat-icon>credit_card</mat-icon>
+              Carte bancaire
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Numéro de carte</span>
+                <span class="value card-number">{{ transaction.card.card_number }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Statut</span>
+                <span class="value">{{ transaction.card.status || 'N/A' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Solde précédent</span>
+                <span class="value">{{ formatAmount(transaction.previous_balance) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Solde actuel</span>
+                <span class="value">{{ formatAmount(transaction.current_balance) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Solde carte actuel</span>
+                <span class="value">{{ formatAmount(transaction.card.balance) }}</span>
+              </div>
+            </div>
+          </section>
+
+          <mat-divider *ngIf="transaction.provider"></mat-divider>
+
+          <!-- Informations fournisseur -->
+          <section class="detail-section" *ngIf="transaction.provider">
+            <h3 class="section-title">
+              <mat-icon>business</mat-icon>
+              Fournisseur
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Nom de la structure</span>
+                <span class="value">{{ transaction.provider.structure_name }}</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </mat-tab>
+
+      <!-- ONGLET 2: Historique -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">history</mat-icon>
+          Historique
+        </ng-template>
+
+        <div class="tab-content">
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>timeline</mat-icon>
+              Timeline des événements
+            </h3>
+
+            <div class="timeline" *ngIf="statusHistory.length > 0">
+              <div class="timeline-item" *ngFor="let item of statusHistory; let last = last">
+                <div class="timeline-marker" [ngClass]="item.status"></div>
+                <div class="timeline-content" [class.last]="last">
+                  <div class="timeline-header">
+                    <span class="timeline-status">{{ item.status | uppercase }}</span>
+                    <span class="timeline-date">{{ item.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+                  </div>
+                  <p class="timeline-comment" *ngIf="item.comment">{{ item.comment }}</p>
+                  <p class="timeline-user" *ngIf="item.user">Par: {{ item.user }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="empty-state" *ngIf="statusHistory.length === 0">
+              <mat-icon>history_toggle_off</mat-icon>
+              <p>Aucun historique disponible</p>
+            </div>
+          </section>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-dialog-content>
+
+  <!-- Actions Footer -->
+  <mat-dialog-actions class="dialog-actions">
+    <div class="actions-left">
+      <button
+        mat-raised-button
+        color="warn"
+        (click)="cancelTransaction()"
+        [disabled]="!canCancel()"
+        *ngIf="transaction.paymentStatus?.name === 'pending'">
+        <mat-icon *ngIf="!cancelling">cancel</mat-icon>
+        <mat-spinner diameter="20" *ngIf="cancelling"></mat-spinner>
+        <span *ngIf="!cancelling">Annuler la transaction</span>
+        <span *ngIf="cancelling">Annulation...</span>
+      </button>
+    </div>
+
+    <div class="actions-right">
+      <button mat-button (click)="downloadReceipt()">
+        <mat-icon>download</mat-icon>
+        Télécharger
+      </button>
+      <button mat-button (click)="printReceipt()">
+        <mat-icon>print</mat-icon>
+        Imprimer
+      </button>
+      <button mat-raised-button color="primary" (click)="close()">
+        Fermer
+      </button>
+    </div>
+  </mat-dialog-actions>
+</div>

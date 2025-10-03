@@ -1,1 +1,312 @@
-<p>transaction-list works!</p>
+<!-- src/app/features/transactions/components/transaction-list/transaction-list.component.html -->
+<div class="transaction-list-container">
+  <!-- Vue Tableau -->
+  <div class="table-section" *ngIf="viewMode === 'table'">
+    <mat-card class="fajma-card table-card">
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="transactions-table">
+
+          <!-- Colonne Sélection -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                (change)="onSelectAll()"
+                [checked]="isAllSelected"
+                [indeterminate]="isIndeterminate"
+                color="primary">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let transaction">
+              <mat-checkbox
+                (change)="toggleSelection(transaction)"
+                [checked]="isSelected(transaction)"
+                color="primary">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Type -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let transaction">
+              <div class="type-icon-container" [ngClass]="isCredit(transaction) ? 'credit' : 'debit'">
+                <mat-icon class="type-icon">{{ getTransactionTypeIcon(transaction) }}</mat-icon>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Utilisateur -->
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Utilisateur</th>
+            <td mat-cell *matCellDef="let transaction">
+              <div class="user-cell">
+                <span class="user-name">{{ getUserFullName(transaction) }}</span>
+                <span class="user-email">{{ transaction.user?.email || 'N/A' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Référence -->
+          <ng-container matColumnDef="reference">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Référence</th>
+            <td mat-cell *matCellDef="let transaction">
+              <div class="reference-cell">
+                <span class="reference-text">{{ transaction.transaction_uid }}</span>
+                <span class="transaction-type-label">{{ transaction.transactionType?.display_name || 'Transaction' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Date -->
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+            <td mat-cell *matCellDef="let transaction">
+              <span class="transaction-date">{{ formatShortDate(transaction.transaction_date) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Montant -->
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Montant</th>
+            <td mat-cell *matCellDef="let transaction">
+              <div class="amount-cell" [ngClass]="isCredit(transaction) ? 'amount-credit' : 'amount-debit'">
+                <span class="amount-sign">{{ isCredit(transaction) ? '+' : '-' }}</span>
+                <span class="amount-value">{{ formatAmount(transaction.amount) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Statut (masquée dans les archives) -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+            <td mat-cell *matCellDef="let transaction">
+              <mat-chip [class]="'status-chip status-' + getStatusColor(transaction.paymentStatus?.name || '')">
+                <mat-icon class="chip-icon">
+                  {{ isPending(transaction) ? 'schedule' : 'check_circle' }}
+                </mat-icon>
+                {{ getStatusText(transaction) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Colonne Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let transaction">
+              <button mat-icon-button [matMenuTriggerFor]="actionsMenu" class="action-menu-btn">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionsMenu="matMenu" class="fajma-menu">
+                
+                <!-- ✅ ACTIONS NORMALES (si on n'est PAS dans les archives) -->
+                <ng-container *ngIf="!isArchiveView">
+                  <button mat-menu-item (click)="onTransactionAction('view', transaction)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Voir détails</span>
+                  </button>
+                  <button mat-menu-item (click)="onTransactionAction('receipt', transaction)">
+                    <mat-icon>receipt</mat-icon>
+                    <span>Télécharger reçu</span>
+                  </button>
+                  <mat-divider *ngIf="canCancel(transaction) || isAdmin"></mat-divider>
+                  <button mat-menu-item
+                          (click)="onTransactionAction('cancel', transaction)"
+                          *ngIf="canCancel(transaction)">
+                    <mat-icon color="warn">cancel</mat-icon>
+                    <span>Annuler</span>
+                  </button>
+                  <!-- Bouton pour Archiver -->
+                  <button mat-menu-item *ngIf="isAdmin" (click)="onTransactionAction('archive', transaction)">
+                    <mat-icon>archive</mat-icon>
+                    <span>Archiver</span>
+                  </button>
+                </ng-container>
+
+                <!-- ✅ ACTIONS DES ARCHIVES (si on EST dans les archives) -->
+                <ng-container *ngIf="isArchiveView">
+                   <button mat-menu-item (click)="onTransactionAction('view', transaction)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Détails</span>
+                  </button>
+                  <button mat-menu-item (click)="onTransactionAction('restore', transaction)">
+                    <mat-icon color="primary">unarchive</mat-icon>
+                    <span>Restaurer</span>
+                  </button>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item class="delete-action" (click)="onTransactionAction('forceDelete', transaction)">
+                    <mat-icon>delete_forever</mat-icon>
+                    <span>Supprimer définitivement</span>
+                  </button>
+                </ng-container>
+
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="transaction-row"></tr>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator
+        [pageSize]="15"
+        [pageSizeOptions]="[10, 15, 25, 50, 100]"
+        showFirstLastButtons
+        class="fajma-paginator">
+      </mat-paginator>
+    </mat-card>
+  </div>
+
+  <!-- Vue Cartes -->
+  <div class="cards-section" *ngIf="viewMode === 'cards'">
+    <div class="transactions-grid">
+      <mat-card *ngFor="let transaction of dataSource.data; trackBy: trackByTransactionId"
+                class="fajma-card transaction-card">
+        <mat-card-header>
+          <div mat-card-avatar class="transaction-card-avatar"
+               [ngClass]="isCredit(transaction) ? 'avatar-credit' : 'avatar-debit'">
+            <mat-icon class="avatar-icon">{{ getTransactionTypeIcon(transaction) }}</mat-icon>
+          </div>
+          <mat-card-title class="card-transaction-reference">{{ transaction.transaction_uid }}</mat-card-title>
+          <mat-card-subtitle class="card-transaction-type">{{ transaction.transactionType?.display_name || 'Transaction' }}</mat-card-subtitle>
+          <div class="card-actions">
+            <mat-checkbox
+              (change)="toggleSelection(transaction)"
+              [checked]="isSelected(transaction)"
+              color="primary">
+            </mat-checkbox>
+          </div>
+        </mat-card-header>
+
+        <mat-card-content class="fajma-card-content">
+          <div class="transaction-card-amount" [ngClass]="isCredit(transaction) ? 'amount-credit' : 'amount-debit'">
+            <span class="amount-sign">{{ isCredit(transaction) ? '+' : '-' }}</span>
+            <span class="amount-value">{{ formatAmount(transaction.amount) }}</span>
+          </div>
+
+          <div class="info-row">
+              <mat-icon class="info-icon">person</mat-icon>
+              <span>{{ getUserFullName(transaction) }}</span>
+            </div>
+
+          <div class="transaction-card-info">
+            <div class="info-row">
+              <mat-icon class="info-icon">event</mat-icon>
+              <span>{{ formatShortDate(transaction.transaction_date) }}</span>
+            </div>
+            <div class="info-row" *ngIf="transaction.description">
+              <mat-icon class="info-icon">description</mat-icon>
+              <span class="description-text">{{ transaction.description }}</span>
+            </div>
+          </div>
+
+          <!-- Statut masqué dans les archives -->
+          <div class="transaction-card-status" *ngIf="!isArchiveView">
+            <mat-chip [class]="'status-chip status-' + getStatusColor(transaction.paymentStatus?.name || '')">
+              <mat-icon class="chip-icon">
+                {{ isPending(transaction) ? 'schedule' : 'check_circle' }}
+              </mat-icon>
+              {{ getStatusText(transaction) }}
+            </mat-chip>
+          </div>
+
+          <div class="transaction-card-meta">
+            <div class="balance-info">
+              <div class="balance-item">
+                <span class="balance-label">Solde précédent</span>
+                <span class="balance-value">{{ formatAmount(transaction.previous_balance) }}</span>
+              </div>
+              <mat-icon class="balance-arrow">arrow_forward</mat-icon>
+              <div class="balance-item">
+                <span class="balance-label">Solde actuel</span>
+                <span class="balance-value">{{ formatAmount(transaction.current_balance) }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions class="card-action-buttons">
+          <!-- ✅ ACTIONS DYNAMIQUES POUR LES CARTES -->
+          <ng-container *ngIf="!isArchiveView">
+            <button mat-button color="primary" (click)="onTransactionAction('view', transaction)">
+              <mat-icon>visibility</mat-icon> Voir
+            </button>
+            <button mat-button (click)="onTransactionAction('receipt', transaction)">
+              <mat-icon>receipt</mat-icon> Reçu
+            </button>
+          </ng-container>
+
+          <ng-container *ngIf="isArchiveView">
+             <button mat-button color="primary" (click)="onTransactionAction('view', transaction)">
+              <mat-icon>visibility</mat-icon> Détails
+            </button>
+            <button mat-button (click)="onTransactionAction('restore', transaction)">
+              <mat-icon>unarchive</mat-icon> Restaurer
+            </button>
+          </ng-container>
+
+          <button mat-icon-button [matMenuTriggerFor]="cardActionsMenu" class="more-actions-btn">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #cardActionsMenu="matMenu" class="fajma-menu">
+            <!-- Menu pour vue normale -->
+            <ng-container *ngIf="!isArchiveView">
+              <button mat-menu-item (click)="onTransactionAction('cancel', transaction)" *ngIf="canCancel(transaction)">
+                <mat-icon color="warn">cancel</mat-icon> <span>Annuler</span>
+              </button>
+              <button mat-menu-item *ngIf="isAdmin" (click)="onTransactionAction('archive', transaction)">
+                <mat-icon>archive</mat-icon> <span>Archiver</span>
+              </button>
+            </ng-container>
+            <!-- Menu pour vue archive -->
+            <ng-container *ngIf="isArchiveView">
+               <button mat-menu-item class="delete-action" (click)="onTransactionAction('forceDelete', transaction)">
+                <mat-icon>delete_forever</mat-icon> <span>Supprimer définitivement</span>
+              </button>
+            </ng-container>
+          </mat-menu>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- Pagination pour la vue cartes -->
+    <mat-card class="fajma-card pagination-card" *ngIf="hasTransactions">
+      <mat-paginator
+        [pageSize]="15"
+        [pageSizeOptions]="[10, 15, 25, 50]"
+        showFirstLastButtons
+        class="fajma-paginator">
+      </mat-paginator>
+    </mat-card>
+  </div>
+
+  <!-- État de chargement -->
+  <div class="loading-section" *ngIf="isLoading">
+    <mat-card class="fajma-card loading-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="loading-content">
+          <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+          <h3>Chargement des transactions...</h3>
+          <p>Veuillez patienter pendant le chargement des données.</p>
+          <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- État vide -->
+  <div class="empty-section" *ngIf="!isLoading && !hasTransactions">
+    <mat-card class="fajma-card empty-card">
+      <mat-card-content class="fajma-card-content">
+        <div class="empty-content">
+          <mat-icon class="empty-icon">{{ isArchiveView ? 'archive' : 'receipt_long' }}</mat-icon>
+          <h3>{{ isArchiveView ? 'Aucune archive' : 'Aucune transaction' }}</h3>
+          <p *ngIf="isArchiveView">Aucune transaction n'a été archivée pour le moment.</p>
+          <p *ngIf="!isArchiveView">Aucune transaction à afficher pour le moment.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+

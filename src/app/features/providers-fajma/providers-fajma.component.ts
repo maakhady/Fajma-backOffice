@@ -344,8 +344,8 @@ export class ProvidersFajmaComponent implements OnInit, OnDestroy {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -410,8 +410,8 @@ export class ProvidersFajmaComponent implements OnInit, OnDestroy {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-primary fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -480,8 +480,8 @@ export class ProvidersFajmaComponent implements OnInit, OnDestroy {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -550,8 +550,8 @@ export class ProvidersFajmaComponent implements OnInit, OnDestroy {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -616,8 +616,8 @@ async bulkActivate(): Promise<void> {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-primary fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -730,8 +730,8 @@ async bulkActivate(): Promise<void> {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-primary fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -781,8 +781,8 @@ async bulkActivate(): Promise<void> {
       customClass: {
         popup: 'fajma-swal-popup',
         title: 'fajma-swal-title',
-        confirmButton: 'fajma-swal-confirm',
-        cancelButton: 'fajma-swal-cancel'
+        confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
       },
       showLoaderOnConfirm: true,
       allowOutsideClick: () => !Swal.isLoading(),
@@ -833,8 +833,8 @@ async bulkActivate(): Promise<void> {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -887,8 +887,8 @@ private async restoreProvider(provider: Provider): Promise<void> {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-primary fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -944,8 +944,8 @@ private async restoreProvider(provider: Provider): Promise<void> {
     customClass: {
       popup: 'fajma-swal-popup',
       title: 'fajma-swal-title',
-      confirmButton: 'fajma-swal-confirm',
-      cancelButton: 'fajma-swal-cancel'
+      confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+      cancelButton: 'fajma-btn-primary fajma-swal-cancel'
     },
     showLoaderOnConfirm: true,
     allowOutsideClick: () => !Swal.isLoading(),
@@ -989,14 +989,6 @@ private async restoreProvider(provider: Provider): Promise<void> {
   getInactive(): void {
     this.router.navigate(['/providers/inactive']);
   }
-
-  // navigateToValidation(): void {
-  //   this.router.navigate(['/providers/validation']);
-  // }
-
-  // navigateToStats(): void {
-  //   this.router.navigate(['/providers/stats']);
-  // }
 
   formatCommission(commission: number): string {
     return ProviderUtils.formatCommissionRate(commission);
