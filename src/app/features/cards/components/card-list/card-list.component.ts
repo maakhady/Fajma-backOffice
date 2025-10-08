@@ -18,15 +18,14 @@ import { Subject, takeUntil } from 'rxjs';
 
 import { Card, CardUtils } from '../../../../core/models/card';
 import { CardService, BlockCardRequest } from '../../services/card.service';
-import { CardNotificationService } from '../../services/card-notification.service';
 import { AuthService } from '../../../../core/services/auth.service';
 
 export type ViewMode = 'table' | 'cards';
 
-export interface CardAction {
-  type: 'view' | 'edit' | 'block' | 'unblock' | 'activate' | 'deactivate' | 'recharge' | 'renew' | 'delete';
+export type CardAction = {
+  type: 'view' | 'edit' | 'block' | 'unblock' | 'activate' | 'deactivate' | 'recharge' | 'renew' | 'delete' | 'restore' | 'forceDelete';
   card: Card;
-}
+};
 
 @Component({
   selector: 'app-card-list',
@@ -93,7 +92,6 @@ export class CardListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   constructor(
     private cdr: ChangeDetectorRef,
     private cardService: CardService,
-    private notificationService: CardNotificationService,
     private authService: AuthService
   ) {}
 
@@ -228,131 +226,8 @@ export class CardListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   // ========== ACTIONS SUR LES CARTES ==========
 
   onCardAction(type: CardAction['type'], card: Card): void {
-    // Gestion des actions avec les services
-    switch (type) {
-      case 'block':
-        this.handleBlockCard(card);
-        break;
-      case 'unblock':
-        this.handleUnblockCard(card);
-        break;
-      case 'recharge':
-        this.handleRechargeCard(card);
-        break;
-      case 'delete':
-        this.handleDeleteCard(card);
-        break;
-      default:
-        // Émettre l'action pour le composant parent
-        this.cardAction.emit({ type, card });
-    }
-  }
-
-  /**
-   * Gère le blocage d'une carte
-   */
-  private handleBlockCard(card: Card): void {
-    if (this.userRole === 'admin') {
-      // Demander le type de blocage pour les admins
-      this.showBlockCardDialog(card);
-    } else {
-      // Blocage sécurisé pour les utilisateurs
-      this.cardService.blockUserCardForSecurity('Blocage demandé par l\'utilisateur')
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (blockedCard) => {
-            this.notificationService.notifyCardBlocked(blockedCard, 'Blocage sécurisé');
-            this.cardAction.emit({ type: 'block', card: blockedCard });
-          },
-          error: (error) => {
-            this.notificationService.showError(`Erreur lors du blocage: ${error.message}`, card);
-          }
-        });
-    }
-  }
-
-  /**
-   * Affiche la dialog de blocage pour les admins
-   */
-  private showBlockCardDialog(card: Card): void {
-    this.notificationService.confirmBlockCard(card)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(confirmed => {
-        if (confirmed) {
-          const blockRequest: BlockCardRequest = {
-            block_type: 'administrative',
-            reason: 'Blocage administratif',
-            create_new: false
-          };
-
-          this.cardService.blockCard(card.id, blockRequest)
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-              next: (response) => {
-                this.notificationService.notifyCardBlocked(card, blockRequest.reason);
-                this.cardAction.emit({ type: 'block', card });
-              },
-              error: (error) => {
-                this.notificationService.showError(`Erreur lors du blocage: ${error.message}`, card);
-              }
-            });
-        }
-      });
-  }
-
-  /**
-   * Gère le déblocage d'une carte
-   */
-  private handleUnblockCard(card: Card): void {
-    if (this.userRole !== 'admin') {
-      this.notificationService.showError('Action non autorisée', card);
-      return;
-    }
-
-    this.notificationService.confirmUnblockCard(card)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(confirmed => {
-        if (confirmed) {
-          this.cardService.unblockCard(card.id, 'Déblocage administratif')
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-              next: (response) => {
-                this.notificationService.notifyCardUnblocked(card);
-                this.cardAction.emit({ type: 'unblock', card });
-              },
-              error: (error) => {
-                this.notificationService.showError(`Erreur lors du déblocage: ${error.message}`, card);
-              }
-            });
-        }
-      });
-  }
-
-  /**
-   * Gère la recharge d'une carte
-   */
-  private handleRechargeCard(card: Card): void {
-    // Émettre l'action pour que le composant parent gère la recharge
-    this.cardAction.emit({ type: 'recharge', card });
-  }
-
-  /**
-   * Gère la suppression d'une carte
-   */
-  private handleDeleteCard(card: Card): void {
-    if (this.userRole !== 'admin') {
-      this.notificationService.showError('Action non autorisée', card);
-      return;
-    }
-
-    this.notificationService.confirmDeleteCard(card)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(confirmed => {
-        if (confirmed) {
-          // Émettre l'action pour le composant parent
-          this.cardAction.emit({ type: 'delete', card });
-        }
-      });
+    // Émettre l'action pour le composant parent
+    this.cardAction.emit({ type, card });
   }
 
   // ========== MÉTHODES UTILITAIRES CARDUTILS ==========
@@ -439,6 +314,34 @@ export class CardListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
     return this.dataSource.data.length > 0;
   }
 
+  /**
+   * Détermine le statut effectif d'une carte
+   * Prend en compte l'expiration et l'archivage
+   */
+  getEffectiveStatus(card: Card): string {
+    // Priorité 1: Vérifier si archivée
+    if (this.isArchived(card)) {
+      return 'archived';
+    }
+    
+    // Priorité 2: Vérifier si expirée
+    if (this.isExpired(card)) {
+      return 'expired';
+    }
+    
+    // Priorité 3: Retourner le statut normal
+    return card.status;
+  }
+
+  /**
+   * Vérifie si une carte est archivée (soft delete)
+   * Une carte archivée a un deleted_at non null
+   */
+  isArchived(card: Card): boolean {
+    // Vérifier la propriété deleted_at (soft delete Laravel)
+    return !!(card as any).deleted_at;
+  }
+
   // ========== PERMISSIONS ==========
 
   canEditCard(card: Card): boolean {
@@ -478,32 +381,24 @@ export class CardListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
   quickPay(card: Card): void {
     if (CardUtils.canPerformTransaction(card)) {
       this.onCardAction('view', card);
-    } else {
-      this.notificationService.showWarning('Transaction impossible avec cette carte', card);
     }
   }
 
   quickRecharge(card: Card): void {
     if (this.canRechargeCard(card)) {
       this.onCardAction('recharge', card);
-    } else {
-      this.notificationService.showError('Recharge non autorisée', card);
     }
   }
 
   quickBlock(card: Card): void {
     if (this.canBlockCard(card)) {
       this.onCardAction('block', card);
-    } else {
-      this.notificationService.showError('Blocage non autorisé', card);
     }
   }
 
   quickSettings(card: Card): void {
     if (this.canEditCard(card)) {
       this.onCardAction('edit', card);
-    } else {
-      this.notificationService.showError('Modification non autorisée', card);
     }
   }
 
@@ -558,10 +453,10 @@ export class CardListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (cards) => {
-          this.notificationService.showSuccess('Données actualisées');
+          console.log('Données actualisées');
         },
         error: (error) => {
-          this.notificationService.showError(`Erreur lors de l'actualisation: ${error.message}`);
+          console.error('Erreur lors de l\'actualisation:', error);
         }
       });
   }
@@ -579,6 +474,6 @@ export class CardListComponent implements OnInit, AfterViewInit, OnChanges, OnDe
       message = error.message;
     }
 
-    this.notificationService.showError(message, card);
+    console.error(message, card);
   }
 }

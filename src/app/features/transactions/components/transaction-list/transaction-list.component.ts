@@ -21,7 +21,6 @@ import { TransactionDetailComponent } from '../transaction-detail/transaction-de
 
 export type ViewMode = 'table' | 'cards';
 
-// ✅ MISE À JOUR : Définir tous les types d'action possibles, y compris 'archive'
 export type ActionType = 'view' | 'receipt' | 'cancel' | 'archive' | 'restore' | 'forceDelete';
 
 export interface TransactionAction {
@@ -56,11 +55,9 @@ export class TransactionListComponent implements AfterViewInit, OnChanges, OnDes
 
   @Input() transactions: Transaction[] = [];
   @Input() selectedTransactions: Transaction[] = [];
-  @Input() viewMode: ViewMode = 'table';
+  @Input() viewMode: ViewMode = 'cards';
   @Input() isLoading = false;
   @Input() isAdmin = false;
-
-  // ✅ RENOMMAGE : Nouvel Input pour savoir si on est en mode archive
   @Input() isArchiveView = false;
 
   @Output() transactionAction = new EventEmitter<TransactionAction>();
@@ -93,23 +90,37 @@ export class TransactionListComponent implements AfterViewInit, OnChanges, OnDes
     if (changes['transactions']) {
       this.dataSource.data = this.transactions;
     }
-     // ✨ AJOUT : Masquer/Afficher la colonne statut dans les archives
+    
+    // Gestion de la colonne statut selon le mode
     if (changes['isArchiveView']) {
-      if (this.isArchiveView) {
-        // En mode archive, le statut est moins pertinent, on peut le cacher
-        this.displayedColumns = this.displayedColumns.filter(c => c !== 'status');
-      } else {
-        // S'assurer que la colonne est là en mode normal
-        if (!this.displayedColumns.includes('status')) {
-            this.displayedColumns.splice(6, 0, 'status'); // Réinsérer à la bonne position
-        }
-      }
+      this.updateDisplayedColumns();
     }
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  /**
+   * Met à jour les colonnes affichées selon le mode
+   */
+  private updateDisplayedColumns(): void {
+    if (this.isArchiveView) {
+      // En mode archive, retirer la colonne statut si elle existe
+      this.displayedColumns = this.displayedColumns.filter(c => c !== 'status');
+    } else {
+      // En mode normal, s'assurer que la colonne statut est présente
+      if (!this.displayedColumns.includes('status')) {
+        // Réinsérer à la bonne position (avant actions)
+        const actionsIndex = this.displayedColumns.indexOf('actions');
+        if (actionsIndex > -1) {
+          this.displayedColumns.splice(actionsIndex, 0, 'status');
+        } else {
+          this.displayedColumns.push('status');
+        }
+      }
+    }
   }
 
   // ===== SÉLECTION =====
@@ -135,7 +146,6 @@ export class TransactionListComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   // ===== ACTIONS =====
-  // ✨ MODIFICATION : Le type de l'action est maintenant plus stricte grâce à ActionType
   onTransactionAction(type: ActionType, transaction: Transaction): void {
     if (type === 'view') {
       this.openTransactionDetail(transaction);
@@ -151,7 +161,8 @@ export class TransactionListComponent implements AfterViewInit, OnChanges, OnDes
       maxHeight: '90vh',
       data: {
         transaction: transaction,
-        isAdmin: this.isAdmin
+        isAdmin: this.isAdmin,
+        isArchiveView: this.isArchiveView
       },
       panelClass: 'fajma-dialog'
     });
@@ -161,6 +172,44 @@ export class TransactionListComponent implements AfterViewInit, OnChanges, OnDes
         this.transactionAction.emit({ type: 'view', transaction: result });
       }
     });
+  }
+
+  // ===== CLASSES DYNAMIQUES =====
+  /**
+   * Retourne les classes CSS pour une carte de transaction
+   */
+  getTransactionCardClass(transaction: Transaction): string[] {
+    const classes: string[] = ['transaction-card'];
+    
+    if (this.isArchiveView) {
+      classes.push('card-archived');
+    }
+    
+    if (this.isPending(transaction)) {
+      classes.push('card-pending');
+    }
+    
+    if (this.isCredit(transaction)) {
+      classes.push('card-credit');
+    } else {
+      classes.push('card-debit');
+    }
+    
+    return classes;
+  }
+
+  /**
+   * Vérifie si on peut afficher les actions d'archives
+   */
+  canShowArchiveActions(transaction: Transaction): boolean {
+    return this.isArchiveView;
+  }
+
+  /**
+   * Vérifie si on peut afficher les actions normales
+   */
+  canShowNormalActions(transaction: Transaction): boolean {
+    return !this.isArchiveView;
   }
 
   // ===== UTILS =====
@@ -198,4 +247,3 @@ export class TransactionListComponent implements AfterViewInit, OnChanges, OnDes
 
   trackByTransactionId = (index: number, t: Transaction) => t.id;
 }
-

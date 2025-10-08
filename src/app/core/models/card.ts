@@ -47,6 +47,19 @@ export interface CardStats {
   monthlyTransactions: number;
 }
 
+export type CardAction = 
+  | 'view' 
+  | 'edit' 
+  | 'activate' 
+  | 'deactivate' 
+  | 'block' 
+  | 'unblock' 
+  | 'recharge' 
+  | 'renew' 
+  | 'delete'
+  | 'restore'
+  | 'forceDelete';
+
 export interface CardFilter {
   searchTerm?: string;
   type?: 'all' | 'physical' | 'virtual';

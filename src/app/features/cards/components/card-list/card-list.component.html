@@ -235,37 +235,167 @@
             </div>
           </div>
 
-          <div class="card-actions-bar" [ngClass]="'actions-' + card.status">
-            <button mat-raised-button class="action-btn pay-btn"
-                    (click)="quickPay(card); $event.stopPropagation()"
-                    [disabled]="card.status !== 'activated'"
-                    matTooltip="Effectuer un paiement">
-              <mat-icon>payment</mat-icon><span>Payer</span>
-            </button>
+          <!-- ========== BARRE D'ACTIONS REFACTORISÉE - 3 BOUTONS + MENU ========== -->
+          <div class="card-actions-bar" [ngClass]="'actions-' + getEffectiveStatus(card)">
+            
+            <!-- ========== CARTES ACTIVÉES (activated) ========== -->
+            <ng-container *ngIf="card.status === 'activated' && !isExpired(card)">
+              <!-- Bouton 1: Détails (Bleu) -->
+              <button mat-raised-button color="primary" class="action-btn details-btn"
+                      (click)="onCardAction('view', card); $event.stopPropagation()"
+                      matTooltip="Voir les détails de la carte">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
 
-            <button mat-raised-button class="action-btn balance-btn"
-                    (click)="onCardAction('view', card); $event.stopPropagation()"
-                    matTooltip="Voir le solde et l'historique">
-              <mat-icon>account_balance_wallet</mat-icon><span>Solde</span>
-            </button>
+              <!-- Bouton 2: Solde (Vert) -->
+              <button mat-raised-button class="action-btn success-btn"
+                      (click)="onCardAction('view', card); $event.stopPropagation()"
+                      matTooltip="Consulter le solde">
+                <mat-icon>account_balance_wallet</mat-icon>
+                <span>Solde</span>
+              </button>
 
-            <button mat-raised-button class="action-btn history-btn"
-                    (click)="onCardAction('view', card); $event.stopPropagation()"
-                    matTooltip="Historique des transactions">
-              <mat-icon>history</mat-icon><span>Historique</span>
-            </button>
+              <!-- Bouton 3: Bloquer (Orange/Rouge) -->
+              <button mat-raised-button color="warn" class="action-btn block-btn"
+                      (click)="quickBlock(card); $event.stopPropagation()"
+                      matTooltip="Bloquer la carte">
+                <mat-icon>block</mat-icon>
+                <span>Bloquer</span>
+              </button>
 
-            <button mat-raised-button class="action-btn settings-btn"
-                    (click)="quickSettings(card); $event.stopPropagation()"
-                    *ngIf="canEditCard(card)" matTooltip="Gérer la carte">
-              <mat-icon>settings</mat-icon><span>Gérer</span>
-            </button>
+              <!-- Menu ••• : Actions secondaires -->
+              <button mat-icon-button [matMenuTriggerFor]="activatedMenu" class="action-menu-btn"
+                      (click)="$event.stopPropagation()" 
+                      matTooltip="Plus d'actions"
+                      aria-label="Menu actions">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #activatedMenu="matMenu" class="fajma-menu">
+                <button mat-menu-item (click)="onCardAction('recharge', card)">
+                  <mat-icon>add_circle</mat-icon>
+                  <span>Recharger</span>
+                </button>
+                <button mat-menu-item (click)="onCardAction('renew', card)">
+                  <mat-icon>refresh</mat-icon>
+                  <span>Renouveler</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="onCardAction('delete', card)">
+                  <mat-icon>archive</mat-icon>
+                  <span>Archiver</span>
+                </button>
+              </mat-menu>
+            </ng-container>
 
-            <button mat-raised-button class="action-btn emergency-btn"
-                    (click)="quickBlock(card); $event.stopPropagation()"
-                    *ngIf="canBlockCard(card)" matTooltip="Bloquer immédiatement">
-              <mat-icon>block</mat-icon><span>Bloquer</span>
-            </button>
+            <!-- ========== CARTES DÉSACTIVÉES (deactivated) ========== -->
+            <ng-container *ngIf="card.status === 'deactivated'">
+              <!-- Bouton 1: Détails (Bleu) -->
+              <button mat-raised-button color="primary" class="action-btn details-btn"
+                      (click)="onCardAction('view', card); $event.stopPropagation()"
+                      matTooltip="Voir les détails">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+
+              <!-- Bouton 2: Activer (Vert) -->
+              <button mat-raised-button class="action-btn success-btn"
+                      (click)="onCardAction('activate', card); $event.stopPropagation()"
+                      matTooltip="Activer la carte">
+                <mat-icon>check_circle</mat-icon>
+                <span>Activer</span>
+              </button>
+
+              <!-- Bouton 3: Archiver (Orange/Rouge) -->
+              <button mat-raised-button color="warn" class="action-btn archive-btn"
+                      (click)="onCardAction('delete', card); $event.stopPropagation()"
+                      matTooltip="Archiver la carte">
+                <mat-icon>archive</mat-icon>
+                <span>Archiver</span>
+              </button>
+            </ng-container>
+
+            <!-- ========== CARTES BLOQUÉES (blocked) ========== -->
+            <ng-container *ngIf="card.status === 'blocked' && !isExpired(card)">
+              <!-- Bouton 1: Détails (Bleu) -->
+              <button mat-raised-button color="primary" class="action-btn details-btn"
+                      (click)="onCardAction('view', card); $event.stopPropagation()"
+                      matTooltip="Voir les détails">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+
+              <!-- Bouton 2: Solde (Vert) -->
+              <button mat-raised-button class="action-btn success-btn"
+                      (click)="onCardAction('view', card); $event.stopPropagation()"
+                      matTooltip="Consulter le solde">
+                <mat-icon>account_balance_wallet</mat-icon>
+                <span>Solde</span>
+              </button>
+
+              <!-- Bouton 3: Débloquer (Vert - action positive) -->
+              <button mat-raised-button class="action-btn success-btn"
+                      (click)="onCardAction('unblock', card); $event.stopPropagation()"
+                      matTooltip="Débloquer la carte">
+                <mat-icon>lock_open</mat-icon>
+                <span>Débloquer</span>
+              </button>
+            </ng-container>
+
+            <!-- ========== CARTES EXPIRÉES (expired) ========== -->
+            <ng-container *ngIf="isExpired(card)">
+              <!-- Bouton 1: Détails (Bleu) -->
+              <button mat-raised-button color="primary" class="action-btn details-btn"
+                      (click)="onCardAction('view', card); $event.stopPropagation()"
+                      matTooltip="Voir les détails">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+
+              <!-- Bouton 2: Renouveler (Vert) -->
+              <button mat-raised-button class="action-btn success-btn"
+                      (click)="onCardAction('renew', card); $event.stopPropagation()"
+                      matTooltip="Renouveler la carte">
+                <mat-icon>refresh</mat-icon>
+                <span>Renouveler</span>
+              </button>
+
+              <!-- Bouton 3: Supprimer (Rouge) -->
+              <button mat-raised-button color="warn" class="action-btn delete-btn"
+                      (click)="onCardAction('forceDelete', card); $event.stopPropagation()"
+                      matTooltip="Supprimer définitivement">
+                <mat-icon>delete_forever</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </ng-container>
+
+            <!-- ========== CARTES ARCHIVÉES ========== -->
+            <ng-container *ngIf="isArchived(card)">
+              <!-- Bouton 1: Détails (Bleu) -->
+              <button mat-raised-button color="primary" class="action-btn details-btn"
+                      (click)="onCardAction('view', card); $event.stopPropagation()"
+                      matTooltip="Voir les détails">
+                <mat-icon>visibility</mat-icon>
+                <span>Détails</span>
+              </button>
+
+              <!-- Bouton 2: Restaurer (Vert) -->
+              <button mat-raised-button class="action-btn success-btn"
+                      (click)="onCardAction('restore', card); $event.stopPropagation()"
+                      matTooltip="Restaurer la carte">
+                <mat-icon>restore</mat-icon>
+                <span>Restaurer</span>
+              </button>
+
+              <!-- Bouton 3: Supprimer définitivement (Rouge) -->
+              <button mat-raised-button color="warn" class="action-btn delete-btn"
+                      (click)="onCardAction('forceDelete', card); $event.stopPropagation()"
+                      matTooltip="Supprimer définitivement">
+                <mat-icon>delete_forever</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </ng-container>
+
           </div>
 
           <div class="card-badges">

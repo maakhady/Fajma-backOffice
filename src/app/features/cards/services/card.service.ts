@@ -3,29 +3,36 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
-import { map, catchError, tap, shareReplay } from 'rxjs/operators';
-import {
-  Card,
-  CardFilter,
-  CardStats,
-  Transaction,
-  CardUtils
-} from '../../../core/models/card';
+import { map, catchError, tap, shareReplay, finalize } from 'rxjs/operators';
+import { Card, CardFilter, CardStats, CardUtils } from '../../../core/models/card';
 import { environment } from '../../../../environments/environment';
+
+// ========== INTERFACES API ==========
 
 export interface ApiResponse<T> {
   cards?: T;
   card?: Card;
+  expired_cards?: Card[];
   message?: string;
   error?: string;
-  user_info?: any;
-  health_service_id?: number;
+  success?: number;
+  failed?: number;
+  new_balance?: number;
+  new_expiry_date?: string;
   old_card?: Card;
   new_card?: Card;
   owner?: {
     id: number;
     name: string;
     email: string;
+  };
+  statistics?: {
+    total_expired: number;
+    blocked: number;
+    activated: number;
+    deactivated: number;
+    virtual: number;
+    physical: number;
   };
 }
 
@@ -41,6 +48,16 @@ export interface BlockCardRequest {
   block_type: 'administrative' | 'request' | 'lost' | 'stolen' | 'suspicious';
   reason: string;
   create_new?: boolean;
+}
+
+export interface RechargeRequest {
+  amount: number;
+  payment_mean_id: number;
+}
+
+export interface BulkActionRequest {
+  card_ids: number[];
+  reason?: string;
 }
 
 export interface VerifyCardRequest {
@@ -73,30 +90,52 @@ export class CardService {
     this.loadUserCards();
   }
 
-  // ========== MÉTHODES PUBLIQUES - GESTION DES CARTES ==========
+  // ========== NORMALISATION ==========
 
-  /**
-   * Récupère toutes les cartes (admin uniquement)
-   */
+  private normalizeCard = (c: any): Card => {
+    if (!c) return c;
+
+    return {
+      ...c,
+      type_card: c.type_card || 'virtual',
+      status: c.status || 'activated',
+      balance: typeof c.balance === 'number' ? c.balance : parseFloat(String(c.balance || 0)),
+      expires_at: c.expires_at ? new Date(c.expires_at) : null,
+      created_at: c.created_at ? new Date(c.created_at) : new Date(),
+      updated_at: c.updated_at ? new Date(c.updated_at) : new Date(),
+      transaction_count: typeof c.transaction_count === 'number' ? c.transaction_count : 0,
+      last_transaction_at: c.last_transaction_at ? new Date(c.last_transaction_at) : null,
+    };
+  };
+
+  private mapOne = (res: ApiResponse<Card>): Card => {
+    if (!res.card) throw new Error('Carte non trouvée');
+    return this.normalizeCard(res.card);
+  };
+
+  private mapMany = (res: ApiResponse<Card[]>): Card[] =>
+    (res.cards ?? []).map(this.normalizeCard);
+
+  private mapExpired = (res: ApiResponse<Card[]>): Card[] =>
+    ((res as any).expired_cards ?? []).map(this.normalizeCard);
+
+  // ========== MÉTHODES PRINCIPALES - RÉCUPÉRATION ==========
+
   getAllCards(): Observable<Card[]> {
     this.setLoading(true);
 
-    return this.http.get<ApiResponse<Card[]>>(`${this.apiUrl}`)
+    return this.http.get<ApiResponse<Card[]>>(this.apiUrl)
       .pipe(
-        map(response => response.cards || []),
+        map(this.mapMany),
         tap(cards => {
           this.cardsSubject.next(cards);
           this.updateStats(cards);
         }),
         catchError(this.handleError),
-        shareReplay(1),
-        tap(() => this.setLoading(false))
+        finalize(() => this.setLoading(false))
       );
   }
 
-  /**
-   * Récupère les cartes de l'utilisateur connecté
-   */
   getUserCards(showAll: boolean = false): Observable<Card[]> {
     const cacheKey = `user_cards_${showAll}`;
     const cached = this.getCachedData(cacheKey);
@@ -116,66 +155,206 @@ export class CardService {
 
     return this.http.get<ApiResponse<Card[]>>(`${this.apiUrl}/user`, { params })
       .pipe(
-        map(response => response.cards || []),
+        map(this.mapMany),
         tap(cards => {
           this.setCachedData(cacheKey, cards);
           this.cardsSubject.next(cards);
           this.updateStats(cards);
         }),
         catchError(this.handleError),
-        shareReplay(1),
-        tap(() => this.setLoading(false))
+        finalize(() => this.setLoading(false))
       );
   }
 
-  /**
-   * Récupère les détails d'une carte spécifique
-   */
   getCard(id: number): Observable<Card> {
     this.setLoading(true);
 
     return this.http.get<ApiResponse<Card>>(`${this.apiUrl}/${id}`)
       .pipe(
-        map(response => {
-          if (!response.card) {
-            throw new Error('Carte non trouvée');
-          }
-          return response.card;
-        }),
+        map(this.mapOne),
         tap(card => this.selectedCardSubject.next(card)),
         catchError(this.handleError),
-        shareReplay(1),
-        tap(() => this.setLoading(false))
+        finalize(() => this.setLoading(false))
       );
   }
 
-  /**
-   * Récupère le solde d'une carte (admin)
-   */
   getCardBalance(id: number): Observable<CardBalance> {
     return this.http.get<CardBalance>(`${this.apiUrl}/${id}/balance`)
-      .pipe(
-        catchError(this.handleError),
-        shareReplay(1)
-      );
+      .pipe(catchError(this.handleError));
   }
 
-  /**
-   * Récupère le solde de la carte de l'utilisateur
-   */
   getUserCardBalance(): Observable<CardBalance> {
     return this.http.get<CardBalance>(`${this.apiUrl}/user/balance`)
+      .pipe(catchError(this.handleError));
+  }
+
+  getExpiredCards(filters?: {
+    status?: string;
+    type_card?: string;
+    include_archived?: boolean;
+    sort_order?: 'asc' | 'desc';
+  }): Observable<{ cards: Card[], statistics: any }> {
+    this.setLoading(true);
+
+    let params = new HttpParams();
+    if (filters?.status) params = params.set('status', filters.status);
+    if (filters?.type_card) params = params.set('type_card', filters.type_card);
+    if (filters?.include_archived) params = params.set('include_archived', 'true');
+    if (filters?.sort_order) params = params.set('sort_order', filters.sort_order);
+
+    return this.http.get<ApiResponse<Card[]>>(`${this.apiUrl}/expired`, { params })
       .pipe(
+        map(response => ({
+          cards: this.mapExpired(response),
+          statistics: response.statistics || {}
+        })),
         catchError(this.handleError),
-        shareReplay(1)
+        finalize(() => this.setLoading(false))
       );
   }
 
-  // ========== MÉTHODES DE GESTION DES ACTIONS ==========
+  // ========== GESTION DES STATUTS (ADMIN) ==========
 
-  /**
-   * Vérifie l'accès à une carte avec le code de vérification
-   */
+  activate(id: number, reason?: string): Observable<Card> {
+    const payload = reason ? { reason } : {};
+
+    return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/${id}/activate`, payload)
+      .pipe(
+        map(this.mapOne),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  deactivate(id: number, reason?: string): Observable<Card> {
+    const payload = reason ? { reason } : {};
+
+    return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/${id}/deactivate`, payload)
+      .pipe(
+        map(this.mapOne),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  blockCard(id: number, request: BlockCardRequest): Observable<any> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${id}/block-administrative`, request)
+      .pipe(
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  unblockCard(id: number, reason?: string): Observable<any> {
+    const payload = reason ? { reason } : {};
+
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${id}/unblock`, payload)
+      .pipe(
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  // ========== CYCLE DE VIE DES CARTES ==========
+
+  recharge(id: number, request: RechargeRequest): Observable<Card> {
+    return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/${id}/recharge`, request)
+      .pipe(
+        map(this.mapOne),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  renew(id: number): Observable<Card> {
+    return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/${id}/renew`, {})
+      .pipe(
+        map(this.mapOne),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  archiveCard(id: number): Observable<string> {
+    return this.http.delete<ApiResponse<string>>(`${this.apiUrl}/${id}/archive`)
+      .pipe(
+        map(res => res.message || 'Carte archivée'),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  restore(id: number): Observable<Card> {
+    return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/${id}/restore`, {})
+      .pipe(
+        map(this.mapOne),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  getArchivedCards(): Observable<Card[]> {
+    this.setLoading(true);
+
+    return this.http.get<ApiResponse<Card[]>>(`${this.apiUrl}/archived`)
+      .pipe(
+        map(this.mapMany),
+        catchError(this.handleError),
+        finalize(() => this.setLoading(false))
+      );
+  }
+
+  forceDelete(id: number): Observable<string> {
+    return this.http.delete<ApiResponse<string>>(`${this.apiUrl}/${id}/force-delete`)
+      .pipe(
+        map(res => res.message || 'Carte supprimée définitivement'),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  checkExpiredCards(id?: number): Observable<string> {
+    const url = id ? `${this.apiUrl}/${id}/check-expired` : `${this.apiUrl}/check-expired`;
+
+    return this.http.post<ApiResponse<string>>(url, {})
+      .pipe(
+        map(res => res.message || 'Vérification terminée'),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  // ========== ACTIONS EN LOT ==========
+
+  bulkActivate(request: BulkActionRequest): Observable<{ success: number, failed: number }> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/bulk/activate`, request)
+      .pipe(
+        map(res => ({ success: res.success || 0, failed: res.failed || 0 })),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  bulkBlock(request: BulkActionRequest): Observable<{ success: number, failed: number }> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/bulk/block`, request)
+      .pipe(
+        map(res => ({ success: res.success || 0, failed: res.failed || 0 })),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  bulkDelete(request: BulkActionRequest): Observable<{ success: number, failed: number }> {
+    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/bulk/delete`, request)
+      .pipe(
+        map(res => ({ success: res.success || 0, failed: res.failed || 0 })),
+        tap(() => this.invalidateCache()),
+        catchError(this.handleError)
+      );
+  }
+
+  // ========== VÉRIFICATION ==========
+
   verifyCardAccess(request: VerifyCardRequest): Observable<any> {
     return this.http.post<ApiResponse<any>>(`${this.apiUrl}/verify`, request)
       .pipe(
@@ -184,85 +363,28 @@ export class CardService {
       );
   }
 
-  /**
-   * Bloque la carte de l'utilisateur pour sécurité
-   */
   blockUserCardForSecurity(reason?: string): Observable<Card> {
     const payload = reason ? { reason } : {};
 
     return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/user/block-security`, payload)
       .pipe(
-        map(response => {
-          if (!response.card) {
-            throw new Error('Erreur lors du blocage');
-          }
-          return response.card;
-        }),
+        map(this.mapOne),
         tap(() => this.invalidateCache()),
         catchError(this.handleError),
         shareReplay(1)
       );
   }
 
-  /**
-   * Bloque une carte (admin)
-   */
-  blockCard(id: number, request: BlockCardRequest): Observable<any> {
-    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${id}/block`, request)
-      .pipe(
-        tap(() => this.invalidateCache()),
-        catchError(this.handleError),
-        shareReplay(1)
-      );
-  }
+  // ========== FILTRAGE ET TRI ==========
 
-  /**
-   * Débloque une carte (admin)
-   */
-  unblockCard(id: number, reason?: string): Observable<any> {
-    const payload = reason ? { reason } : {};
-
-    return this.http.post<ApiResponse<any>>(`${this.apiUrl}/${id}/unblock`, payload)
-      .pipe(
-        tap(() => this.invalidateCache()),
-        catchError(this.handleError),
-        shareReplay(1)
-      );
-  }
-
-  /**
-   * Vérifie et bloque les cartes expirées
-   */
-  checkExpiredCards(id?: number): Observable<any> {
-    const url = id ? `${this.apiUrl}/check-expired/${id}` : `${this.apiUrl}/check-expired`;
-
-    return this.http.post<ApiResponse<any>>(url, {})
-      .pipe(
-        tap(() => this.invalidateCache()),
-        catchError(this.handleError),
-        shareReplay(1)
-      );
-  }
-
-  // ========== MÉTHODES DE FILTRAGE ET TRI ==========
-
-  /**
-   * Filtre les cartes selon les critères
-   */
   filterCards(cards: Card[], filter: CardFilter): Card[] {
     return CardUtils.filterCards(cards, filter);
   }
 
-  /**
-   * Trie les cartes
-   */
   sortCards(cards: Card[], sortBy: string, direction: 'asc' | 'desc' = 'desc'): Card[] {
     return CardUtils.sortCards(cards, sortBy, direction);
   }
 
-  /**
-   * Applique filtres et tri combinés
-   */
   applyFiltersAndSort(
     cards: Card[],
     filter: CardFilter,
@@ -273,77 +395,50 @@ export class CardService {
     return this.sortCards(filtered, sortBy, direction);
   }
 
-  // ========== MÉTHODES DE RECHERCHE ==========
+  // ========== RECHERCHE ==========
 
-  /**
-   * Recherche de cartes par terme
-   */
   searchCards(searchTerm: string): Observable<Card[]> {
     return this.cards$.pipe(
       map(cards => {
-        if (!searchTerm.trim()) {
-          return cards;
-        }
-
+        if (!searchTerm.trim()) return cards;
         const filter: CardFilter = { searchTerm: searchTerm.trim() };
         return this.filterCards(cards, filter);
       })
     );
   }
 
-  /**
-   * Recherche avancée avec filtres multiples
-   */
   advancedSearch(filter: CardFilter): Observable<Card[]> {
     return this.cards$.pipe(
       map(cards => this.filterCards(cards, filter))
     );
   }
 
-  // ========== MÉTHODES UTILITAIRES ==========
+  // ========== UTILITAIRES ==========
 
-  /**
-   * Sélectionne une carte
-   */
   selectCard(card: Card | null): void {
     this.selectedCardSubject.next(card);
   }
 
-  /**
-   * Recharge les données
-   */
   refreshData(): Observable<Card[]> {
     this.invalidateCache();
-    return this.loadUserCards();
+    return this.getAllCards();
   }
 
-  /**
-   * Charge les cartes utilisateur
-   */
   private loadUserCards(): Observable<Card[]> {
     return this.getUserCards();
   }
 
-  /**
-   * Met à jour les statistiques
-   */
   private updateStats(cards: Card[]): void {
     const stats = CardUtils.calculateStats(cards);
     this.statsSubject.next(stats);
   }
 
-  /**
-   * Gère l'état de chargement
-   */
   private setLoading(loading: boolean): void {
     this.loadingSubject.next(loading);
   }
 
   // ========== GESTION DU CACHE ==========
 
-  /**
-   * Récupère les données du cache
-   */
   private getCachedData(key: string): Card[] | null {
     const cached = this.cardsCache.get(key);
     if (!cached) return null;
@@ -357,9 +452,6 @@ export class CardService {
     return cached.data;
   }
 
-  /**
-   * Met en cache les données
-   */
   private setCachedData(key: string, data: Card[]): void {
     this.cardsCache.set(key, {
       data,
@@ -367,18 +459,12 @@ export class CardService {
     });
   }
 
-  /**
-   * Invalide le cache
-   */
   private invalidateCache(): void {
     this.cardsCache.clear();
   }
 
   // ========== GESTION DES ERREURS ==========
 
-  /**
-   * Gère les erreurs HTTP
-   */
   private handleError = (error: any): Observable<never> => {
     console.error('Erreur CardService:', error);
 
@@ -398,88 +484,52 @@ export class CardService {
 
   // ========== MÉTHODES UTILITAIRES STATIQUES ==========
 
-  /**
-   * Masque le numéro de carte
-   */
   static maskCardNumber(cardNumber: string, showLast: number = 4): string {
     return CardUtils.maskCardNumber(cardNumber, showLast);
   }
 
-  /**
-   * Formate le numéro de carte
-   */
   static formatCardNumber(cardNumber: string): string {
     return CardUtils.formatCardNumber(cardNumber);
   }
 
-  /**
-   * Formate le solde
-   */
   static formatBalance(balance: number): string {
     return CardUtils.formatBalance(balance);
   }
 
-  /**
-   * Formate une date
-   */
   static formatDate(date: Date | null): string {
     return CardUtils.formatDate(date);
   }
 
-  /**
-   * Obtient le statut formaté
-   */
   static getStatusText(card: Card): string {
     return CardUtils.getStatusText(card);
   }
 
-  /**
-   * Obtient la couleur du statut
-   */
   static getStatusColor(card: Card): string {
     return CardUtils.getStatusColor(card);
   }
 
-  /**
-   * Vérifie si une carte est expirée
-   */
   static isExpired(card: Card): boolean {
     return CardUtils.isExpired(card);
   }
 
-  /**
-   * Vérifie si une carte expire bientôt
-   */
   static isExpiringSoon(card: Card): boolean {
     return CardUtils.isExpiringSoon(card);
   }
 
-  /**
-   * Obtient les actions disponibles
-   */
   static getAvailableActions(card: Card): string[] {
     return CardUtils.getAvailableActions(card);
   }
 
-  /**
-   * Génère un QR Code pour la carte
-   */
   static generateQRData(card: Card): string {
     return CardUtils.generateQRData(card);
   }
 
-  /**
-   * Valide un numéro de carte
-   */
   static isValidCardNumber(cardNumber: string): boolean {
     return CardUtils.isValidCardNumber(cardNumber);
   }
 
-  // ========== MÉTHODES DE NETTOYAGE ==========
+  // ========== NETTOYAGE ==========
 
-  /**
-   * Nettoie les ressources du service
-   */
   ngOnDestroy(): void {
     this.cardsSubject.complete();
     this.loadingSubject.complete();

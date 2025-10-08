@@ -1,6 +1,7 @@
 <!-- src/app/features/transactions/components/transaction-list/transaction-list.component.html -->
 <div class="transaction-list-container">
-  <!-- Vue Tableau -->
+  
+  <!-- ===== VUE TABLEAU ===== -->
   <div class="table-section" *ngIf="viewMode === 'table'">
     <mat-card class="fajma-card table-card">
       <div class="table-container">
@@ -76,7 +77,7 @@
             </td>
           </ng-container>
 
-          <!-- Colonne Statut (masquée dans les archives) -->
+          <!-- Colonne Statut (masquée en mode archives) -->
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
             <td mat-cell *matCellDef="let transaction">
@@ -98,7 +99,7 @@
               </button>
               <mat-menu #actionsMenu="matMenu" class="fajma-menu">
                 
-                <!-- ✅ ACTIONS NORMALES (si on n'est PAS dans les archives) -->
+                <!-- MODE NORMAL -->
                 <ng-container *ngIf="!isArchiveView">
                   <button mat-menu-item (click)="onTransactionAction('view', transaction)">
                     <mat-icon>visibility</mat-icon>
@@ -115,16 +116,15 @@
                     <mat-icon color="warn">cancel</mat-icon>
                     <span>Annuler</span>
                   </button>
-                  <!-- Bouton pour Archiver -->
                   <button mat-menu-item *ngIf="isAdmin" (click)="onTransactionAction('archive', transaction)">
                     <mat-icon>archive</mat-icon>
                     <span>Archiver</span>
                   </button>
                 </ng-container>
 
-                <!-- ✅ ACTIONS DES ARCHIVES (si on EST dans les archives) -->
+                <!-- MODE ARCHIVES -->
                 <ng-container *ngIf="isArchiveView">
-                   <button mat-menu-item (click)="onTransactionAction('view', transaction)">
+                  <button mat-menu-item (click)="onTransactionAction('view', transaction)">
                     <mat-icon>visibility</mat-icon>
                     <span>Détails</span>
                   </button>
@@ -158,11 +158,77 @@
     </mat-card>
   </div>
 
-  <!-- Vue Cartes -->
+  <!-- ===== VUE CARTES ===== -->
   <div class="cards-section" *ngIf="viewMode === 'cards'">
     <div class="transactions-grid">
       <mat-card *ngFor="let transaction of dataSource.data; trackBy: trackByTransactionId"
+                [class]="getTransactionCardClass(transaction)"
                 class="fajma-card transaction-card">
+        
+        <!-- Checkbox (coin supérieur gauche) -->
+        <div class="card-checkbox">
+          <mat-checkbox
+            (change)="toggleSelection(transaction)"
+            [checked]="isSelected(transaction)"
+            color="primary">
+          </mat-checkbox>
+        </div>
+
+        <!-- Menu actions (coin supérieur droit) -->
+        <div class="card-menu">
+          <button mat-icon-button [matMenuTriggerFor]="cardContextMenu" class="context-menu-btn">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #cardContextMenu="matMenu" class="fajma-menu">
+            <!-- MODE NORMAL -->
+            <ng-container *ngIf="!isArchiveView">
+              <button mat-menu-item (click)="onTransactionAction('view', transaction)">
+                <mat-icon>visibility</mat-icon> <span>Voir détails</span>
+              </button>
+              <button mat-menu-item (click)="onTransactionAction('receipt', transaction)">
+                <mat-icon>receipt</mat-icon> <span>Télécharger reçu</span>
+              </button>
+              <mat-divider *ngIf="canCancel(transaction) || isAdmin"></mat-divider>
+              <button mat-menu-item (click)="onTransactionAction('cancel', transaction)" *ngIf="canCancel(transaction)">
+                <mat-icon color="warn">cancel</mat-icon> <span>Annuler</span>
+              </button>
+              <button mat-menu-item *ngIf="isAdmin" (click)="onTransactionAction('archive', transaction)">
+                <mat-icon>archive</mat-icon> <span>Archiver</span>
+              </button>
+            </ng-container>
+            <!-- MODE ARCHIVES -->
+            <ng-container *ngIf="isArchiveView">
+              <button mat-menu-item (click)="onTransactionAction('view', transaction)">
+                <mat-icon>visibility</mat-icon> <span>Détails</span>
+              </button>
+              <button mat-menu-item (click)="onTransactionAction('restore', transaction)">
+                <mat-icon color="primary">unarchive</mat-icon> <span>Restaurer</span>
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item class="delete-action" (click)="onTransactionAction('forceDelete', transaction)">
+                <mat-icon>delete_forever</mat-icon> <span>Supprimer définitivement</span>
+              </button>
+            </ng-container>
+          </mat-menu>
+        </div>
+
+        <!-- Badge contexte (sous le menu si archivé) -->
+        <div class="context-badge" *ngIf="isArchiveView">
+          <mat-icon class="badge-icon">archive</mat-icon>
+          <span>Archivée</span>
+        </div>
+
+        <!-- Badge statut (mode normal uniquement) -->
+        <!-- <div class="status-badge" *ngIf="!isArchiveView">
+          <mat-chip [class]="'status-chip status-' + getStatusColor(transaction.paymentStatus?.name || '')">
+            <mat-icon class="chip-icon">
+              {{ isPending(transaction) ? 'schedule' : 'check_circle' }}
+            </mat-icon>
+            {{ getStatusText(transaction) }}
+          </mat-chip>
+        </div> -->
+
+        <!-- En-tête carte -->
         <mat-card-header>
           <div mat-card-avatar class="transaction-card-avatar"
                [ngClass]="isCredit(transaction) ? 'avatar-credit' : 'avatar-debit'">
@@ -170,27 +236,20 @@
           </div>
           <mat-card-title class="card-transaction-reference">{{ transaction.transaction_uid }}</mat-card-title>
           <mat-card-subtitle class="card-transaction-type">{{ transaction.transactionType?.display_name || 'Transaction' }}</mat-card-subtitle>
-          <div class="card-actions">
-            <mat-checkbox
-              (change)="toggleSelection(transaction)"
-              [checked]="isSelected(transaction)"
-              color="primary">
-            </mat-checkbox>
-          </div>
         </mat-card-header>
 
+        <!-- Contenu -->
         <mat-card-content class="fajma-card-content">
           <div class="transaction-card-amount" [ngClass]="isCredit(transaction) ? 'amount-credit' : 'amount-debit'">
             <span class="amount-sign">{{ isCredit(transaction) ? '+' : '-' }}</span>
             <span class="amount-value">{{ formatAmount(transaction.amount) }}</span>
           </div>
 
-          <div class="info-row">
+          <div class="transaction-card-info">
+            <div class="info-row">
               <mat-icon class="info-icon">person</mat-icon>
               <span>{{ getUserFullName(transaction) }}</span>
             </div>
-
-          <div class="transaction-card-info">
             <div class="info-row">
               <mat-icon class="info-icon">event</mat-icon>
               <span>{{ formatShortDate(transaction.transaction_date) }}</span>
@@ -199,16 +258,6 @@
               <mat-icon class="info-icon">description</mat-icon>
               <span class="description-text">{{ transaction.description }}</span>
             </div>
-          </div>
-
-          <!-- Statut masqué dans les archives -->
-          <div class="transaction-card-status" *ngIf="!isArchiveView">
-            <mat-chip [class]="'status-chip status-' + getStatusColor(transaction.paymentStatus?.name || '')">
-              <mat-icon class="chip-icon">
-                {{ isPending(transaction) ? 'schedule' : 'check_circle' }}
-              </mat-icon>
-              {{ getStatusText(transaction) }}
-            </mat-chip>
           </div>
 
           <div class="transaction-card-meta">
@@ -226,51 +275,49 @@
           </div>
         </mat-card-content>
 
-        <mat-card-actions class="card-action-buttons">
-          <!-- ✅ ACTIONS DYNAMIQUES POUR LES CARTES -->
-          <ng-container *ngIf="!isArchiveView">
-            <button mat-button color="primary" (click)="onTransactionAction('view', transaction)">
-              <mat-icon>visibility</mat-icon> Voir
-            </button>
-            <button mat-button (click)="onTransactionAction('receipt', transaction)">
-              <mat-icon>receipt</mat-icon> Reçu
-            </button>
-          </ng-container>
-
-          <ng-container *ngIf="isArchiveView">
-             <button mat-button color="primary" (click)="onTransactionAction('view', transaction)">
-              <mat-icon>visibility</mat-icon> Détails
-            </button>
-            <button mat-button (click)="onTransactionAction('restore', transaction)">
-              <mat-icon>unarchive</mat-icon> Restaurer
-            </button>
-          </ng-container>
-
-          <button mat-icon-button [matMenuTriggerFor]="cardActionsMenu" class="more-actions-btn">
-            <mat-icon>more_vert</mat-icon>
-          </button>
-          <mat-menu #cardActionsMenu="matMenu" class="fajma-menu">
-            <!-- Menu pour vue normale -->
+        <!-- Actions rapides -->
+        <mat-card-actions class="card-actions">
+          <div class="transaction-actions">
+            <!-- MODE NORMAL -->
             <ng-container *ngIf="!isArchiveView">
-              <button mat-menu-item (click)="onTransactionAction('cancel', transaction)" *ngIf="canCancel(transaction)">
-                <mat-icon color="warn">cancel</mat-icon> <span>Annuler</span>
+              <button mat-raised-button class="action-btn details-btn" (click)="onTransactionAction('view', transaction)">
+                <mat-icon>visibility</mat-icon> Voir
               </button>
-              <button mat-menu-item *ngIf="isAdmin" (click)="onTransactionAction('archive', transaction)">
-                <mat-icon>archive</mat-icon> <span>Archiver</span>
+              <button mat-raised-button class="action-btn receipt-btn" (click)="onTransactionAction('receipt', transaction)">
+                <mat-icon>receipt</mat-icon> Reçu
               </button>
+              <button mat-raised-button 
+                      class="action-btn suspens-btn" 
+                      (click)="onTransactionAction('archive', transaction)"
+                      *ngIf="isAdmin">
+                <mat-icon>archive</mat-icon> 
+                <span>Archiver</span>
+              </button>
+              <!-- <button mat-raised-button class="action-btn cancel-btn" 
+                      (click)="onTransactionAction('cancel', transaction)"
+                      *ngIf="canCancel(transaction)">
+                <mat-icon>cancel</mat-icon> Annuler
+              </button> -->
             </ng-container>
-            <!-- Menu pour vue archive -->
+
+            <!-- MODE ARCHIVES -->
             <ng-container *ngIf="isArchiveView">
-               <button mat-menu-item class="delete-action" (click)="onTransactionAction('forceDelete', transaction)">
-                <mat-icon>delete_forever</mat-icon> <span>Supprimer définitivement</span>
+              <button mat-raised-button class="action-btn restore-btn" (click)="onTransactionAction('restore', transaction)">
+                <mat-icon>restore</mat-icon> Restaurer
+              </button>
+              <button mat-raised-button class="action-btn details-btn" (click)="onTransactionAction('view', transaction)">
+                <mat-icon>visibility</mat-icon> Détails
+              </button>
+              <button mat-raised-button class="action-btn force-delete-btn" (click)="onTransactionAction('forceDelete', transaction)">
+                <mat-icon>delete_forever</mat-icon> Supprimer
               </button>
             </ng-container>
-          </mat-menu>
+          </div>
         </mat-card-actions>
       </mat-card>
     </div>
 
-    <!-- Pagination pour la vue cartes -->
+    <!-- Pagination cartes -->
     <mat-card class="fajma-card pagination-card" *ngIf="hasTransactions">
       <mat-paginator
         [pageSize]="15"
@@ -309,4 +356,3 @@
     </mat-card>
   </div>
 </div>
-

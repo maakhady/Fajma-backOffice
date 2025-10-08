@@ -1,9 +1,5 @@
-
-
-// ========================
-// IMPORTATIONS ANGULAR & MATERIAL
-// ========================
-import { Component, OnInit, OnDestroy } from '@angular/core';
+// src/app/features/cards/cards.component.ts
+import { Component, Input, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -16,627 +12,780 @@ import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-// ========================
-// IMPORTATIONS SPÉCIFIQUES AU PROJET
-// ========================
+import Swal from 'sweetalert2';
+import { Router, ActivatedRoute } from '@angular/router';
+import { Subject, forkJoin, of, firstValueFrom } from 'rxjs';
+import { debounceTime, distinctUntilChanged, takeUntil, catchError, finalize, map } from 'rxjs/operators';
+
+import { CardService } from './services/card.service';
 import { Card, CardStats, CardUtils } from '../../core/models/card';
-import { CardDetailComponent } from './components/card-detail/card-detail.component';
-import { CardFormComponent } from './components/card-form/card-form.component';
 import { CardListComponent, ViewMode, CardAction } from './components/card-list/card-list.component';
+import { CardFormComponent } from './components/card-form/card-form.component';
+
+export type CardMode = 'active' | 'archived';
 
 @Component({
   selector: 'app-cards',
   standalone: true,
+  encapsulation: ViewEncapsulation.None,
   imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatInputModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatDialogModule,
-    MatTooltipModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatSnackBarModule,
-    CardListComponent
+    CommonModule, FormsModule, ReactiveFormsModule, MatCardModule, MatButtonModule,
+    MatIconModule, MatInputModule, MatFormFieldModule, MatSelectModule, MatDialogModule,
+    MatTooltipModule, MatDatepickerModule, MatNativeDateModule, MatSnackBarModule,
+    MatProgressSpinnerModule, CardListComponent
   ],
   templateUrl: './cards.component.html',
   styleUrls: ['./cards.component.css']
 })
 export class CardsComponent implements OnInit, OnDestroy {
-  // ========================
-  // VARIABLES & FORMULAIRES
-  // ========================
-
+  @Input() mode: CardMode = 'active';
   private destroy$ = new Subject<void>();
 
   searchForm: FormGroup;
   filterForm: FormGroup;
-
-  // ========================
-  // ÉTATS UI
-  // ========================
-
   isLoading = false;
   showFilters = false;
   viewMode: ViewMode = 'cards';
-  currentUserRole = 'admin';
-
-  // ========================
-  // DONNÉES & STATISTIQUES
-  // ========================
-
+  currentUserRole: 'admin' | 'manager' | 'viewer' = 'admin';
   selectedCards: Card[] = [];
   filteredCards: Card[] = [];
   allCards: Card[] = [];
+  
+  canCreateCard = true;
+  canManageCards = true; 
 
   cardStats: CardStats = {
-    total: 8,
-    physical: 3,
-    virtual: 5,
-    activated: 6,
-    deactivated: 1,
-    blocked: 1,
-    expired: 1,
-    totalBalance: 2847620,
-    monthlyTransactions: 142
+    total: 0,
+    physical: 0,
+    virtual: 0,
+    activated: 0,
+    deactivated: 0,
+    blocked: 0,
+    expired: 0,
+    totalBalance: 0,
+    monthlyTransactions: 0
   };
-
-  typeOptions = ['all', 'physical', 'virtual'];
-  statusOptions = ['all', 'activated', 'deactivated', 'blocked'];
-
-  // ========================
-  // DONNÉES SIMULÉES (Mock data)
-  // ========================
-  cards: Card[] = [
-    {
-      id: 1,
-      card_number: 'FAJMA123456',
-      type_card: 'physical',
-      status: 'activated',
-      balance: 125000,
-      expires_at: new Date('2026-12-31'),
-      user_id: 1,
-      created_at: new Date('2024-01-15'),
-      updated_at: new Date('2024-06-01'),
-      user: {
-        id: 1,
-        first_name: 'Amadou',
-        last_name: 'Diallo',
-        email: 'amadou.diallo@example.com',
-        avatar: 'https://i.pravatar.cc/150?img=1'
-      },
-      transaction_count: 15,
-      last_transaction_at: new Date('2025-01-25')
-    },
-    {
-      id: 2,
-      card_number: 'FAJMA234567',
-      type_card: 'virtual',
-      status: 'activated',
-      balance: 75000,
-      expires_at: new Date('2025-06-30'),
-      user_id: 2,
-      created_at: new Date('2024-02-20'),
-      updated_at: new Date('2024-05-15'),
-      user: {
-        id: 2,
-        first_name: 'Fatou',
-        last_name: 'Sow',
-        email: 'fatou.sow@example.com'
-      },
-      transaction_count: 8,
-      last_transaction_at: new Date('2025-01-20')
-    },
-    {
-      id: 3,
-      card_number: 'FAJMA345678',
-      type_card: 'physical',
-      status: 'blocked',
-      balance: 200000,
-      expires_at: new Date('2025-12-31'),
-      user_id: 3,
-      created_at: new Date('2024-03-10'),
-      updated_at: new Date('2024-06-20'),
-      user: {
-        id: 3,
-        first_name: 'Ousmane',
-        last_name: 'Ba',
-        email: 'ousmane.ba@example.com',
-        avatar: 'https://i.pravatar.cc/150?img=3'
-      },
-      transaction_count: 25,
-      last_transaction_at: new Date('2025-01-15')
-    },
-    {
-      id: 4,
-      card_number: 'FAJMA456789',
-      type_card: 'virtual',
-      status: 'deactivated',
-      balance: 0,
-      expires_at: new Date('2025-03-31'),
-      user_id: 4,
-      created_at: new Date('2024-04-05'),
-      updated_at: new Date('2024-04-10'),
-      user: {
-        id: 4,
-        first_name: 'Aïcha',
-        last_name: 'Ndoye',
-        email: 'aicha.ndoye@example.com'
-      },
-      transaction_count: 3,
-      last_transaction_at: new Date('2024-12-20')
-    },
-    {
-      id: 5,
-      card_number: 'FAJMA567890',
-      type_card: 'physical',
-      status: 'activated',
-      balance: 350000,
-      expires_at: new Date('2023-12-31'), // Carte expirée
-      user_id: 5,
-      created_at: new Date('2023-01-10'),
-      updated_at: new Date('2024-01-05'),
-      user: {
-        id: 5,
-        first_name: 'Moussa',
-        last_name: 'Thiam',
-        email: 'moussa.thiam@example.com',
-        avatar: 'https://i.pravatar.cc/150?img=5'
-      },
-      transaction_count: 45,
-      last_transaction_at: new Date('2025-01-10')
-    }
-  ];
 
   constructor(
     private fb: FormBuilder,
     private dialog: MatDialog,
-    private snackBar: MatSnackBar
+    private route: ActivatedRoute,
+    public router: Router,
+    private cardService: CardService
   ) {
-    this.searchForm = this.fb.group({
-      searchTerm: ['']
-    });
-
+    this.searchForm = this.fb.group({ searchTerm: [''] });
     this.filterForm = this.fb.group({
       type: ['all'],
       status: ['all'],
-      user: [''],
       balanceMin: [''],
       balanceMax: [''],
-      expirationDate: [''],
       dateFrom: [''],
       dateTo: ['']
     });
   }
 
-  // ========================
-  // CYCLE DE VIE
-  // ========================
-
   ngOnInit(): void {
-    this.initializeData();
+    this.detectModeFromRoute();
+    this.loadCardsBasedOnMode();
     this.setupSearch();
     this.setupFilters();
-    this.calculateStats();
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+
+  private loadCardsBasedOnMode(): void {
+    switch(this.mode) {
+      case 'archived': this.loadArchivedCards(); break;
+      default: this.loadCards(); break;
+    }
   }
 
-  // ========================
-  // INITIALISATION DES DONNÉES
-  // ========================
+  private detectModeFromRoute(): void {
+    const url = this.router.url;
+    if (url.includes('/cards/archived')) {
+      this.mode = 'archived';
+    } else {
+      this.mode = 'active';
+    }
+    console.log('Mode détecté:', this.mode, 'pour URL:', url);
+  }
 
-  initializeData(): void {
-    this.allCards = [...this.cards];
-    this.filteredCards = [...this.cards];
+  handleNavigationRequest(target: 'active' | 'archived'): void {
+    switch(target) {
+      case 'active':
+        this.router.navigate(['/cards']);
+        break;
+      case 'archived':
+        this.getArchived();
+        break;
+    }
+  }
+
+  loadCards(): void {
+    this.isLoading = true;
+    this.cardService.getAllCards().pipe(
+      takeUntil(this.destroy$),
+      catchError(error => {
+        console.error('Erreur lors du chargement des cartes:', error);
+        this.showNotificationSwal('Erreur', 'Erreur lors du chargement des données', 'error');
+        return of([]);
+      }),
+      finalize(() => { this.isLoading = false; })
+    ).subscribe(cards => {
+      this.allCards = cards ?? [];
+      this.filteredCards = [...this.allCards];
+      this.calculateStats();
+      this.showNotificationSwal('Succès', 'Données chargées avec succès', 'success');
+    });
+  }
+
+  private loadArchivedCards(): void {
+    this.isLoading = true;
+    this.cardService.getArchivedCards().pipe(
+      takeUntil(this.destroy$),
+      catchError(error => {
+        console.error('Erreur lors du chargement des cartes archivées:', error);
+        this.showNotificationSwal('Erreur', 'Erreur lors du chargement des données', 'error');
+        return of([]);
+      }),
+      finalize(() => { this.isLoading = false; })
+    ).subscribe(cards => {
+      this.allCards = cards;
+      this.filteredCards = [...this.allCards];
+      this.calculateStats();
+      this.showNotificationSwal('Succès', 'Cartes archivées chargées', 'success');
+    });
+  }
+
+  refreshData(): void {
+    this.selectedCards = [];
+    this.loadCardsBasedOnMode();
+    this.showNotificationSwal('Actualisation', 'Données mises à jour', 'info');
   }
 
   setupSearch(): void {
     this.searchForm.get('searchTerm')?.valueChanges
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() => {
-        this.applyFilters();
-      });
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe(() => this.applyFilters());
   }
 
   setupFilters(): void {
     this.filterForm.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.applyFilters();
-      });
+      .subscribe(() => this.applyFilters());
   }
 
   calculateStats(): void {
     this.cardStats = CardUtils.calculateStats(this.filteredCards);
   }
 
-  // ========================
-  // FILTRAGE & RECHERCHE
-  // ========================
-
   applyFilters(): void {
-    const searchTerm = this.searchForm.get('searchTerm')?.value || '';
-    const filters = this.filterForm.value;
+    const rawSearch = (this.searchForm.get('searchTerm')?.value ?? '').toString();
+    const searchTerm = rawSearch.trim().toLowerCase();
+    const filters = this.filterForm.value as {
+      type: 'all' | 'physical' | 'virtual';
+      status: 'all' | 'activated' | 'deactivated' | 'blocked';
+      balanceMin: string | number | null;
+      balanceMax: string | number | null;
+      dateFrom: Date | '' | null;
+      dateTo: Date | '' | null;
+    };
 
     let filtered = [...this.allCards];
 
-    // Appliquer le terme de recherche
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(card =>
-        card.card_number.toLowerCase().includes(term) ||
-        CardUtils.getCardHolderName(card).toLowerCase().includes(term) ||
-        (card.user?.email && card.user.email.toLowerCase().includes(term))
-      );
+    if (searchTerm) {
+      filtered = filtered.filter(card => {
+        const cardNumber = card.card_number?.toLowerCase() ?? '';
+        const holderName = CardUtils.getCardHolderName(card).toLowerCase();
+        const email = card.user?.email?.toLowerCase() ?? '';
+        return cardNumber.includes(searchTerm) || holderName.includes(searchTerm) || email.includes(searchTerm);
+      });
     }
 
-    // Appliquer les filtres
     filtered = CardUtils.filterCards(filtered, {
       type: filters.type,
       status: filters.status,
-      user: filters.user,
-      balanceMin: filters.balanceMin ? parseFloat(filters.balanceMin) : undefined,
-      balanceMax: filters.balanceMax ? parseFloat(filters.balanceMax) : undefined,
-      expirationDate: filters.expirationDate,
-      dateFrom: filters.dateFrom,
-      dateTo: filters.dateTo
+      dateFrom: filters.dateFrom || undefined,
+      dateTo: filters.dateTo || undefined,
     });
+
+    const min = filters.balanceMin === '' || filters.balanceMin == null ? null : Number(filters.balanceMin);
+    const max = filters.balanceMax === '' || filters.balanceMax == null ? null : Number(filters.balanceMax);
+
+    if (!Number.isNaN(min as number) && min != null) {
+      filtered = filtered.filter(card => card.balance >= (min as number));
+    }
+    if (!Number.isNaN(max as number) && max != null) {
+      filtered = filtered.filter(card => card.balance <= (max as number));
+    }
 
     this.filteredCards = filtered;
     this.calculateStats();
   }
 
-  // ========================
-  // MÉTHODES MANQUANTES POUR LE TEMPLATE
-  // ========================
-
-  // Permissions
-  get canCreateCard(): boolean {
-    return this.currentUserRole === 'admin';
-  }
-
-  get canManageCards(): boolean {
-    return this.currentUserRole === 'admin';
-  }
-
-  // Actions principales
   addCard(): void {
+    if (this.mode !== 'active') {
+      this.showNotificationSwal('Action non autorisée', 'Ajout uniquement possible dans la vue active', 'warning');
+      return;
+    }
     const dialogRef = this.dialog.open(CardFormComponent, {
-      width: '800px',
-      data: { mode: 'create' }
+      width: '90vw',
+      maxWidth: '800px',
+      disableClose: true,
+      panelClass: 'fajma-dialog',
+      data: { mode: 'create' as const, card: null }
     });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result?.success) {
-        this.showNotification('Carte créée avec succès', 'success');
-        this.refreshData();
-      }
-    });
-  }
-
-  refreshData(): void {
-    this.isLoading = true;
-
-    // Simulation du rechargement
-    setTimeout(() => {
-      this.initializeData();
+    dialogRef.afterClosed().subscribe((created: Card | null) => {
+      if (!created) return;
+      this.allCards = [created, ...this.allCards];
       this.applyFilters();
-      this.isLoading = false;
-      this.showNotification('Données actualisées', 'success');
-    }, 1500);
+      this.showNotificationSwal('Succès', 'Carte créée avec succès', 'success');
+    });
   }
 
   exportCards(): void {
     this.isLoading = true;
-
-    // Simulation de l'export
-    setTimeout(() => {
+    try {
       const dataStr = JSON.stringify(this.filteredCards, null, 2);
-      const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
-
-      const exportFileDefaultName = `cartes_fajma_${new Date().toISOString().split('T')[0]}.json`;
-
+      const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+      const modeLabel = this.mode === 'archived' ? 'archives' : 'actives';
+      const exportFileDefaultName = `cartes_${modeLabel}_${new Date().toISOString().split('T')[0]}.json`;
       const linkElement = document.createElement('a');
       linkElement.setAttribute('href', dataUri);
       linkElement.setAttribute('download', exportFileDefaultName);
       linkElement.click();
-
+      this.showNotificationSwal('Export terminé', 'Le fichier JSON a été téléchargé', 'success');
+    } catch (e) {
+      console.error(e);
+      this.showNotificationSwal('Erreur', 'Erreur pendant l\'export', 'error');
+    } finally {
       this.isLoading = false;
-      this.showNotification('Export terminé avec succès', 'success');
-    }, 2000);
+    }
   }
 
-  // Gestion des vues et filtres
   toggleFilters(): void {
     this.showFilters = !this.showFilters;
   }
 
   toggleViewMode(): void {
     this.viewMode = this.viewMode === 'cards' ? 'table' : 'cards';
+    this.showNotificationSwal('Vue changée', `Affichage en ${this.viewMode === 'cards' ? 'cartes' : 'tableau'}`, 'info');
   }
 
   clearFilters(): void {
     this.filterForm.reset({
       type: 'all',
       status: 'all',
-      user: '',
       balanceMin: '',
       balanceMax: '',
-      expirationDate: '',
       dateFrom: '',
       dateTo: ''
     });
     this.searchForm.reset({ searchTerm: '' });
     this.applyFilters();
-    this.showNotification('Filtres effacés', 'info');
+    this.showNotificationSwal('Filtres effacés', 'Tous les filtres ont été réinitialisés', 'success');
   }
 
-  // Gestion des cartes expirées/expirantes
-  getExpiredCards(): Card[] {
-    return this.allCards.filter(card => CardUtils.isExpired(card));
-  }
-
-  getExpiringCards(): Card[] {
-    return this.allCards.filter(card =>
-      !CardUtils.isExpired(card) && CardUtils.isExpiringSoon(card)
-    );
-  }
-
-  // Actions en lot
-  bulkActivate(): void {
+  async bulkActivate(): Promise<void> {
+    if (this.mode === 'archived') {
+      this.showNotificationSwal('Action non disponible', 'Activation uniquement possible pour les cartes actives', 'warning');
+      return;
+    }
     if (this.selectedCards.length === 0) {
-      this.showNotification('Aucune carte sélectionnée', 'warning');
+      this.showNotificationSwal('Aucun élément', 'Aucune carte sélectionnée', 'warning');
       return;
     }
 
-    const confirmed = confirm(
-      `Activer ${this.selectedCards.length} carte(s) sélectionnée(s) ?`
-    );
-
-    if (confirmed) {
-      this.selectedCards.forEach(card => {
-        if (card.status !== 'activated') {
-          card.status = 'activated';
-          card.updated_at = new Date();
+    const result = await Swal.fire({
+      title: 'Activer les cartes',
+      html: `<div style="text-align:center;padding:10px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;">✅</div>
+        <p>Activer <strong>${this.selectedCards.length}</strong> carte(s) ?</p></div>`,
+      confirmButtonText: 'Activer',
+      cancelButtonText: 'Annuler',
+      showCancelButton: true,
+      focusCancel: false,
+      icon: 'question',
+      customClass: {
+        popup: 'fajma-swal-popup',
+        title: 'fajma-swal-title',
+        confirmButton: 'fajma-btn-primary fajma-swal-confirm',
+        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
+      },
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      preConfirm: async () => {
+        try {
+          const cardIds = this.selectedCards.map(c => c.id);
+          const results = await firstValueFrom(
+            this.cardService.bulkActivate({ card_ids: cardIds }).pipe(
+              takeUntil(this.destroy$),
+              catchError(error => {
+                console.error('Erreur:', error);
+                Swal.showValidationMessage(`Erreur: ${error.message || 'Impossible d\'activer'}`);
+                return of(null);
+              })
+            )
+          );
+          return results;
+        } catch (error) {
+          Swal.showValidationMessage('Erreur lors de l\'activation en lot');
+          return null;
         }
-      });
+      }
+    });
 
-      this.selectedCards = [];
+    if (result.isConfirmed && result.value) {
+      const idsToRemove = this.selectedCards.map(c => c.id);
+      this.allCards = this.allCards.filter(c => !idsToRemove.includes(c.id));
       this.applyFilters();
-      this.showNotification(`${this.selectedCards.length} carte(s) activée(s)`, 'success');
+      this.calculateStats();
+      this.selectedCards = [];
+      this.showNotificationSwal('Activées', `${idsToRemove.length} carte(s) activée(s)`, 'success');
     }
   }
 
-  bulkBlock(): void {
+  async bulkBlock(): Promise<void> {
+    if (this.mode === 'archived') {
+      this.showNotificationSwal('Action non disponible', 'Blocage uniquement possible pour les cartes actives', 'warning');
+      return;
+    }
     if (this.selectedCards.length === 0) {
-      this.showNotification('Aucune carte sélectionnée', 'warning');
+      this.showNotificationSwal('Aucun élément', 'Aucune carte sélectionnée', 'warning');
       return;
     }
 
-    const confirmed = confirm(
-      `Bloquer ${this.selectedCards.length} carte(s) sélectionnée(s) ?\n\n` +
-      `Cette action empêchera toute transaction sur ces cartes.`
-    );
-
-    if (confirmed) {
-      this.selectedCards.forEach(card => {
-        if (card.status === 'activated') {
-          card.status = 'blocked';
-          card.updated_at = new Date();
+    const result = await Swal.fire({
+      title: 'Bloquer les cartes',
+      html: `<div style="text-align:center;padding:10px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;color:#ff9800;">🚫</div>
+        <p>Bloquer <strong>${this.selectedCards.length}</strong> carte(s) ?</p></div>`,
+      input: 'text',
+      inputPlaceholder: 'Raison du blocage (obligatoire)',
+      inputValidator: (value) => {
+        if (!value) return 'La raison est obligatoire';
+        return null;
+      },
+      confirmButtonText: 'Bloquer',
+      cancelButtonText: 'Annuler',
+      showCancelButton: true,
+      focusCancel: true,
+      icon: 'warning',
+      customClass: {
+        popup: 'fajma-swal-popup',
+        title: 'fajma-swal-title',
+        confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
+      },
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      preConfirm: async (reason) => {
+        try {
+          const cardIds = this.selectedCards.map(c => c.id);
+          const results = await firstValueFrom(
+            this.cardService.bulkBlock({ card_ids: cardIds, reason }).pipe(
+              takeUntil(this.destroy$),
+              catchError(error => {
+                Swal.showValidationMessage(`Erreur: ${error.message}`);
+                return of(null);
+              })
+            )
+          );
+          return results;
+        } catch (error) {
+          Swal.showValidationMessage('Erreur lors du blocage');
+          return null;
         }
-      });
+      }
+    });
 
-      this.selectedCards = [];
+    if (result.isConfirmed && result.value) {
+      const idsToRemove = this.selectedCards.map(c => c.id);
+      this.allCards = this.allCards.filter(c => !idsToRemove.includes(c.id));
       this.applyFilters();
-      this.showNotification(`${this.selectedCards.length} carte(s) bloquée(s)`, 'warning');
+      this.selectedCards = [];
+      this.showNotificationSwal('Bloquées', `${idsToRemove.length} carte(s) bloquée(s)`, 'warning');
     }
   }
 
-  bulkDelete(): void {
+  async bulkDelete(): Promise<void> {
     if (this.selectedCards.length === 0) {
-      this.showNotification('Aucune carte sélectionnée', 'warning');
+      this.showNotificationSwal('Aucun élément', 'Aucune carte sélectionnée', 'warning');
       return;
     }
 
-    const confirmed = confirm(
-      `⚠️ ATTENTION - Suppression définitive\n\n` +
-      `Supprimer définitivement ${this.selectedCards.length} carte(s) ?\n\n` +
-      `Cette action est irréversible !`
-    );
+    const result = await Swal.fire({
+      title: this.mode === 'archived' ? 'Suppression définitive' : 'Archiver les cartes',
+      html: `<div style="text-align:center;padding:10px 0;">
+        <div style="font-size:3rem;margin-bottom:10px;color:#f44336;">⚠️</div>
+        <p>${this.mode === 'archived' ? 'Supprimer définitivement' : 'Archiver'} <strong>${this.selectedCards.length}</strong> carte(s) ?</p>
+        ${this.mode === 'archived' ? '<div style="background:#ffebee;padding:15px;border-radius:8px;margin-top:10px;"><strong style="color:#d32f2f;">ATTENTION :</strong><br><small>Cette action est <strong>IRRÉVERSIBLE</strong>.</small></div>' : ''}</div>`,
+      confirmButtonText: this.mode === 'archived' ? 'Supprimer définitivement' : 'Archiver',
+      cancelButtonText: 'Annuler',
+      showCancelButton: true,
+      focusCancel: true,
+      icon: 'warning',
+      customClass: {
+        popup: 'fajma-swal-popup',
+        title: 'fajma-swal-title',
+        confirmButton: 'fajma-btn-accent fajma-swal-confirm',
+        cancelButton: 'fajma-btn-primary fajma-swal-cancel'
+      },
+      showLoaderOnConfirm: true,
+      preConfirm: async () => {
+        try {
+          const cardIds = this.selectedCards.map(c => c.id);
+          const results = await firstValueFrom(
+            this.cardService.bulkDelete({ card_ids: cardIds }).pipe(
+              takeUntil(this.destroy$),
+              catchError(error => {
+                Swal.showValidationMessage(`Erreur: ${error.message}`);
+                return of(null);
+              })
+            )
+          );
+          return results;
+        } catch (error) {
+          Swal.showValidationMessage('Erreur lors de la suppression');
+          return null;
+        }
+      }
+    });
 
-    if (confirmed) {
-      const idsToDelete = this.selectedCards.map(card => card.id);
-      this.allCards = this.allCards.filter(card => !idsToDelete.includes(card.id));
-      this.cards = this.cards.filter(card => !idsToDelete.includes(card.id));
-
-      this.selectedCards = [];
+    if (result.isConfirmed && result.value) {
+      const idsToRemove = this.selectedCards.map(c => c.id);
+      this.allCards = this.allCards.filter(c => !idsToRemove.includes(c.id));
       this.applyFilters();
-      this.showNotification(`${idsToDelete.length} carte(s) supprimée(s)`, 'error');
+      this.selectedCards = [];
+      this.showNotificationSwal(this.mode === 'archived' ? 'Suppression définitive' : 'Archivées', `${idsToRemove.length} carte(s) ${this.mode === 'archived' ? 'supprimée(s)' : 'archivée(s)'}`, 'error');
     }
   }
 
-  // Gestion des événements du CardListComponent
   onCardAction(event: CardAction): void {
     const { type, card } = event;
-
     switch (type) {
-      case 'view':
-        this.viewCardDetails(card);
-        break;
-      case 'edit':
-        this.editCard(card);
-        break;
-      case 'block':
-        this.blockCard(card);
-        break;
-      case 'unblock':
-        this.unblockCard(card);
-        break;
-      case 'activate':
-        this.activateCard(card);
-        break;
-      case 'deactivate':
-        this.deactivateCard(card);
-        break;
-      case 'recharge':
-        this.rechargeCard(card);
-        break;
-      case 'renew':
-        this.renewCard(card);
-        break;
-      case 'delete':
-        this.deleteCard(card);
-        break;
-      default:
-        console.warn('Action non reconnue:', type);
+      case 'view': this.viewCardDetails(card); break;
+      case 'edit': this.editCard(card); break;
+      case 'activate': this.activateCard(card); break;
+      case 'deactivate': this.deactivateCard(card); break;
+      case 'block': this.blockCard(card); break;
+      case 'unblock': this.unblockCard(card); break;
+      case 'recharge': this.rechargeCard(card); break;
+      case 'renew': this.renewCard(card); break;
+      case 'delete': this.archiveCard(card); break;
+      case 'restore': this.restoreCard(card); break;
+      case 'forceDelete': this.forceDeleteCard(card); break;
+      default: console.warn('Action non reconnue:', type);
     }
   }
 
   onSelectionChange(selectedCards: Card[]): void {
-    this.selectedCards = selectedCards;
+    this.selectedCards = selectedCards ?? [];
   }
 
   onSelectAll(): void {
     if (this.selectedCards.length === this.filteredCards.length) {
-      // Tout désélectionner
       this.selectedCards = [];
     } else {
-      // Tout sélectionner
       this.selectedCards = [...this.filteredCards];
     }
   }
 
-  // Actions individuelles sur les cartes
   private viewCardDetails(card: Card): void {
-    const dialogRef = this.dialog.open(CardDetailComponent, {
-      width: '1000px',
-      data: { card }
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result?.action) {
-        this.onCardAction({ type: result.action, card: result.card || card });
-      }
-    });
+    console.log('Détails de la carte:', card);
   }
 
-  private editCard(card: Card): void {
+  public editCard(card: Card): void {
     const dialogRef = this.dialog.open(CardFormComponent, {
-      width: '800px',
-      data: { mode: 'edit', card }
+      width: '90vw',
+      maxWidth: '800px',
+      disableClose: true,
+      panelClass: 'fajma-dialog',
+      data: { mode: 'edit' as const, cardId: card.id, card }
     });
+    dialogRef.afterClosed().subscribe((updated: Card | null) => {
+      if (!updated) return;
+      const idx = this.allCards.findIndex(c => c.id === updated.id);
+      if (idx > -1) {
+        this.allCards = [...this.allCards.slice(0, idx), updated, ...this.allCards.slice(idx + 1)];
+        this.applyFilters();
+      }
+      this.showNotificationSwal('Succès', 'Carte mise à jour avec succès', 'success');
+    });
+  }
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result?.success) {
-        this.showNotification('Carte modifiée avec succès', 'success');
-        this.refreshData();
+  private async activateCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Activer la carte',
+      html: `<p>Activer <strong>${CardUtils.maskCardNumber(card.card_number)}</strong> ?</p>`,
+      confirmButtonText: 'Activer',
+      showCancelButton: true,
+      icon: 'question',
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async () => {
+        try {
+          return await firstValueFrom(this.cardService.activate(card.id).pipe(takeUntil(this.destroy$)));
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur`);
+          return null;
+        }
       }
     });
-  }
-
-  private blockCard(card: Card): void {
-    const confirmed = confirm(
-      `Bloquer la carte ${CardUtils.maskCardNumber(card.card_number)} ?\n\n` +
-      `Porteur: ${CardUtils.getCardHolderName(card)}`
-    );
-
-    if (confirmed) {
-      card.status = 'blocked';
-      card.updated_at = new Date();
-      this.applyFilters();
-      this.showNotification('Carte bloquée avec succès', 'warning');
+    if (result.isConfirmed && result.value) {
+      this.refreshData();
+      this.showNotificationSwal('Carte activée', 'Opération réussie', 'success');
     }
   }
 
-  private unblockCard(card: Card): void {
-    card.status = 'activated';
-    card.updated_at = new Date();
-    this.applyFilters();
-    this.showNotification('Carte débloquée avec succès', 'success');
-  }
-
-  private activateCard(card: Card): void {
-    card.status = 'activated';
-    card.updated_at = new Date();
-    this.applyFilters();
-    this.showNotification('Carte activée avec succès', 'success');
-  }
-
-  private deactivateCard(card: Card): void {
-    card.status = 'deactivated';
-    card.updated_at = new Date();
-    this.applyFilters();
-    this.showNotification('Carte désactivée', 'info');
-  }
-
-  private rechargeCard(card: Card): void {
-    const amount = prompt('Montant à créditer (en FCFA) :');
-
-    if (amount && !isNaN(parseFloat(amount))) {
-      const creditAmount = parseFloat(amount);
-      card.balance += creditAmount;
-      card.updated_at = new Date();
-      this.applyFilters();
-      this.showNotification(
-        `Carte rechargée de ${CardUtils.formatBalance(creditAmount)}`,
-        'success'
-      );
-    }
-  }
-
-  private renewCard(card: Card): void {
-    const newExpiryDate = new Date();
-    newExpiryDate.setFullYear(newExpiryDate.getFullYear() + 3);
-
-    card.expires_at = newExpiryDate;
-    card.updated_at = new Date();
-    this.applyFilters();
-    this.showNotification('Carte renouvelée avec succès', 'success');
-  }
-
-  private deleteCard(card: Card): void {
-    const confirmed = confirm(
-      `⚠️ Supprimer définitivement la carte ?\n\n` +
-      `${CardUtils.maskCardNumber(card.card_number)}\n` +
-      `Porteur: ${CardUtils.getCardHolderName(card)}\n\n` +
-      `Cette action est irréversible !`
-    );
-
-    if (confirmed) {
-      this.allCards = this.allCards.filter(c => c.id !== card.id);
-      this.cards = this.cards.filter(c => c.id !== card.id);
-      this.applyFilters();
-      this.showNotification('Carte supprimée', 'error');
-    }
-  }
-
-  // Méthodes utilitaires
-  formatCurrency(amount: number): string {
-    return CardUtils.formatBalance(amount);
-  }
-
-  private showNotification(message: string, type: 'success' | 'error' | 'warning' | 'info'): void {
-    this.snackBar.open(message, 'Fermer', {
-      duration: 4000,
-      horizontalPosition: 'end',
-      verticalPosition: 'top',
-      panelClass: [`fajma-snackbar-${type}`]
+  private async deactivateCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Désactiver la carte',
+      html: `<p>Désactiver <strong>${CardUtils.maskCardNumber(card.card_number)}</strong> ?</p>`,
+      confirmButtonText: 'Désactiver',
+      showCancelButton: true,
+      icon: 'warning',
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async () => {
+        try {
+          return await firstValueFrom(this.cardService.deactivate(card.id).pipe(takeUntil(this.destroy$)));
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur`);
+          return null;
+        }
+      }
     });
+    if (result.isConfirmed && result.value) {
+      this.refreshData();
+      this.showNotificationSwal('Carte désactivée', 'Opération réussie', 'info');
+    }
+  }
+
+  private async blockCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Bloquer la carte',
+      input: 'select',
+      inputOptions: {
+        'administrative': 'Blocage administratif',
+        'lost': 'Carte perdue',
+        'stolen': 'Carte volée',
+        'suspicious': 'Activité suspecte'
+      },
+      inputPlaceholder: 'Choisir la raison',
+      showCancelButton: true,
+      confirmButtonText: 'Bloquer',
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async (blockType) => {
+        try {
+          return await firstValueFrom(
+            this.cardService.blockCard(card.id, { block_type: blockType, reason: blockType }).pipe(takeUntil(this.destroy$))
+          );
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur`);
+          return null;
+        }
+      }
+    });
+    if (result.isConfirmed) {
+      this.refreshData();
+      this.showNotificationSwal('Carte bloquée', 'Opération réussie', 'warning');
+    }
+  }
+
+  private async unblockCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Débloquer la carte',
+      confirmButtonText: 'Débloquer',
+      showCancelButton: true,
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async () => {
+        try {
+          return await firstValueFrom(this.cardService.unblockCard(card.id).pipe(takeUntil(this.destroy$)));
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur`);
+          return null;
+        }
+      }
+    });
+    if (result.isConfirmed) {
+      this.refreshData();
+      this.showNotificationSwal('Carte débloquée', 'Opération réussie', 'success');
+    }
+  }
+
+  private async rechargeCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Recharger la carte',
+      input: 'number',
+      inputLabel: 'Montant (FCFA)',
+      inputPlaceholder: 'Ex: 10000',
+      showCancelButton: true,
+      confirmButtonText: 'Recharger',
+      customClass: { popup: 'fajma-swal-popup' },
+      inputValidator: (value) => {
+        if (!value || parseFloat(value) < 100) return 'Montant minimum: 100 FCFA';
+        return null;
+      }
+    });
+    if (result.isConfirmed && result.value) {
+      this.showNotificationSwal('Rechargement', 'Fonctionnalité à implémenter', 'info');
+    }
+  }
+
+  private async renewCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Renouveler la carte',
+      confirmButtonText: 'Renouveler',
+      showCancelButton: true,
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async () => {
+        try {
+          return await firstValueFrom(this.cardService.renew(card.id).pipe(takeUntil(this.destroy$)));
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur`);
+          return null;
+        }
+      }
+    });
+    if (result.isConfirmed) {
+      this.refreshData();
+      this.showNotificationSwal('Carte renouvelée', 'Opération réussie', 'success');
+    }
+  }
+
+  private async archiveCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Archiver la carte',
+      confirmButtonText: 'Archiver',
+      showCancelButton: true,
+      icon: 'warning',
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async () => {
+        try {
+          return await firstValueFrom(this.cardService.archiveCard(card.id).pipe(takeUntil(this.destroy$)));
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur`);
+          return null;
+        }
+      }
+    });
+    if (result.isConfirmed) {
+      const index = this.allCards.findIndex(c => c.id === card.id);
+      if (index > -1) {
+        this.allCards.splice(index, 1);
+        this.applyFilters();
+      }
+      this.showNotificationSwal('Carte archivée', 'Archivage réussi', 'success');
+    }
+  }
+
+  private async restoreCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Restaurer la carte',
+      confirmButtonText: 'Restaurer',
+      showCancelButton: true,
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async () => {
+        try {
+          return await firstValueFrom(this.cardService.restore(card.id).pipe(takeUntil(this.destroy$)));
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur`);
+          return null;
+        }
+      }
+    });
+    if (result.isConfirmed) {
+      const index = this.allCards.findIndex(c => c.id === card.id);
+      if (index > -1) {
+        this.allCards.splice(index, 1);
+        this.applyFilters();
+      }
+      this.showNotificationSwal('Carte restaurée', 'Restauration réussie', 'success');
+    }
+  }
+
+  getArchived(): void {
+  this.router.navigate(['/cards/archived']);
+}
+
+  private async forceDeleteCard(card: Card): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Supprimer définitivement',
+      text: 'Cette action est irréversible',
+      icon: 'warning',
+      confirmButtonText: 'Supprimer',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      customClass: { popup: 'fajma-swal-popup' },
+      preConfirm: async () => {
+        try {
+          return await firstValueFrom(this.cardService.forceDelete(card.id).pipe(takeUntil(this.destroy$)));
+        } catch (error) {
+          Swal.showValidationMessage(`Erreur lors de la suppression`);
+          return null;
+        }
+      }
+    });
+    if (result.isConfirmed) {
+      const index = this.allCards.findIndex(c => c.id === card.id);
+      if (index > -1) {
+        this.allCards.splice(index, 1);
+        this.applyFilters();
+      }
+      this.showNotificationSwal('Carte supprimée', 'Suppression définitive réussie', 'success');
+    }
+  }
+
+  // Utilitaires
+  private showNotificationSwal(title: string, text: string, icon: 'success' | 'error' | 'warning' | 'info'): void {
+    Swal.fire({
+      title,
+      text,
+      icon,
+      timer: 2000,
+      showConfirmButton: false,
+      customClass: { popup: 'fajma-swal-popup' }
+    });
+  }
+
+  private getStatusLabel(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'activated': 'Activée',
+      'deactivated': 'Désactivée',
+      'blocked': 'Bloquée',
+      'archived': 'Archivée',
+      'expired': 'Expirée'
+    };
+    return statusMap[status] || status;
+  }
+
+  private getStatusClass(status: string): string {
+    const classMap: { [key: string]: string } = {
+      'activated': 'badge-success',
+      'deactivated': 'badge-secondary',
+      'blocked': 'badge-danger',
+      'archived': 'badge-warning',
+      'expired': 'badge-dark'
+    };
+    return classMap[status] || 'badge-secondary';
+  }
+
+
+  getExpiringCards(): Card[] {
+  return this.filteredCards.filter(card => CardUtils.isExpiringSoon(card));
+}
+
+getExpiredCards(): Card[] {
+  return this.filteredCards.filter(card => CardUtils.isExpired(card));
+}
+
+formatCurrency(amount: number): string {
+  return CardUtils.formatBalance(amount);
+}
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
