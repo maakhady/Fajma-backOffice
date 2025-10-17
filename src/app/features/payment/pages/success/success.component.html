@@ -1,0 +1,157 @@
+<!-- src/app/features/payment/pages/success/success.component.html -->
+<div class="payment-result-container">
+  <!-- Loader pendant le chargement -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Vérification du paiement...</p>
+  </div>
+
+  <!-- Contenu principal -->
+  <mat-card class="result-card success-card" *ngIf="!isLoading">
+    <!-- Icône de succès animée -->
+    <div class="result-icon-wrapper">
+      <div class="success-circle">
+        <mat-icon class="result-icon">check_circle</mat-icon>
+      </div>
+      <div class="success-animation"></div>
+    </div>
+    
+    <!-- Titre -->
+    <h1 class="result-title">Paiement réussi !</h1>
+    
+    <!-- Message principal -->
+    <p class="result-message">
+      Votre rechargement de <strong>{{ formatAmount(amount) }}</strong> a été effectué avec succès.
+    </p>
+    
+    <mat-divider class="divider"></mat-divider>
+
+    <!-- Détails de la transaction -->
+    <div class="result-details">
+      <h3 class="details-title">
+        <mat-icon>receipt_long</mat-icon>
+        Détails de la transaction
+      </h3>
+
+      <div class="detail-grid">
+        <!-- Référence -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>tag</mat-icon>
+            Référence
+          </span>
+          <span class="detail-value">{{ reference }}</span>
+        </div>
+
+        <!-- Montant -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>payments</mat-icon>
+            Montant
+          </span>
+          <span class="detail-value amount">{{ formatAmount(amount) }}</span>
+        </div>
+
+        <!-- Moyen de paiement -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>{{ getProviderIcon() }}</mat-icon>
+            Moyen de paiement
+          </span>
+          <span class="detail-value provider">{{ getProviderName() }}</span>
+        </div>
+
+        <!-- Statut -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>check_circle</mat-icon>
+            Statut
+          </span>
+          <span class="detail-value status-success">
+            <mat-icon class="status-icon">verified</mat-icon>
+            Confirmé
+          </span>
+        </div>
+
+        <!-- Carte -->
+        <div class="detail-item" *ngIf="cardNumber">
+          <span class="detail-label">
+            <mat-icon>credit_card</mat-icon>
+            Carte
+          </span>
+          <span class="detail-value">{{ maskCardNumber(cardNumber) }}</span>
+        </div>
+
+        <!-- Date -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>schedule</mat-icon>
+            Date
+          </span>
+          <span class="detail-value">{{ formatDate(transactionDate) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <mat-divider class="divider"></mat-divider>
+
+    <!-- Message de confirmation -->
+    <div class="confirmation-message">
+      <mat-icon>info</mat-icon>
+      <p>
+        Un reçu de cette transaction a été envoyé à votre adresse e-mail. 
+        Vous pouvez également consulter l'historique de vos transactions dans votre espace.
+      </p>
+    </div>
+
+    <!-- Actions secondaires -->
+    <div class="secondary-actions">
+      <button 
+        mat-stroked-button 
+        color="primary" 
+        (click)="downloadReceipt()"
+        class="action-btn">
+        <mat-icon>download</mat-icon>
+        Télécharger le reçu
+      </button>
+
+      <button 
+        mat-stroked-button 
+        (click)="sharePayment()"
+        class="action-btn">
+        <mat-icon>share</mat-icon>
+        Partager
+      </button>
+    </div>
+
+    <mat-divider class="divider"></mat-divider>
+
+    <!-- Actions principales -->
+    <div class="result-actions">
+      <button 
+        mat-raised-button 
+        color="primary" 
+        (click)="goToCards()"
+        class="primary-btn">
+        <mat-icon>credit_card</mat-icon>
+        Voir mes cartes
+      </button>
+
+      <button 
+        mat-raised-button 
+        (click)="goToTransactions()"
+        class="secondary-btn">
+        <mat-icon>history</mat-icon>
+        Historique
+      </button>
+
+      <button 
+        mat-button 
+        (click)="goToDashboard()"
+        class="text-btn">
+        <mat-icon>home</mat-icon>
+        Retour au tableau de bord
+      </button>
+    </div>
+  </mat-card>
+</div>

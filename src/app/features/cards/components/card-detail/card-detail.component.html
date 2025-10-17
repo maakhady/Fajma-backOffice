@@ -1,592 +1,167 @@
-<!-- src/app/features/cards/components/card-detail/card-detail.component.html - VERSION FAJMA CORRIGÉE -->
-<div class="card-detail-container fajma-modal">
-  <!-- En-tête style Carte Médicale -->
-  <div class="dialog-header fajma-header">
-    <div class="header-content">
-      <div class="card-visual-large">
-        <div class="card-background" [ngClass]="'bg-' + card.type_card + '-' + card.status">
-          <div class="card-chip" *ngIf="card.type_card === 'physical'"></div>
-          <div class="card-number-display">{{ maskCardNumber(card.card_number) }}</div>
-          <div class="card-holder-display">{{ getCardHolderName() }}</div>
-          <div class="card-expiry-display">{{ getExpiryDisplayText() }}</div>
-        </div>
-      </div>
-      
-      <div class="card-info-header">
-        <h2 class="card-title">{{ getCardHolderName() }}</h2>
-        <p class="card-subtitle">Carte {{ getTypeLabel() }} </p>
-        <div class="card-badges-header">
-          <mat-chip class="status-chip" [ngClass]="'status-' + card.status">
-            <mat-icon>{{ getStatusIcon() }}</mat-icon>
-            {{ getStatusText() }}
-          </mat-chip>
-          <mat-chip class="type-chip" [ngClass]="'type-' + card.type_card">
-            <mat-icon>{{ getTypeIcon() }}</mat-icon>
-            {{ getTypeLabel() }}
-          </mat-chip>
-          <mat-chip class="balance-chip">
-            <mat-icon>account_balance_wallet</mat-icon>
-            {{ formatBalance(card.balance) }}
-          </mat-chip>
-        </div>
-      </div>
+<div class="card-detail-dialog">
+  <div *ngIf="isLoading" class="loading-overlay">
+    <mat-progress-spinner diameter="50"></mat-progress-spinner>
+    <p>Chargement des données...</p>
+  </div>
 
-      <div class="qr-section">
-        <div class="qr-container">
-          <img [src]="generateQRCode()" alt="QR Code" class="qr-code-large">
-          <button mat-icon-button (click)="copyQRData()" matTooltip="Copier données QR" class="qr-copy-btn">
-            <mat-icon>content_copy</mat-icon>
-          </button>
+  <ng-container *ngIf="!isLoading && card">
+    <div class="dialog-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">credit_card</mat-icon>
+        <div class="header-title">
+          <h2 mat-dialog-title>Détails de la Carte</h2>
+          <p class="card-owner">Porteur: {{ CardUtils.getCardHolderName(card) }}</p>
         </div>
       </div>
-    </div>
-    
-    <div class="header-actions">
-      <button mat-icon-button (click)="onClose()" class="close-btn" matTooltip="Fermer">
+      <button mat-icon-button (click)="onClose()" class="close-btn">
         <mat-icon>close</mat-icon>
       </button>
     </div>
-  </div>
 
-  <!-- Contenu principal avec onglets -->
-  <div class="dialog-content fajma-content">
-    <mat-tab-group animationDuration="300ms" class="fajma-tabs">
-
-      <!-- Onglet Informations -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>info</mat-icon>
-          <span>Informations</span>
-        </ng-template>
-
-        <div class="tab-content">
-          <div class="info-grid">
-            <!-- Informations de la carte -->
-            <mat-card class="fajma-card info-section">
-              <mat-card-header class="fajma-card-header">
-                <div class="header-icon-container">
-                  <mat-icon class="header-icon">credit_card</mat-icon>
-                </div>
-                <mat-card-title>Informations de la carte</mat-card-title>
-                <mat-card-subtitle>Détails techniques et configuration</mat-card-subtitle>
-              </mat-card-header>
-              <mat-card-content class="fajma-card-content">
-                <div class="info-list">
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>badge</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Numéro de carte</label>
-                      <span class="info-value">
-                        {{ formatCardNumber(card.card_number) }}
-                        <button mat-icon-button (click)="copyCardInfo('number')" matTooltip="Copier">
-                          <mat-icon>content_copy</mat-icon>
-                        </button>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>{{ getTypeIcon() }}</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Type de carte</label>
-                      <span class="info-value">{{ getTypeLabel() }}</span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>{{ getStatusIcon() }}</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Statut</label>
-                      <span class="info-value" [ngClass]="'status-' + card.status">{{ getStatusText() }}</span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>account_balance_wallet</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Solde disponible</label>
-                      <span class="info-value balance-highlight">{{ formatBalance(card.balance) }}</span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>schedule</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Expiration</label>
-                      <span class="info-value" [ngClass]="{ 'expiring': isExpiringSoon(), 'expired': isExpired() }">
-                        {{ getExpiryDisplayText() }}
-                        <mat-icon *ngIf="isExpiringSoon() || isExpired()" class="warning-icon">warning</mat-icon>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>security</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Niveau de sécurité</label>
-                      <span class="info-value">
-                        <mat-chip [ngClass]="'security-' + getSecurityLevel()">{{ getSecurityLevel() | titlecase }}</mat-chip>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- Informations du porteur -->
-            <mat-card class="fajma-card info-section">
-              <mat-card-header class="fajma-card-header">
-                <div class="header-icon-container">
-                  <mat-icon class="header-icon">person</mat-icon>
-                </div>
-                <mat-card-title>Porteur de la carte</mat-card-title>
-                <mat-card-subtitle>Informations personnelles</mat-card-subtitle>
-              </mat-card-header>
-              <mat-card-content class="fajma-card-content">
-                <div class="holder-profile">
-                  <div class="holder-avatar-section">
-                    <div class="holder-avatar-large">
-                      <!-- CORRECTION: Utilisation des nouvelles méthodes sécurisées -->
-                      <img *ngIf="hasUserAvatar()" [src]="getUserAvatar()!" [alt]="getCardHolderName()" class="avatar-image">
-                      <span *ngIf="!hasUserAvatar()" class="avatar-initials">{{ getUserInitials() }}</span>
-                    </div>
-                    <div class="holder-contact">
-                      <button mat-icon-button (click)="openEmailClient()" matTooltip="Envoyer un email">
-                        <mat-icon>email</mat-icon>
-                      </button>
-                      <button mat-icon-button (click)="sendNotificationToHolder()" matTooltip="Envoyer notification">
-                        <mat-icon>notifications</mat-icon>
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div class="holder-details">
-                    <div class="info-item">
-                      <div class="info-icon-container">
-                        <mat-icon>person</mat-icon>
-                      </div>
-                      <div class="info-content">
-                        <label>Nom complet</label>
-                        <span class="info-value">
-                          {{ getCardHolderName() }}
-                          <button mat-icon-button (click)="copyCardInfo('holder')" matTooltip="Copier">
-                            <mat-icon>content_copy</mat-icon>
-                          </button>
-                        </span>
-                      </div>
-                    </div>
-
-                    <!-- CORRECTION: Utilisation de la nouvelle méthode sécurisée -->
-                    <div class="info-item" *ngIf="hasUserEmail()">
-                      <div class="info-icon-container">
-                        <mat-icon>email</mat-icon>
-                      </div>
-                      <div class="info-content">
-                        <label>Email</label>
-                        <span class="info-value">
-                          {{ getUserEmail() }}
-                          <button mat-icon-button (click)="copyCardInfo('email')" matTooltip="Copier">
-                            <mat-icon>content_copy</mat-icon>
-                          </button>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div class="info-item">
-                      <div class="info-icon-container">
-                        <mat-icon>badge</mat-icon>
-                      </div>
-                      <div class="info-content">
-                        <label>ID Utilisateur</label>
-                        <span class="info-value">#{{ card.user_id }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
+    <mat-dialog-content class="dialog-content">
+      <div class="card-display-area">
+        <div class="fajma-card" [ngClass]="'status-' + card.status">
+          <div class="card-top">
+            <div class="card-logo">
+              <!-- <img src="../.." alt="Fajma Logo" /> -->
+              <span>FAJMA</span>
+            </div>
+            <span class="card-type">{{ CardUtils.getTypeLabel(card.type_card) }}</span>
           </div>
-
-          <!-- Statistiques et métriques -->
-          <mat-card class="fajma-card info-section full-width">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">analytics</mat-icon>
-              </div>
-              <mat-card-title>Statistiques d'utilisation</mat-card-title>
-              <mat-card-subtitle>Métriques et indicateurs de performance</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>receipt</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getCardStats().totalTransactions }}</span>
-                    <label class="stat-label">Transactions totales</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>trending_up</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getCardStats().successRate }}%</span>
-                    <label class="stat-label">Taux de succès</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>payments</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ formatBalance(getCardStats().averageTransactionAmount) }}</span>
-                    <label class="stat-label">Montant moyen</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>schedule</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getCardStats().accountAge }}</span>
-                    <label class="stat-label">Jours d'ancienneté</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>warning</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getCardStats().unresolvedSecurityEvents }}</span>
-                    <label class="stat-label">Alertes non résolues</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>access_time</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getCardStats().lastActivity }} jours</span>
-                    <label class="stat-label">Dernière activité</label>
-                  </div>
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
-
-          <!-- Évaluation des risques -->
-          <div class="risk-assessment" *ngIf="getRiskAssessment().reasons.length > 0">
-            <mat-card class="fajma-card risk-card" [ngClass]="'risk-' + getRiskAssessment().level">
-              <mat-card-header class="fajma-card-header">
-                <div class="header-icon-container">
-                  <mat-icon class="header-icon">security</mat-icon>
-                </div>
-                <mat-card-title>Évaluation des risques</mat-card-title>
-                <mat-card-subtitle>Niveau de risque: {{ getRiskAssessment().level | titlecase }}</mat-card-subtitle>
-              </mat-card-header>
-              <mat-card-content class="fajma-card-content">
-                <div class="risk-indicators">
-                  <div class="risk-item" *ngFor="let reason of getRiskAssessment().reasons">
-                    <mat-icon class="risk-icon">warning</mat-icon>
-                    <span>{{ reason }}</span>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
+          <div class="card-number">{{ CardUtils.maskCardNumber(card.card_number) }}</div>
+          <div class="card-bottom">
+            <div class="card-info-group">
+              <span class="card-label">EXPIRE À FIN</span>
+              <span class="card-value">{{ CardUtils.formatDate(card.expires_at) }}</span>
+            </div>
+            <div class="card-info-group holder">
+              <span class="card-label">PORTEUR</span>
+              <span class="card-value">{{ CardUtils.getCardHolderName(card) }}</span>
+            </div>
           </div>
         </div>
-      </mat-tab>
 
-      <!-- Onglet Transactions -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>receipt</mat-icon>
-          <span>Transactions</span>
-          <span class="tab-badge" [matBadge]="transactions.length" matBadgeSize="small" matBadgeColor="primary"></span>
-        </ng-template>
-
-        <div class="tab-content">
-          <mat-card class="fajma-card transactions-section">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">receipt</mat-icon>
-              </div>
-              <mat-card-title>Historique des transactions</mat-card-title>
-              <mat-card-subtitle>Dernières opérations effectuées</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              <div class="transactions-summary">
-                <div class="summary-item credit">
-                  <mat-icon>add_circle</mat-icon>
-                  <div class="summary-content">
-                    <span class="summary-amount">{{ formatBalance(getCardStats().totalReceived) }}</span>
-                    <label>Total crédité</label>
-                  </div>
-                </div>
-                <div class="summary-item debit">
-                  <mat-icon>remove_circle</mat-icon>
-                  <div class="summary-content">
-                    <span class="summary-amount">{{ formatBalance(getCardStats().totalSpent) }}</span>
-                    <label>Total dépensé</label>
-                  </div>
-                </div>
-              </div>
-
-              <div class="transactions-list">
-                <div class="transaction-item" *ngFor="let transaction of transactions" 
-                     [ngClass]="'transaction-' + transaction.type + ' status-' + transaction.status">
-                  <div class="transaction-icon-container" [ngClass]="getTransactionColor(transaction)">
-                    <mat-icon class="transaction-icon">{{ getTransactionIcon(transaction) }}</mat-icon>
-                  </div>
-                  
-                  <div class="transaction-content">
-                    <div class="transaction-header">
-                      <h4 class="transaction-description">{{ transaction.description }}</h4>
-                      <span class="transaction-amount" 
-                            [ngClass]="{ 'positive': transaction.type === 'credit', 'negative': transaction.type === 'debit' }">
-                        <!-- CORRECTION: Utilisation de la nouvelle méthode getAbsoluteValue() -->
-                        {{ transaction.type === 'credit' ? '+' : '-' }}{{ formatBalance(getAbsoluteValue(transaction.amount)) }}
-                      </span>
-                    </div>
-                    
-                    <div class="transaction-details">
-                      <span class="transaction-merchant" *ngIf="transaction.merchant">
-                        <mat-icon>store</mat-icon>
-                        {{ transaction.merchant }}
-                      </span>
-                      <span class="transaction-location" *ngIf="transaction.location">
-                        <mat-icon>location_on</mat-icon>
-                        {{ transaction.location }}
-                      </span>
-                      <span class="transaction-date">
-                        <mat-icon>schedule</mat-icon>
-                        {{ formatDateTime(transaction.created_at) }}
-                      </span>
-                    </div>
-                    
-                    <div class="transaction-status">
-                      <mat-chip [ngClass]="'status-' + transaction.status">{{ transaction.status | titlecase }}</mat-chip>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
+        <div class="qr-code-section">
+          <h3 class="section-title">
+            <mat-icon>qr_code_2</mat-icon>
+            Code QR de Paiement
+          </h3>
+          <div class="qr-code-wrapper">
+            <img [src]="qrCodeDataUrl" alt="QR Code" class="qr-code-image" *ngIf="qrCodeDataUrl" />
+            <mat-progress-spinner *ngIf="!qrCodeDataUrl" diameter="40"></mat-progress-spinner>
+          </div>
+          <p class="qr-description">Scannez pour avoir les details de la carte.</p>
         </div>
-      </mat-tab>
-
-      <!-- Onglet Activité -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>history</mat-icon>
-          <span>Activité</span>
-          <span class="tab-badge" [matBadge]="activityLogs.length" matBadgeSize="small" matBadgeColor="accent"></span>
-        </ng-template>
-
-        <div class="tab-content">
-          <mat-card class="fajma-card activity-section">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">history</mat-icon>
-              </div>
-              <mat-card-title>Journal d'activité</mat-card-title>
-              <mat-card-subtitle>Historique des actions sur la carte</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              <div class="activity-timeline">
-                <div class="activity-item" *ngFor="let log of activityLogs; let last = last">
-                  <div class="activity-icon-container">
-                    <mat-icon class="activity-icon">{{ getActivityIcon(log) }}</mat-icon>
-                  </div>
-                  
-                  <div class="activity-content">
-                    <div class="activity-header">
-                      <h4 class="activity-title">{{ log.action }}</h4>
-                      <span class="activity-time">{{ formatDateTime(log.timestamp) }}</span>
-                    </div>
-                    
-                    <p class="activity-description">{{ log.description }}</p>
-                    
-                    <div class="activity-meta">
-                      <span class="activity-ip" *ngIf="log.ip">
-                        <mat-icon>computer</mat-icon>
-                        {{ log.ip }}
-                      </span>
-                      <span class="activity-location" *ngIf="log.location">
-                        <mat-icon>location_on</mat-icon>
-                        {{ log.location }}
-                      </span>
-                      <span class="activity-amount" *ngIf="log.amount">
-                        <mat-icon>account_balance_wallet</mat-icon>
-                        {{ formatBalance(log.amount) }}
-                      </span>
-                    </div>
-                  </div>
-                  
-                  <div class="activity-line" *ngIf="!last"></div>
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </mat-tab>
-
-      <!-- Onglet Sécurité -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>security</mat-icon>
-          <span>Sécurité</span>
-          <span class="tab-badge" [matBadge]="getUnresolvedSecurityEvents().length" 
-                matBadgeSize="small" matBadgeColor="warn" *ngIf="getUnresolvedSecurityEvents().length > 0"></span>
-        </ng-template>
-
-        <div class="tab-content">
-          <mat-card class="fajma-card security-section">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">security</mat-icon>
-              </div>
-              <mat-card-title>Événements de sécurité</mat-card-title>
-              <mat-card-subtitle>Surveillance et alertes de sécurité</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              <div class="security-summary" *ngIf="getUnresolvedSecurityEvents().length > 0">
-                <div class="security-alert">
-                  <mat-icon class="alert-icon">warning</mat-icon>
-                  <div class="alert-content">
-                    <strong>{{ getUnresolvedSecurityEvents().length }} alerte(s) non résolue(s)</strong>
-                    <p>Nécessitent votre attention immédiate</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="security-events-list">
-                <div class="security-event" *ngFor="let event of securityEvents" 
-                     [ngClass]="'severity-' + event.severity + (event.resolved ? ' resolved' : ' unresolved')">
-                  <div class="event-icon-container" [ngClass]="getSeverityColor(event.severity)">
-                    <mat-icon class="event-icon">{{ getSecurityEventIcon(event) }}</mat-icon>
-                  </div>
-                  
-                  <div class="event-content">
-                    <div class="event-header">
-                      <h4 class="event-title">{{ event.description }}</h4>
-                      <div class="event-badges">
-                        <mat-chip [ngClass]="'severity-' + event.severity">{{ event.severity | titlecase }}</mat-chip>
-                        <mat-chip [ngClass]="event.resolved ? 'resolved' : 'unresolved'">
-                          {{ event.resolved ? 'Résolu' : 'En attente' }}
-                        </mat-chip>
-                      </div>
-                    </div>
-                    
-                    <div class="event-details">
-                      <span class="event-type">
-                        <mat-icon>category</mat-icon>
-                        {{ event.type | titlecase }}
-                      </span>
-                      <span class="event-time">
-                        <mat-icon>schedule</mat-icon>
-                        {{ formatDateTime(event.timestamp) }}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="event-actions" *ngIf="!event.resolved">
-                    <button mat-icon-button matTooltip="Marquer comme résolu">
-                      <mat-icon>check_circle</mat-icon>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </mat-tab>
-    </mat-tab-group>
-  </div>
-
-  <!-- Actions de la modal -->
-  <div class="dialog-actions fajma-actions">
-    <div class="action-buttons">
-      <div class="secondary-actions">
-        <button mat-raised-button (click)="onClose()" class="close-action">
-          <mat-icon>close</mat-icon>
-          Fermer
-        </button>
-        <button mat-raised-button (click)="exportCardData()" class="export-action">
-          <mat-icon>file_download</mat-icon>
-          Exporter
-        </button>
       </div>
 
-      <div class="primary-actions">
-        <button mat-raised-button color="primary" (click)="onEdit()" *ngIf="canEditCard()" class="edit-action">
-          <mat-icon>edit</mat-icon>
-          Modifier
-        </button>
+      <mat-tab-group animationDuration="300ms" class="fajma-tabs">
+        <mat-tab label="Informations">
+          <ng-template mat-tab-label>
+            <mat-icon>info</mat-icon>
+            <span>Informations</span>
+          </ng-template>
+          <div class="tab-content">
+            <section class="detail-section">
+              <h3 class="section-title">
+                <mat-icon>credit_card</mat-icon>
+                Détails de la carte
+              </h3>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="label">Numéro complet</span>
+                  <span class="value">{{ CardUtils.formatCardNumber(card.card_number) }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Statut</span>
+                  <span class="value">{{ CardUtils.getStatusText(card) }}</span>
+                </div>
+                 <div class="detail-item">
+                  <span class="label">Solde</span>
+                  <span class="value">{{ CardUtils.formatBalance(card.balance) }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Date d'expiration</span>
+                  <span class="value">{{ CardUtils.formatDate(card.expires_at) }}</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </mat-tab>
 
-        <button mat-raised-button color="primary" (click)="onRecharge()" *ngIf="canRechargeCard()" class="recharge-action">
-          <mat-icon>account_balance_wallet</mat-icon>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>receipt_long</mat-icon>
+            <span>Transactions</span>
+            <span *ngIf="transactions.length > 0" class="tab-badge" [matBadge]="transactions.length" matBadgeColor="primary"></span>
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="isLoadingTransactions" class="loading-state">
+              <mat-progress-spinner diameter="40"></mat-progress-spinner>
+              <p>Chargement des transactions...</p>
+            </div>
+            <div *ngIf="!isLoadingTransactions">
+              <div *ngIf="transactions.length > 0" class="activity-timeline">
+                <div class="activity-item" *ngFor="let tx of transactions">
+                  <div class="activity-icon-container" [ngClass]="'activity-' + getTransactionColor(tx)">
+                    <mat-icon class="activity-icon">{{ getTransactionIcon(tx) }}</mat-icon>
+                  </div>
+                  <div class="activity-content">
+                    <div class="activity-header">
+                      <h4 class="activity-title">{{ tx.description }}</h4>
+                      <span class="activity-time">{{ CardUtils.formatDateTime(tx.created_at) }}</span>
+                    </div>
+                    <p class="activity-description">
+                      Montant: <strong>{{ CardUtils.formatBalance(tx.amount) }}</strong> - Statut: {{ tx.status }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="transactions.length === 0" class="empty-state">
+                <mat-icon>history_toggle_off</mat-icon>
+                <h4>Aucune transaction</h4>
+                <p>Cet historique est vide.</p>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-dialog-content>
+
+    <mat-dialog-actions class="dialog-actions">
+      <div class="actions-left">
+        <button mat-button (click)="onClose()">Fermer</button>
+      </div>
+      <div class="actions-right">
+        <button mat-raised-button class="action-btn" color="primary" (click)="onAction('recharge')" *ngIf="canRechargeCard()">
+          <mat-icon>add_card</mat-icon>
           Recharger
         </button>
-
-        <button mat-raised-button color="accent" (click)="onBlock()" *ngIf="canBlockCard()" class="block-action">
+        <button mat-raised-button class="action-btn" color="warn" (click)="onAction('block')" *ngIf="canBlockCard()">
           <mat-icon>block</mat-icon>
           Bloquer
         </button>
-
-        <button mat-raised-button color="primary" (click)="onUnblock()" *ngIf="canUnblockCard()" class="unblock-action">
-          <mat-icon>check_circle</mat-icon>
+        <button mat-raised-button class="action-btn" color="primary" (click)="onAction('unblock')" *ngIf="canUnblockCard()">
+          <mat-icon>lock_open</mat-icon>
           Débloquer
         </button>
-
-        <button mat-raised-button color="accent" (click)="onRenew()" *ngIf="canRenewCard()" class="renew-action">
-          <mat-icon>refresh</mat-icon>
+        <button mat-raised-button class="action-btn" (click)="onAction('renew')" *ngIf="canRenewCard()">
+          <mat-icon>autorenew</mat-icon>
           Renouveler
         </button>
-
-        <button mat-raised-button [matMenuTriggerFor]="advancedMenu" class="advanced-menu-btn">
-          <mat-icon>more_horiz</mat-icon>
-          Plus d'actions
+        <button mat-icon-button [matMenuTriggerFor]="moreMenu">
+          <mat-icon>more_vert</mat-icon>
         </button>
-        <mat-menu #advancedMenu="matMenu" class="fajma-menu">
-          <button mat-menu-item (click)="resetCardLimits()">
-            <mat-icon>tune</mat-icon>
-            <span>Réinitialiser limites</span>
+        <mat-menu #moreMenu="matMenu">
+          <button mat-menu-item (click)="onAction('edit')">
+            <mat-icon>edit</mat-icon>
+            <span>Modifier</span>
           </button>
-          <button mat-menu-item (click)="duplicateCard()">
-            <mat-icon>content_copy</mat-icon>
-            <span>Dupliquer carte</span>
-          </button>
-          <button mat-menu-item (click)="sendNotificationToHolder()">
-            <mat-icon>notifications</mat-icon>
-            <span>Notifier porteur</span>
-          </button>
-          <mat-divider></mat-divider>
-          <button mat-menu-item (click)="onDelete()" class="delete-action" *ngIf="canDeleteCard()">
+          <button mat-menu-item (click)="onAction('delete')" *ngIf="canDeleteCard()" class="delete-action">
             <mat-icon>delete</mat-icon>
-            <span>Supprimer carte</span>
+            <span>Supprimer</span>
           </button>
         </mat-menu>
       </div>
-    </div>
-  </div>
+    </mat-dialog-actions>
+  </ng-container>
 </div>

@@ -3,6 +3,9 @@
 /* Import SweetAlert2 base styles */
 @import 'sweetalert2/dist/sweetalert2.min.css';
 
+@import 'app/shared/styles/shared-dashboard.css';
+
+
 /* ==========================================================================
    1. CHARTE GRAPHIQUE (VARIABLES CSS)
    ========================================================================== */

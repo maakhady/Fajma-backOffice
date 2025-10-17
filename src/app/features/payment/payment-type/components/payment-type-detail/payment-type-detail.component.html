@@ -1,0 +1,133 @@
+<div class="user-detail-dialog">
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">payment</mat-icon>
+      <div class="header-title">
+        <h2 mat-dialog-title>Détails du Type de Paiement</h2>
+        <p class="transaction-id">{{ paymentType.display_name }}</p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="onClose()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="status-banner" [ngClass]="paymentType.is_active ? 'success' : 'error'">
+    <mat-icon>{{ paymentType.is_active ? 'check_circle' : 'cancel' }}</mat-icon>
+    <span>{{ getStatusText(paymentType.is_active) }}</span>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <mat-tab-group animationDuration="300ms" class="fajma-tabs">
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>info</mat-icon>
+          <span>Informations</span>
+        </ng-template>
+        <div class="tab-content">
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>article</mat-icon>
+              Informations Générales
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Nom d'affichage</span>
+                <span class="value">{{ paymentType.display_name }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Identifiant</span>
+                <span class="value">{{ paymentType.name }}</span>
+              </div>
+              <div class="detail-item detail-item-full">
+                <span class="label">Description</span>
+                <span class="value">{{ paymentType.description || 'Aucune description' }}</span>
+              </div>
+            </div>
+          </section>
+
+          <mat-divider></mat-divider>
+
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>schedule</mat-icon>
+              Informations Système
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Date de création</span>
+                <span class="value">{{ formatDate(paymentType.created_at) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Dernière modification</span>
+                <span class="value">{{ formatDate(paymentType.updated_at) }}</span>
+              </div>
+              <div class="detail-item" *ngIf="context === 'archived'">
+                <span class="label">Date d'archivage</span>
+                <span class="value">{{ formatDate(paymentType.deleted_at) }}</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>settings</mat-icon>
+          <span>Configuration</span>
+        </ng-template>
+        <div class="tab-content">
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>vpn_key</mat-icon>
+              Paramètres de la Passerelle
+            </h3>
+            <div *ngIf="configEntries.length > 0; else noConfig" class="config-grid">
+              <div *ngFor="let entry of configEntries" class="config-item">
+                <span class="config-key">{{ entry.key }}</span>
+                <span class="config-value" [class.sensitive]="isSensitiveKey(entry.key)">
+                  {{ isSensitiveKey(entry.key) ? '••••••••••••••••' : entry.value }}
+                </span>
+              </div>
+            </div>
+            <ng-template #noConfig>
+              <div class="empty-state">
+                <mat-icon>settings_ethernet</mat-icon>
+                <h4>Aucune configuration</h4>
+                <p>Ce type de paiement n'a pas de paramètres de configuration spécifiques.</p>
+              </div>
+            </ng-template>
+          </section>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <div class="actions-left">
+      <button mat-button (click)="onClose()">Fermer</button>
+    </div>
+    <div class="actions-right">
+      <button mat-raised-button class="action-btn edit-btn" (click)="onAction('edit')" *ngIf="canEdit">
+        <mat-icon>edit</mat-icon> Modifier
+      </button>
+      <button mat-raised-button class="action-btn activate-btn" (click)="onAction('activate')" *ngIf="canActivate">
+        <mat-icon>play_arrow</mat-icon> Activer
+      </button>
+      <button mat-raised-button class="action-btn deactivate-btn" (click)="onAction('deactivate')" *ngIf="canDeactivate">
+        <mat-icon>pause</mat-icon> Désactiver
+      </button>
+      <button mat-raised-button color="warn" class="action-btn archive-btn" (click)="onAction('archive')" *ngIf="canArchive">
+        <mat-icon>archive</mat-icon> Archiver
+      </button>
+      <button mat-raised-button class="action-btn restore-btn" (click)="onAction('restore')" *ngIf="canRestore">
+        <mat-icon>restore</mat-icon> Restaurer
+      </button>
+      <button mat-raised-button class="action-btn force-delete-btn" (click)="onAction('forceDelete')" *ngIf="canForceDelete">
+        <mat-icon>delete_forever</mat-icon> Supprimer
+      </button>
+    </div>
+  </mat-dialog-actions>
+</div>

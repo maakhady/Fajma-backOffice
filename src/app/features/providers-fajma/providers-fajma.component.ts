@@ -24,6 +24,7 @@ import { ProviderService } from './services/provider.service';
 import { Provider, ProviderType, ProviderStatus, ProviderStats, ProviderUtils } from '../../core/models/provider';
 import { ProviderListComponent, ViewMode, ProviderAction } from './components/provider-list/provider-list.component';
 import { ProviderFormComponent } from './components/provider-form/provider-form.component';
+import { ProviderDetailComponent } from './components/provider-detail/provider-detail.component';
 
 export type ProviderMode = 'active' | 'inactive' | 'archived';
 
@@ -685,17 +686,39 @@ async bulkActivate(): Promise<void> {
   }
 
   private viewProviderDetails(provider: Provider): void {
-    this.providerService.getProvider(provider.id).pipe(
-      takeUntil(this.destroy$),
-      catchError(error => {
-        console.error('Erreur lors du chargement des détails:', error);
-        this.showNotificationSwal('Erreur', 'Erreur lors du chargement des détails', 'error');
-        return of(provider);
-      })
-    ).subscribe(detailed => {
-      console.log('Détails du prestataire:', detailed);
-    });
-  }
+  const dialogRef = this.dialog.open(ProviderDetailComponent, {
+    width: '90vw',
+    maxWidth: '960px',
+    maxHeight: '90vh',
+    panelClass: 'fajma-dialog',
+    data: {
+      provider: provider,
+      context: this.mode // Passe le contexte actuel (active, inactive, etc.)
+    }
+  });
+
+  dialogRef.afterClosed().subscribe(result => {
+    if (!result || !result.provider) {
+      return; // L'utilisateur a fermé la modale sans action
+    }
+
+    // Gère l'action demandée par la modale
+    switch (result.type) {
+      case 'edit':
+        this.editProvider(result.provider);
+        break;
+      case 'activate':
+        this.activateProvider(result.provider);
+        break;
+      case 'deactivate':
+        this.deactivateProvider(result.provider);
+        break;
+      case 'delete':
+        this.archiveProvider(result.provider);
+        break;
+    }
+  });
+}
 
   public editProvider(provider: Provider): void {
     const dialogRef = this.dialog.open(ProviderFormComponent, {

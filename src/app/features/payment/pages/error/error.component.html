@@ -1,0 +1,180 @@
+<!-- src/app/features/payment/pages/error/error.component.html -->
+<div class="payment-result-container">
+  <!-- Loader pendant le chargement -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Vérification du paiement...</p>
+  </div>
+
+  <!-- Contenu principal -->
+  <mat-card class="result-card error-card" *ngIf="!isLoading">
+    <!-- Icône d'erreur animée -->
+    <div class="result-icon-wrapper">
+      <div class="error-circle">
+        <mat-icon class="result-icon">error</mat-icon>
+      </div>
+      <div class="error-animation"></div>
+    </div>
+    
+    <!-- Titre -->
+    <h1 class="result-title">Paiement échoué</h1>
+    
+    <!-- Message principal -->
+    <p class="result-message">
+      Le paiement de <strong>{{ formatAmount(amount) }}</strong> n'a pas pu être effectué.
+    </p>
+
+    <!-- Message d'erreur user-friendly -->
+    <div class="error-message-box">
+      <mat-icon>warning</mat-icon>
+      <div class="error-content">
+        <h3>Raison de l'échec</h3>
+        <p>{{ getUserFriendlyErrorMessage() }}</p>
+      </div>
+    </div>
+    
+    <mat-divider class="divider"></mat-divider>
+
+    <!-- Suggestions d'action -->
+    <div class="suggestions-box">
+      <h3 class="suggestions-title">
+        <mat-icon>lightbulb</mat-icon>
+        Que faire maintenant ?
+      </h3>
+      <ul class="suggestions-list">
+        <li *ngFor="let suggestion of getActionSuggestions()">
+          <mat-icon>check_circle_outline</mat-icon>
+          <span>{{ suggestion }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <mat-divider class="divider"></mat-divider>
+
+    <!-- Détails de la transaction -->
+    <div class="result-details">
+      <h3 class="details-title">
+        <mat-icon>receipt_long</mat-icon>
+        Détails de la transaction
+      </h3>
+
+      <div class="detail-grid">
+        <!-- Référence -->
+        <div class="detail-item" *ngIf="reference !== 'N/A'">
+          <span class="detail-label">
+            <mat-icon>tag</mat-icon>
+            Référence
+          </span>
+          <span class="detail-value reference-value" (click)="copyReference()">
+            {{ reference }}
+            <mat-icon class="copy-icon" matTooltip="Copier">content_copy</mat-icon>
+          </span>
+        </div>
+
+        <!-- Montant -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>payments</mat-icon>
+            Montant
+          </span>
+          <span class="detail-value amount">{{ formatAmount(amount) }}</span>
+        </div>
+
+        <!-- Moyen de paiement -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>{{ getProviderIcon() }}</mat-icon>
+            Moyen de paiement
+          </span>
+          <span class="detail-value provider">{{ getProviderName() }}</span>
+        </div>
+
+        <!-- Statut -->
+        <div class="detail-item">
+          <span class="detail-label">
+            <mat-icon>cancel</mat-icon>
+            Statut
+          </span>
+          <span class="detail-value status-failed">
+            <mat-icon class="status-icon">error</mat-icon>
+            Échoué
+          </span>
+        </div>
+
+        <!-- Carte -->
+        <div class="detail-item" *ngIf="cardNumber">
+          <span class="detail-label">
+            <mat-icon>credit_card</mat-icon>
+            Carte
+          </span>
+          <span class="detail-value">{{ maskCardNumber(cardNumber) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Détails techniques (optionnel) -->
+    <mat-expansion-panel class="technical-details" *ngIf="errorCode !== 'UNKNOWN_ERROR'">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <mat-icon>bug_report</mat-icon>
+          Détails techniques
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <div class="technical-content">
+        <div class="tech-item">
+          <span class="tech-label">Code d'erreur :</span>
+          <code class="tech-value">{{ errorCode }}</code>
+        </div>
+        <div class="tech-item">
+          <span class="tech-label">Message technique :</span>
+          <code class="tech-value">{{ errorMessage }}</code>
+        </div>
+        <div class="tech-item">
+          <span class="tech-label">Provider :</span>
+          <code class="tech-value">{{ provider }}</code>
+        </div>
+      </div>
+    </mat-expansion-panel>
+
+    <mat-divider class="divider"></mat-divider>
+
+    <!-- Badge d'alerte si erreur critique -->
+    <div class="critical-alert" *ngIf="isCriticalError()">
+      <mat-icon>priority_high</mat-icon>
+      <div class="alert-content">
+        <strong>Attention requise</strong>
+        <p>Cette erreur nécessite une intervention. Veuillez contacter le support.</p>
+      </div>
+    </div>
+
+    <!-- Actions principales -->
+    <div class="result-actions">
+      <button 
+        mat-raised-button 
+        color="warn" 
+        (click)="retryPayment()"
+        *ngIf="canRetry()"
+        class="primary-btn">
+        <mat-icon>refresh</mat-icon>
+        Réessayer le paiement
+      </button>
+
+      <button 
+        mat-raised-button 
+        color="primary"
+        (click)="contactSupport()"
+        class="support-btn">
+        <mat-icon>support_agent</mat-icon>
+        Contacter le support
+      </button>
+
+      <button 
+        mat-raised-button 
+        (click)="goToDashboard()"
+        class="secondary-btn">
+        <mat-icon>home</mat-icon>
+        Retour au tableau de bord
+      </button>
+    </div>
+  </mat-card>
+</div>

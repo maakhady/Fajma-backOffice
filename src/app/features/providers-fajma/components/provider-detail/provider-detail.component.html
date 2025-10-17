@@ -1,593 +1,212 @@
-<!-- src/app/features/providers-fajma/components/provider-detail/provider-detail.component.html -->
-<div class="provider-detail-container fajma-modal">
-  <!-- En-tête style Prestataire -->
-  <div class="dialog-header fajma-header">
+<div class="provider-detail-dialog">
+  <div class="dialog-header">
     <div class="header-content">
-      <div class="provider-visual-large">
-        <div class="provider-background" [ngClass]="'bg-' + provider.provider_type + '-' + provider.status">
-          <div class="provider-logo-container">
-            <img *ngIf="provider.logo" [src]="provider.logo" [alt]="provider.structure_name" class="provider-logo">
-            <div *ngIf="!provider.logo" class="provider-initials">{{ getProviderInitials() }}</div>
-          </div>
-          <div class="provider-type-badge" [ngClass]="'type-' + provider.provider_type">
-            <mat-icon>{{ getTypeIcon(provider.provider_type) }}</mat-icon>
-          </div>
-        </div>
-      </div>
-      
-      <div class="provider-info-header">
-        <h2 class="provider-title">{{ provider.structure_name }}</h2>
-        <p class="provider-subtitle">{{ getTypeLabel(provider.provider_type) }}</p>
-        <div class="provider-badges-header">
-          <mat-chip class="status-chip" [ngClass]="'status-' + provider.status">
-            <mat-icon>{{ getStatusIcon(provider.status) }}</mat-icon>
-            {{ getStatusText(provider.status) }}
-          </mat-chip>
-          <mat-chip class="type-chip" [ngClass]="'type-' + provider.provider_type">
-            <mat-icon>{{ getTypeIcon(provider.provider_type) }}</mat-icon>
-            {{ getTypeLabel(provider.provider_type) }}
-          </mat-chip>
-          <mat-chip class="commission-chip">
-            <mat-icon>percent</mat-icon>
-            {{ formatCommissionRate(provider.commission_rate) }}
-          </mat-chip>
-        </div>
-      </div>
-
-      <div class="qr-section">
-        <div class="qr-container">
-          <img [src]="generateQRCode()" alt="QR Code" class="qr-code-large">
-          <button mat-icon-button (click)="copyQRData()" matTooltip="Copier données QR" class="qr-copy-btn">
-            <mat-icon>content_copy</mat-icon>
-          </button>
-        </div>
+      <mat-icon class="header-icon">business_center</mat-icon>
+      <div class="header-title">
+        <h2 mat-dialog-title>Détails du Prestataire</h2>
+        <p class="transaction-id">Prestataire: {{ provider.structure_name }}</p>
       </div>
     </div>
-    
-    <div class="header-actions">
-      <button mat-icon-button (click)="onClose()" class="close-btn" matTooltip="Fermer">
-        <mat-icon>close</mat-icon>
-      </button>
-    </div>
+    <button mat-icon-button (click)="onClose()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
   </div>
 
-  <!-- Contenu principal avec onglets -->
-  <div class="dialog-content fajma-content">
+  <div class="status-banner" [ngClass]="getStatusColor(provider.status)">
+    <mat-icon>{{ getStatusIcon(provider.status) }}</mat-icon>
+    <span>{{ getStatusText(provider.status) }}</span>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
     <mat-tab-group animationDuration="300ms" class="fajma-tabs">
 
-      <!-- Onglet Informations -->
       <mat-tab>
         <ng-template mat-tab-label>
-          <mat-icon>info</mat-icon>
+          <mat-icon>person</mat-icon>
           <span>Informations</span>
         </ng-template>
-
         <div class="tab-content">
-          <div class="info-grid">
-            <!-- Informations de base -->
-            <mat-card class="fajma-card info-section">
-              <mat-card-header class="fajma-card-header">
-                <div class="header-icon-container">
-                  <mat-icon class="header-icon">business</mat-icon>
-                </div>
-                <mat-card-title>Informations générales</mat-card-title>
-                <mat-card-subtitle>Détails du prestataire</mat-card-subtitle>
-              </mat-card-header>
-              <mat-card-content class="fajma-card-content">
-                <div class="info-list">
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>business</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Nom de la structure</label>
-                      <span class="info-value">
-                        {{ provider.structure_name }}
-                        <button mat-icon-button (click)="copyProviderInfo('name')" matTooltip="Copier">
-                          <mat-icon>content_copy</mat-icon>
-                        </button>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>{{ getTypeIcon(provider.provider_type) }}</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Type de prestataire</label>
-                      <span class="info-value">{{ getTypeLabel(provider.provider_type) }}</span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>{{ getStatusIcon(provider.status) }}</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Statut</label>
-                      <span class="info-value" [ngClass]="'status-' + provider.status">{{ getStatusText(provider.status) }}</span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>percent</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Taux de commission</label>
-                      <span class="info-value commission-highlight">{{ formatCommissionRate(provider.commission_rate) }}</span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>schedule</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Créé le</label>
-                      <span class="info-value">{{ formatDate(provider.created_at) }}</span>
-                    </div>
-                  </div>
-
-                  <div class="info-item">
-                    <div class="info-icon-container">
-                      <mat-icon>update</mat-icon>
-                    </div>
-                    <div class="info-content">
-                      <label>Dernière modification</label>
-                      <span class="info-value">{{ formatDate(provider.updated_at) }}</span>
-                    </div>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- Informations de contact -->
-            <mat-card class="fajma-card info-section">
-              <mat-card-header class="fajma-card-header">
-                <div class="header-icon-container">
-                  <mat-icon class="header-icon">contact_phone</mat-icon>
-                </div>
-                <mat-card-title>Contact et localisation</mat-card-title>
-                <mat-card-subtitle>Moyens de communication</mat-card-subtitle>
-              </mat-card-header>
-              <mat-card-content class="fajma-card-content">
-                <div class="contact-profile">
-                  <div class="contact-details">
-                    <div class="info-item" *ngIf="provider.email">
-                      <div class="info-icon-container">
-                        <mat-icon>email</mat-icon>
-                      </div>
-                      <div class="info-content">
-                        <label>Email</label>
-                        <span class="info-value">
-                          {{ provider.email }}
-                          <button mat-icon-button (click)="copyProviderInfo('email')" matTooltip="Copier">
-                            <mat-icon>content_copy</mat-icon>
-                          </button>
-                          <button mat-icon-button (click)="openEmailClient()" matTooltip="Envoyer un email">
-                            <mat-icon>send</mat-icon>
-                          </button>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div class="info-item" *ngIf="provider.phone">
-                      <div class="info-icon-container">
-                        <mat-icon>phone</mat-icon>
-                      </div>
-                      <div class="info-content">
-                        <label>Téléphone</label>
-                        <span class="info-value">
-                          {{ provider.phone }}
-                          <button mat-icon-button (click)="copyProviderInfo('phone')" matTooltip="Copier">
-                            <mat-icon>content_copy</mat-icon>
-                          </button>
-                          <button mat-icon-button (click)="callProvider()" matTooltip="Appeler">
-                            <mat-icon>call</mat-icon>
-                          </button>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div class="info-item">
-                      <div class="info-icon-container">
-                        <mat-icon>location_on</mat-icon>
-                      </div>
-                      <div class="info-content">
-                        <label>Adresse</label>
-                        <span class="info-value">
-                          {{ provider.address }}
-                          <button mat-icon-button (click)="openMaps()" matTooltip="Voir sur la carte">
-                            <mat-icon>map</mat-icon>
-                          </button>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div class="info-item" *ngIf="provider.user">
-                      <div class="info-icon-container">
-                        <mat-icon>person</mat-icon>
-                      </div>
-                      <div class="info-content">
-                        <label>Contact principal</label>
-                        <span class="info-value">
-                          {{ getUserFullName() }}
-                          <button mat-icon-button (click)="viewUserProfile()" matTooltip="Voir le profil">
-                            <mat-icon>visibility</mat-icon>
-                          </button>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
-          </div>
-
-          <!-- Description si disponible -->
-          <mat-card class="fajma-card info-section full-width" *ngIf="provider.description">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">description</mat-icon>
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>business</mat-icon>
+              Informations générales
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Nom de la structure</span>
+                <span class="value">{{ provider.structure_name }}</span>
               </div>
-              <mat-card-title>Description</mat-card-title>
-              <mat-card-subtitle>Présentation du prestataire</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              <div class="description-content">
-                <p>{{ provider.description }}</p>
+              <div class="detail-item">
+                <span class="label">Type</span>
+                <span class="value">{{ getTypeLabel(provider.provider_type) }}</span>
               </div>
-            </mat-card-content>
-          </mat-card>
-
-          <!-- Statistiques et métriques -->
-          <mat-card class="fajma-card info-section full-width">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">analytics</mat-icon>
+              <div class="detail-item">
+                <span class="label">Taux de commission</span>
+                <span class="value">{{ formatCommissionRate(provider.commission_rate) }}</span>
               </div>
-              <mat-card-title>Statistiques d'activité</mat-card-title>
-              <mat-card-subtitle>Métriques et indicateurs de performance</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>receipt</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getProviderStats().totalTransactions }}</span>
-                    <label class="stat-label">Transactions totales</label>
-                  </div>
-                </div>
+            </div>
+          </section>
 
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>account_balance_wallet</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ formatCurrency(getProviderStats().monthlyRevenue) }}</span>
-                    <label class="stat-label">Revenus mensuels</label>
-                  </div>
-                </div>
+          <mat-divider></mat-divider>
 
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>trending_up</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getProviderStats().averageTransaction }}</span>
-                    <label class="stat-label">Transaction moyenne</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>schedule</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getProviderStats().accountAge }}</span>
-                    <label class="stat-label">Jours d'activité</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>access_time</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getProviderStats().lastActivity }} jours</span>
-                    <label class="stat-label">Dernière activité</label>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <div class="stat-icon-container">
-                    <mat-icon>star</mat-icon>
-                  </div>
-                  <div class="stat-content">
-                    <span class="stat-value">{{ getProviderStats().rating }}/5</span>
-                    <label class="stat-label">Note moyenne</label>
-                  </div>
-                </div>
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>contact_phone</mat-icon>
+              Contact & Localisation
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item" *ngIf="provider.email">
+                <span class="label">Email</span>
+                <span class="value">{{ provider.email }}</span>
               </div>
-            </mat-card-content>
-          </mat-card>
+              <div class="detail-item" *ngIf="provider.phone">
+                <span class="label">Téléphone</span>
+                <span class="value">{{ provider.phone }}</span>
+              </div>
+              <div class="detail-item" *ngIf="provider.address">
+                <span class="label">Adresse</span>
+                <span class="value">{{ provider.address }}</span>
+              </div>
+              <div class="detail-item" *ngIf="provider.user">
+                <span class="label">Contact Principal</span>
+                <span class="value">{{ getUserFullName() }}</span>
+              </div>
+            </div>
+          </section>
+
+          <mat-divider></mat-divider>
+
+          <section class="detail-section">
+            <h3 class="section-title">
+              <mat-icon>settings</mat-icon>
+              Informations système
+            </h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Date de création</span>
+                <span class="value">{{ formatDate(provider.created_at) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Dernière modification</span>
+                <span class="value">{{ formatDate(provider.updated_at) }}</span>
+              </div>
+              <div class="detail-item" *ngIf="provider.last_transaction_at">
+                <span class="label">Dernière transaction</span>
+                <span class="value">{{ formatDate(provider.last_transaction_at) }}</span>
+              </div>
+            </div>
+          </section>
         </div>
       </mat-tab>
 
-      <!-- Onglet Transactions -->
       <mat-tab>
         <ng-template mat-tab-label>
-          <mat-icon>receipt</mat-icon>
+          <mat-icon>receipt_long</mat-icon>
           <span>Transactions</span>
-          <span class="tab-badge" [matBadge]="transactions.length" matBadgeSize="small" matBadgeColor="primary"></span>
+          <span *ngIf="transactions.length > 0" class="tab-badge" [matBadge]="transactions.length" matBadgeSize="small" matBadgeColor="primary"></span>
         </ng-template>
-
         <div class="tab-content">
-          <mat-card class="fajma-card transactions-section">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">receipt</mat-icon>
-              </div>
-              <mat-card-title>Historique des transactions</mat-card-title>
-              <mat-card-subtitle>Dernières opérations du prestataire</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              <div class="transactions-summary">
-                <div class="summary-item credit">
-                  <mat-icon>add_circle</mat-icon>
-                  <div class="summary-content">
-                    <span class="summary-amount">{{ formatCurrency(getTransactionStats().totalReceived) }}</span>
-                    <label>Total encaissé</label>
+          <div *ngIf="isLoadingDetails" class="loading-state">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Chargement des transactions...</p>
+          </div>
+          <div *ngIf="!isLoadingDetails">
+            <section class="detail-section" *ngIf="transactions.length > 0">
+              <h3 class="section-title">
+                <mat-icon>receipt_long</mat-icon>
+                Transactions Récentes
+              </h3>
+              <div class="activity-timeline">
+                <div class="activity-item" *ngFor="let tx of transactions">
+                  <div class="activity-icon-container" [ngClass]="'activity-' + getTransactionColor(tx)">
+                    <mat-icon class="activity-icon">{{ getTransactionIcon(tx) }}</mat-icon>
                   </div>
-                </div>
-                <div class="summary-item commission">
-                  <mat-icon>percent</mat-icon>
-                  <div class="summary-content">
-                    <span class="summary-amount">{{ formatCurrency(getTransactionStats().totalCommission) }}</span>
-                    <label>Commissions FAJMA</label>
-                  </div>
-                </div>
-                <div class="summary-item transactions">
-                  <mat-icon>receipt_long</mat-icon>
-                  <div class="summary-content">
-                    <span class="summary-amount">{{ getTransactionStats().transactionCount }}</span>
-                    <label>Transactions</label>
+                  <div class="activity-content">
+                    <div class="activity-header">
+                      <h4 class="activity-title">{{ tx.description }}</h4>
+                      <span class="activity-time">{{ formatDateTime(tx.created_at) }}</span>
+                    </div>
+                    <p class="activity-description">
+                      Montant: <strong>{{ formatCurrency(tx.amount) }}</strong> - Statut: {{ tx.status }}
+                    </p>
                   </div>
                 </div>
               </div>
-
-              <div class="transactions-list">
-                <div class="transaction-item" *ngFor="let transaction of transactions" 
-                     [ngClass]="'transaction-' + transaction.type + ' status-' + transaction.status">
-                  <div class="transaction-icon-container" [ngClass]="getTransactionColor(transaction)">
-                    <mat-icon class="transaction-icon">{{ getTransactionIcon(transaction) }}</mat-icon>
-                  </div>
-                  
-                  <div class="transaction-content">
-                    <div class="transaction-header">
-                      <h4 class="transaction-description">{{ transaction.description }}</h4>
-                      <span class="transaction-amount" 
-                            [ngClass]="{ 'positive': transaction.type === 'credit', 'negative': transaction.type === 'debit' }">
-{{ transaction.type === 'credit' ? '+' : '-' }}{{ formatCurrency(getAbsoluteAmount(transaction.amount)) }}                      </span>
-                    </div>
-                    
-                    <div class="transaction-details">
-                      <span class="transaction-date">
-                        <mat-icon>schedule</mat-icon>
-                        {{ formatDateTime(transaction.created_at) }}
-                      </span>
-                      <span class="transaction-reference" *ngIf="transaction.reference">
-                        <mat-icon>tag</mat-icon>
-                        {{ transaction.reference }}
-                      </span>
-                    </div>
-                    
-                    <div class="transaction-status">
-                      <mat-chip [ngClass]="'status-' + transaction.status">{{ transaction.status | titlecase }}</mat-chip>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="empty-transactions" *ngIf="transactions.length === 0">
-                  <mat-icon class="empty-icon">receipt_long</mat-icon>
-                  <h3>Aucune transaction</h3>
-                  <p>Ce prestataire n'a encore effectué aucune transaction.</p>
-                </div>
-              </div>
-            </mat-card-content>
-          </mat-card>
+            </section>
+            <div *ngIf="transactions.length === 0" class="empty-state">
+              <mat-icon>history_toggle_off</mat-icon>
+              <h4>Aucune transaction</h4>
+              <p>L'historique des transactions pour ce prestataire est vide.</p>
+            </div>
+          </div>
         </div>
       </mat-tab>
 
-      <!-- Onglet Activité -->
       <mat-tab>
         <ng-template mat-tab-label>
           <mat-icon>history</mat-icon>
           <span>Activité</span>
-          <span class="tab-badge" [matBadge]="activityLogs.length" matBadgeSize="small" matBadgeColor="accent"></span>
+           <span *ngIf="activityLogs.length > 0" class="tab-badge" [matBadge]="activityLogs.length" matBadgeSize="small" matBadgeColor="accent"></span>
         </ng-template>
-
         <div class="tab-content">
-          <mat-card class="fajma-card activity-section">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">history</mat-icon>
-              </div>
-              <mat-card-title>Journal d'activité</mat-card-title>
-              <mat-card-subtitle>Historique des actions sur le prestataire</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
+          <div *ngIf="isLoadingHistory" class="loading-state">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Chargement de l'historique...</p>
+          </div>
+          <div *ngIf="!isLoadingHistory">
+            <section class="detail-section" *ngIf="activityLogs.length > 0">
+              <h3 class="section-title">
+                <mat-icon>history</mat-icon>
+                Historique des activités
+              </h3>
               <div class="activity-timeline">
                 <div class="activity-item" *ngFor="let log of activityLogs; let last = last">
-                  <div class="activity-icon-container">
+                  <div class="activity-icon-container activity-primary">
                     <mat-icon class="activity-icon">{{ getActivityIcon(log) }}</mat-icon>
                   </div>
-                  
                   <div class="activity-content">
                     <div class="activity-header">
                       <h4 class="activity-title">{{ log.action }}</h4>
                       <span class="activity-time">{{ formatDateTime(log.timestamp) }}</span>
                     </div>
-                    
                     <p class="activity-description">{{ log.description }}</p>
-                    
-                    <div class="activity-meta" *ngIf="log.user_name">
-                      <span class="activity-user">
-                        <mat-icon>person</mat-icon>
-                        {{ log.user_name }}
-                      </span>
-                    </div>
                   </div>
-                  
                   <div class="activity-line" *ngIf="!last"></div>
                 </div>
-
-                <div class="empty-activity" *ngIf="activityLogs.length === 0">
-                  <mat-icon class="empty-icon">history</mat-icon>
-                  <h3>Aucune activité</h3>
-                  <p>Aucune activité enregistrée pour ce prestataire.</p>
-                </div>
               </div>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </mat-tab>
-
-      <!-- Onglet Validation -->
-      <mat-tab *ngIf="provider.status === 'pending'">
-        <ng-template mat-tab-label>
-          <mat-icon>how_to_reg</mat-icon>
-          <span>Validation</span>
-          <span class="tab-badge" matBadge="!" matBadgeSize="small" matBadgeColor="warn"></span>
-        </ng-template>
-
-        <div class="tab-content">
-          <mat-card class="fajma-card validation-section">
-            <mat-card-header class="fajma-card-header">
-              <div class="header-icon-container">
-                <mat-icon class="header-icon">how_to_reg</mat-icon>
-              </div>
-              <mat-card-title>Validation du prestataire</mat-card-title>
-              <mat-card-subtitle>Processus d'approbation ou de rejet</mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="fajma-card-content">
-              
-              <div class="validation-checklist">
-                <h4>Liste de vérification</h4>
-                <div class="checklist-items">
-                  <div class="checklist-item">
-                    <mat-checkbox [checked]="true" disabled color="primary">
-                      Informations complètes
-                    </mat-checkbox>
-                  </div>
-                  <div class="checklist-item">
-                    <mat-checkbox [checked]="provider.email !== null" disabled color="primary">
-                      Email de contact valide
-                    </mat-checkbox>
-                  </div>
-                  <div class="checklist-item">
-                    <mat-checkbox [checked]="provider.phone !== null" disabled color="primary">
-                      Numéro de téléphone fourni
-                    </mat-checkbox>
-                  </div>
-                  <div class="checklist-item">
-                    <mat-checkbox [checked]="provider.description !== null" disabled color="primary">
-                      Description renseignée
-                    </mat-checkbox>
-                  </div>
-                </div>
-              </div>
-
-              <div class="validation-notes">
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Notes de validation</mat-label>
-                  <textarea matInput
-                            [(ngModel)]="validationNotes"
-                            placeholder="Ajoutez des notes sur la validation de ce prestataire..."
-                            rows="4"></textarea>
-                </mat-form-field>
-              </div>
-
-              <div class="validation-actions">
-                <button mat-raised-button color="primary" class="approve-btn" (click)="approveProvider()">
-                  <mat-icon>check_circle</mat-icon>
-                  Approuver le prestataire
-                </button>
-                <button mat-raised-button color="warn" class="reject-btn" (click)="rejectProvider()">
-                  <mat-icon>cancel</mat-icon>
-                  Rejeter la demande
-                </button>
-              </div>
-            </mat-card-content>
-          </mat-card>
+            </section>
+            <div *ngIf="activityLogs.length === 0" class="empty-state">
+              <mat-icon>history_toggle_off</mat-icon>
+              <h4>Aucune activité</h4>
+              <p>L'historique des activités pour ce prestataire est vide.</p>
+            </div>
+          </div>
         </div>
       </mat-tab>
     </mat-tab-group>
-  </div>
+  </mat-dialog-content>
 
-  <!-- Actions de la modal -->
-  <div class="dialog-actions fajma-actions">
-    <div class="action-buttons">
-      <div class="secondary-actions">
-        <button mat-raised-button (click)="onClose()" class="close-action">
-          <mat-icon>close</mat-icon>
-          Fermer
-        </button>
-        <button mat-raised-button (click)="exportProviderData()" class="export-action">
-          <mat-icon>file_download</mat-icon>
-          Exporter
-        </button>
-      </div>
-
-      <div class="primary-actions">
-        <button mat-raised-button color="primary" (click)="onEdit()" *ngIf="canEditProvider()" class="edit-action">
-          <mat-icon>edit</mat-icon>
-          Modifier
-        </button>
-
-        <button mat-raised-button color="primary" (click)="onApprove()" *ngIf="canApproveProvider()" class="approve-action">
-          <mat-icon>check_circle</mat-icon>
-          Approuver
-        </button>
-
-        <button mat-raised-button color="accent" (click)="onDeactivate()" *ngIf="canDeactivateProvider()" class="deactivate-action">
-          <mat-icon>pause</mat-icon>
-          Désactiver
-        </button>
-
-        <button mat-raised-button color="primary" (click)="onActivate()" *ngIf="canActivateProvider()" class="activate-action">
-          <mat-icon>play_arrow</mat-icon>
-          Activer
-        </button>
-
-        <button mat-raised-button [matMenuTriggerFor]="advancedMenu" class="advanced-menu-btn">
-          <mat-icon>more_horiz</mat-icon>
-          Plus d'actions
-        </button>
-        <mat-menu #advancedMenu="matMenu" class="fajma-menu">
-          <button mat-menu-item (click)="duplicateProvider()">
-            <mat-icon>content_copy</mat-icon>
-            <span>Dupliquer prestataire</span>
-          </button>
-          <button mat-menu-item (click)="sendNotificationToProvider()">
-            <mat-icon>notifications</mat-icon>
-            <span>Notifier prestataire</span>
-          </button>
-          <button mat-menu-item (click)="viewTransactions()">
-            <mat-icon>receipt</mat-icon>
-            <span>Voir toutes les transactions</span>
-          </button>
-          <mat-divider></mat-divider>
-          <button mat-menu-item (click)="onDelete()" class="delete-action" *ngIf="canDeleteProvider()">
-            <mat-icon>delete</mat-icon>
-            <span>Supprimer prestataire</span>
-          </button>
-        </mat-menu>
-      </div>
+  <mat-dialog-actions class="dialog-actions">
+    <div class="actions-left">
+      <button mat-button (click)="onClose()">Fermer</button>
     </div>
-  </div>
+    <div class="actions-right">
+      <button mat-raised-button class="action-btn edit-btn" (click)="onEdit()" *ngIf="canEditProvider()">
+        <mat-icon>edit</mat-icon>
+        Modifier
+      </button>
+      <button mat-raised-button class="action-btn activate-btn" (click)="onActivate()" *ngIf="canActivateProvider()">
+        <mat-icon>check_circle</mat-icon>
+        Activer
+      </button>
+      <button mat-raised-button class="action-btn deactivate-btn" (click)="onDeactivate()" *ngIf="canDeactivateProvider()">
+        <mat-icon>pause</mat-icon>
+        Désactiver
+      </button>
+      <button mat-raised-button color="warn" class="action-btn delete-btn" (click)="onDelete()" *ngIf="canDeleteProvider()">
+        <mat-icon>archive</mat-icon>
+        Archiver
+      </button>
+    </div>
+  </mat-dialog-actions>
 </div>

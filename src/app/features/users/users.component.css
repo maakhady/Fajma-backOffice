@@ -1,5 +1,14 @@
-/* src/app/features/users/users.component.css (Version Corrigée et Spécifique) */
+/* src/app/features/users/users.component.css  */
+/* 
+  Les styles communs (page-header, stats-section, toolbar-card, filters-section, etc.) 
+  sont maintenant dans shared-dashboard.css
+  
+  Ce fichier contient UNIQUEMENT les styles spécifiques au module USERS
+*/
 
+/* ==========================================================================
+   CONTAINER PRINCIPAL
+   ========================================================================== */
 .users-container {
   max-width: 1400px;
   margin: 0 auto;
@@ -13,55 +22,22 @@
   user-select: none;
 }
 
-/* ===== EN-TÊTE DE PAGE ===== */
-.page-header {
-  margin-bottom: 32px;
-  padding: var(--fajma-spacing-lg) 0;
-  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
-  border-radius: var(--fajma-radius-lg);
-  border: 1px solid var(--fajma-gray-200);
-  box-shadow: var(--fajma-shadow-light);
-  position: relative;
-  overflow: hidden;
-}
-
-.page-header::before {
+/* Effet de fond subtil spécifique aux utilisateurs */
+.users-container::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--fajma-primary) 0%, var(--fajma-primary-light) 100%);
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  background: linear-gradient(135deg, rgba(102, 187, 106, 0.02) 0%, rgba(102, 187, 106, 0.01) 100%);
+  border-radius: var(--fajma-radius-xl);
+  z-index: -1;
 }
 
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--fajma-spacing-md);
-  padding: 0 var(--fajma-spacing-lg);
-}
-
-.header-text {
-  flex: 1;
-}
-
-.page-title {
-  font-size: 2.2rem;
-  font-weight: 600;
-  margin: 0 0 var(--fajma-spacing-sm) 0;
-  color: var(--fajma-gray-800);
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-sm);
-}
-
+/* ==========================================================================
+   COMPTEUR D'UTILISATEURS (dans le titre)
+   ========================================================================== */
 .user-count {
   font-size: 1.2rem;
   color: var(--fajma-gray-600);
@@ -69,203 +45,21 @@
   opacity: 0.8;
 }
 
-.page-subtitle {
-  font-size: 1rem;
-  color: var(--fajma-gray-600);
-  margin: 0;
-  font-weight: 400;
-}
-
-.header-actions {
-  display: flex;
-  gap: var(--fajma-spacing-md);
-  align-items: center;
-}
-
-.add-user-btn,
-.refresh-btn {
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-sm);
-  box-shadow: var(--fajma-shadow-medium);
-  transition: all 0.3s ease;
-}
-
-.add-user-btn:hover,
-.refresh-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--fajma-shadow-strong);
-}
-
-.spinning {
-  animation: spin 1s linear infinite;
-}
-
-/* ===== SECTION STATISTIQUES ===== */
-.stats-section {
-  margin-bottom: 32px;
-  animation: fadeInUp 0.6s ease-out;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-}
-
-.stat-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--fajma-gray-200);
-  transform: translateY(0);
-}
-
-.stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
-  transform-origin: left;
-}
-
-.stat-card:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--fajma-shadow-strong);
-}
-
-.stat-card:hover::before {
-  transform: scaleX(1);
-}
-
-.stat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: var(--fajma-spacing-md);
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 2.4rem;
-  font-weight: 700;
-  margin: 0 0 var(--fajma-spacing-xs) 0;
-  color: var(--fajma-gray-800);
-}
-
-.stat-title {
-  font-size: 0.95rem;
-  color: var(--fajma-gray-600);
-  margin: 0;
-  font-weight: 500;
-}
-
-.stat-icon-container {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(102, 187, 106, 0.1);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.stat-card:hover .stat-icon-container {
-  transform: scale(1.15) rotate(5deg);
-  background: rgba(102, 187, 106, 0.2);
-}
-
-.stat-icon {
-  font-size: 30px !important;
-  width: 30px !important;
-  height: 30px !important;
-  color: var(--fajma-primary);
-}
-
-.stat-footer {
-  padding-top: var(--fajma-spacing-sm);
-  border-top: 1px solid var(--fajma-gray-200);
-}
-
-.stat-details {
-  display: flex;
-  gap: var(--fajma-spacing-md);
-  font-size: 0.85rem;
-}
-
-.stat-detail {
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-xs);
-  font-weight: 500;
-  cursor: pointer;
-  padding: var(--fajma-spacing-xs) var(--fajma-spacing-sm);
-  border-radius: var(--fajma-radius-sm);
-  transition: all 0.2s ease;
-}
-
-.stat-detail:hover {
-  background: var(--fajma-gray-100);
-}
-
+/* ==========================================================================
+   STATISTIQUES SPÉCIFIQUES AUX UTILISATEURS
+   ========================================================================== */
+/* Couleurs pour les détails de statistiques spécifiques */
 .stat-detail.active {
   color: #4CAF50;
 }
+
 .stat-detail.inactive {
   color: var(--fajma-gray-600);
 }
 
-.stat-warning .stat-icon-container {
-  background: rgba(255, 152, 0, 0.1);
-}
-.stat-warning .stat-icon {
-  color: #FF9800;
-}
-.stat-info .stat-icon-container {
-  background: rgba(33, 150, 243, 0.1);
-}
-.stat-info .stat-icon {
-  color: #2196F3;
-}
-
-
-/* ===== BARRE D'OUTILS ===== */
-.toolbar-card {
-  margin-bottom: 32px;
-  border: 1px solid var(--fajma-gray-200);
-  box-shadow: var(--fajma-shadow-light);
-  animation: slideInDown 0.5s ease-out;
-}
-
-.toolbar-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--fajma-spacing-md);
-  padding: var(--fajma-spacing-lg);
-}
-
-.search-section {
-  flex: 1;
-  min-width: 300px;
-}
-
-.search-field {
-  width: 100%;
-  max-width: 450px;
-}
-
+/* ==========================================================================
+   FILTRES RAPIDES (CHIPS)
+   ========================================================================== */
 .quick-filters {
   display: flex;
   align-items: center;
@@ -292,54 +86,7 @@
   box-shadow: var(--fajma-shadow-medium);
 }
 
-/* ===== ACTIONS EN LOT ===== */
-.bulk-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-md);
-  padding: var(--fajma-spacing-md) var(--fajma-spacing-lg);
-  background: linear-gradient(135deg, rgba(102, 187, 106, 0.1) 0%, rgba(102, 187, 106, 0.05) 100%);
-  border-radius: var(--fajma-radius-lg);
-  border: 1px solid rgba(102, 187, 106, 0.2);
-  flex-wrap: wrap;
-  animation: slideInUp 0.3s ease-out;
-}
-
-.bulk-actions-info {
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-xs);
-}
-
-.bulk-icon {
-  color: var(--fajma-primary);
-}
-
-.selected-count {
-  font-weight: 600;
-  color: var(--fajma-primary);
-  background: var(--fajma-white);
-  padding: var(--fajma-spacing-xs) var(--fajma-spacing-sm);
-  border-radius: var(--fajma-radius-sm);
-  border: 1px solid var(--fajma-primary);
-}
-
-.bulk-actions-buttons {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  flex-wrap: wrap;
-}
-
-/* ===== OUTILS DE VUE ===== */
-.view-tools {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  background: var(--fajma-gray-50);
-  padding: var(--fajma-spacing-xs);
-  border-radius: var(--fajma-radius-md);
-  border: 1px solid var(--fajma-gray-200);
-}
-
+/* Badge de compteur de filtres */
 .filter-badge {
   position: absolute;
   top: -6px;
@@ -356,22 +103,6 @@
   font-weight: bold;
 }
 
-/* ===== FILTRES AVANCÉS ===== */
-.filters-section {
-  margin-top: var(--fajma-spacing-lg);
-  padding: var(--fajma-spacing-lg);
-  border-top: 2px solid var(--fajma-gray-200);
-  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
-  border-radius: var(--fajma-radius-md);
-  animation: slideDown 0.4s ease-out;
-}
-
-.filters-header h4 {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
 .active-filters-count {
   background: var(--fajma-primary);
   color: white;
@@ -380,118 +111,9 @@
   font-size: 0.8rem;
 }
 
-.filters-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--fajma-spacing-md);
-  align-items: end;
-  margin-bottom: var(--fajma-spacing-md);
-}
-
-.select-option {
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-xs);
-}
-
-.filter-actions {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  justify-content: flex-end;
-  padding-top: var(--fajma-spacing-md);
-  border-top: 1px solid var(--fajma-gray-200);
-}
-
-/* ===== ÉTAT VIDE & CHARGEMENT ===== */
-.empty-state {
-  margin: var(--fajma-spacing-xl) 0;
-  animation: fadeIn 0.5s ease-out;
-}
-
-.empty-card {
-  text-align: center;
-  padding: var(--fajma-spacing-xl);
-  border: 2px dashed var(--fajma-gray-300);
-  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
-}
-
-.empty-icon {
-  font-size: 4rem !important;
-  width: 4rem !important;
-  height: 4rem !important;
-  color: var(--fajma-gray-400);
-}
-
-.empty-content h3 {
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-
-.empty-content p {
-  line-height: 1.6;
-}
-
-.loading-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  backdrop-filter: blur(2px);
-  animation: fadeIn 0.3s ease-out;
-}
-
-.loading-content {
-  text-align: center;
-}
-
-/* ===== PAGINATION ===== */
-.pagination-section {
-  margin-top: var(--fajma-spacing-xl);
-}
-
-.pagination-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--fajma-spacing-md);
-}
-
-.pagination-text {
-  color: var(--fajma-gray-600);
-  font-size: 0.9rem;
-}
-
-.pagination-buttons {
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-xs);
-}
-
-/* Bouton retour pour modes archived/inactive/deleted */
-.back-btn {
-  background: linear-gradient(135deg, var(--fajma-gray-100) 0%, var(--fajma-gray-200) 100%);
-  color: var(--fajma-gray-800);
-  display: flex;
-  align-items: center;
-  gap: var(--fajma-spacing-sm);
-  box-shadow: var(--fajma-shadow-medium);
-  transition: all 0.3s ease;
-}
-
-.back-btn:hover {
-  background: linear-gradient(135deg, var(--fajma-gray-200) 0%, var(--fajma-gray-300) 100%);
-  transform: translateY(-2px);
-  box-shadow: var(--fajma-shadow-strong);
-}
-
-/* Navigation entre modes */
+/* ==========================================================================
+   NAVIGATION ENTRE MODES (Active, Inactive, Archived, Deleted)
+   ========================================================================== */
 .mode-navigation {
   display: flex;
   gap: var(--fajma-spacing-sm);
@@ -525,66 +147,9 @@
   transform: translateY(-1px);
 }
 
-/* États vides adaptatifs selon le mode */
-.empty-icon.empty-archived {
-  color: #FF9800;
-}
-
-.empty-icon.empty-inactive {
-  color: var(--fajma-gray-500);
-}
-
-.empty-icon.empty-deleted {
-  color: #f44336;
-}
-
-.empty-icon.empty-active {
-  color: var(--fajma-primary);
-}
-
-/* Actions en lot spécifiques aux modes */
-.bulk-actions.mode-archived {
-  background: linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 152, 0, 0.05) 100%);
-  border-color: rgba(255, 152, 0, 0.2);
-}
-
-.bulk-actions.mode-archived .bulk-icon {
-  color: #FF9800;
-}
-
-.bulk-actions.mode-archived .selected-count {
-  border-color: #FF9800;
-  color: #FF9800;
-}
-
-.bulk-actions.mode-deleted {
-  background: linear-gradient(135deg, rgba(244, 67, 54, 0.1) 0%, rgba(244, 67, 54, 0.05) 100%);
-  border-color: rgba(244, 67, 54, 0.2);
-}
-
-.bulk-actions.mode-deleted .bulk-icon {
-  color: #f44336;
-}
-
-.bulk-actions.mode-deleted .selected-count {
-  border-color: #f44336;
-  color: #f44336;
-}
-
-/* Indicateur de mode dans le header */
-.page-header.mode-archived::before {
-  background: linear-gradient(90deg, #FF9800 0%, #F57C00 100%);
-}
-
-.page-header.mode-inactive::before {
-  background: linear-gradient(90deg, var(--fajma-gray-500) 0%, var(--fajma-gray-600) 100%);
-}
-
-.page-header.mode-deleted::before {
-  background: linear-gradient(90deg, #f44336 0%, #d32f2f 100%);
-}
-
-/* Badge de mode actif */
+/* ==========================================================================
+   BADGE DE MODE ACTIF
+   ========================================================================== */
 .mode-badge {
   display: inline-flex;
   align-items: center;
@@ -616,48 +181,24 @@
   border: 1px solid rgba(244, 67, 54, 0.3);
 }
 
-/* Boutons d'action spécifiques aux modes */
-.restore-btn {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
-  color: var(--fajma-white) !important;
+/* ==========================================================================
+   INDICATEUR DE MODE DANS LE HEADER
+   ========================================================================== */
+.page-header.mode-archived::before {
+  background: linear-gradient(90deg, #FF9800 0%, #F57C00 100%);
 }
 
-.force-delete-btn {
-  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
-  color: var(--fajma-white) !important;
+.page-header.mode-inactive::before {
+  background: linear-gradient(90deg, var(--fajma-gray-500) 0%, var(--fajma-gray-600) 100%);
 }
 
-.archive-btn {
-  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
-  color: var(--fajma-white) !important;
+.page-header.mode-deleted::before {
+  background: linear-gradient(90deg, #f44336 0%, #d32f2f 100%);
 }
 
-/* Stats adaptatives */
-.stat-card.mode-archived .stat-icon-container {
-  background: rgba(255, 152, 0, 0.1);
-}
-
-.stat-card.mode-archived .stat-icon {
-  color: #FF9800;
-}
-
-.stat-card.mode-inactive .stat-icon-container {
-  background: rgba(158, 158, 158, 0.1);
-}
-
-.stat-card.mode-inactive .stat-icon {
-  color: var(--fajma-gray-600);
-}
-
-.stat-card.mode-deleted .stat-icon-container {
-  background: rgba(244, 67, 54, 0.1);
-}
-
-.stat-card.mode-deleted .stat-icon {
-  color: #f44336;
-}
-
-/* Alert/Warning section pour archived/deleted */
+/* ==========================================================================
+   ALERTES SELON LE MODE (Warning/Danger)
+   ========================================================================== */
 .mode-alert {
   margin-bottom: var(--fajma-spacing-lg);
   padding: var(--fajma-spacing-md);
@@ -701,100 +242,115 @@
   margin-bottom: var(--fajma-spacing-xs);
 }
 
-/* Désactiver le bouton "Ajouter utilisateur" en mode non-active */
+/* ==========================================================================
+   STATISTIQUES ADAPTATIVES SELON LE MODE
+   ========================================================================== */
+.stat-card.mode-archived .stat-icon-container {
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.stat-card.mode-archived .stat-icon {
+  color: #FF9800;
+}
+
+.stat-card.mode-inactive .stat-icon-container {
+  background: rgba(158, 158, 158, 0.1);
+}
+
+.stat-card.mode-inactive .stat-icon {
+  color: var(--fajma-gray-600);
+}
+
+.stat-card.mode-deleted .stat-icon-container {
+  background: rgba(244, 67, 54, 0.1);
+}
+
+.stat-card.mode-deleted .stat-icon {
+  color: #f44336;
+}
+
+/* ==========================================================================
+   ACTIONS EN LOT SELON LE MODE
+   ========================================================================== */
+.bulk-actions.mode-archived {
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 152, 0, 0.05) 100%);
+  border-color: rgba(255, 152, 0, 0.2);
+}
+
+.bulk-actions.mode-archived .bulk-icon {
+  color: #FF9800;
+}
+
+.bulk-actions.mode-archived .selected-count {
+  border-color: #FF9800;
+  color: #FF9800;
+}
+
+.bulk-actions.mode-deleted {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.1) 0%, rgba(244, 67, 54, 0.05) 100%);
+  border-color: rgba(244, 67, 54, 0.2);
+}
+
+.bulk-actions.mode-deleted .bulk-icon {
+  color: #f44336;
+}
+
+.bulk-actions.mode-deleted .selected-count {
+  border-color: #f44336;
+  color: #f44336;
+}
+
+/* ==========================================================================
+   ÉTATS VIDES ADAPTATIFS SELON LE MODE
+   ========================================================================== */
+.empty-icon.empty-archived {
+  color: #FF9800;
+}
+
+.empty-icon.empty-inactive {
+  color: var(--fajma-gray-500);
+}
+
+.empty-icon.empty-deleted {
+  color: #f44336;
+}
+
+.empty-icon.empty-active {
+  color: var(--fajma-primary);
+}
+
+/* ==========================================================================
+   BOUTONS SPÉCIFIQUES AUX MODES
+   ========================================================================== */
+.restore-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.force-delete-btn {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.archive-btn {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+/* ==========================================================================
+   DÉSACTIVER LE BOUTON "AJOUTER UTILISATEUR" EN MODE NON-ACTIVE
+   ========================================================================== */
 .add-user-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
 }
 
-/* Animation de changement de mode */
+/* ==========================================================================
+   ANIMATION DE CHANGEMENT DE MODE
+   ========================================================================== */
 .users-container.changing-mode {
   animation: fadeOut 0.2s ease-out;
-}
-
-/* src/app/features/users/users.component.css */
-
-/* ... (gardez tout votre CSS existant) ... */
-
-
-/* ===== ACTIONS RAPIDES (STYLE HOMOGÉNÉISÉ) ===== */
-.quick-actions-section {
-  margin-bottom: 32px;
-  /* L'animation est déjà dans vos styles globaux, mais on s'assure qu'elle est là */
-  animation: fadeInUp 0.5s ease-out;
-}
-
-.quick-actions-card {
-  /* Fond dégradé subtil comme le modèle */
-  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
-}
-
-.quick-actions-grid {
-  display: grid;
-  /* S'adapte automatiquement au nombre de boutons */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.quick-action-btn {
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center; /* Pour bien centrer le contenu */
-  gap: var(--fajma-spacing-sm);
-  font-weight: 500;
-  transition: all 0.2s ease;
-  /* On enlève l'ombre par défaut pour un look plus plat, qui sera ajoutée au survol */
-  box-shadow: none !important;
-  border: 1px solid var(--fajma-gray-200); /* Ajoute une bordure subtile */
-}
-
-.quick-action-btn:hover {
-  transform: translateY(-2px);
-  /* Applique l'ombre forte du modèle au survol */
-  box-shadow: var(--fajma-shadow-medium) !important;
-  background-color: var(--fajma-white); /* Léger changement de fond au survol */
-}
-
-/* Vous pouvez ajouter un style pour le bouton "actif" si nécessaire */
-.quick-action-btn.active {
-  background-color: var(--fajma-primary);
-  color: var(--fajma-white);
-  border-color: var(--fajma-primary);
-}
-
-
-
-/* ===== ANIMATIONS LOCALES ===== */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideInDown {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; max-height: 0; }
-  to { opacity: 1; max-height: 500px; }
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 @keyframes fadeOut {
@@ -802,25 +358,19 @@
   to { opacity: 0.5; }
 }
 
-
-
-
-/* ===== RESPONSIVE DESIGN SPÉCIFIQUE ===== */
-@media (max-width: 1024px) {
-  .toolbar-content { flex-direction: column; align-items: stretch; }
-  .bulk-actions { flex-direction: column; text-align: center; }
-  .pagination-controls { flex-direction: column; text-align: center; }
+/* Animation de spin pour le bouton refresh */
+.spinning {
+  animation: spin 1s linear infinite;
 }
 
-@media (max-width: 768px) {
-  .page-title { font-size: 1.8rem; }
-  .header-content { flex-direction: column; align-items: stretch; text-align: center; }
-  .header-actions { justify-content: center; }
-  .stats-grid { grid-template-columns: 1fr; }
-  .filters-grid { grid-template-columns: 1fr; }
-  .filter-actions { flex-direction: column; }
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
+/* ==========================================================================
+   RESPONSIVE SPÉCIFIQUE AUX UTILISATEURS
+   ========================================================================== */
 @media (max-width: 768px) {
   .mode-navigation {
     flex-direction: column;
@@ -838,6 +388,10 @@
 }
 
 @media (max-width: 480px) {
+  .users-container {
+    padding: 0 var(--fajma-spacing-sm);
+  }
+
   .back-btn,
   .add-user-btn,
   .refresh-btn {
@@ -850,3 +404,4 @@
     text-align: center;
   }
 }
+

@@ -1,19 +1,27 @@
-<!-- src/app/features/cards/cards.component.html - VERSION DASHBOARD HOMOGÉNÉISÉE -->
+<!-- src/app/features/cards/cards.component.html - VERSION AVEC MODES -->
 <div class="cards-container">
-  <!-- En-tête de Page style Dashboard -->
+  <!-- En-tête de la page -->
   <div class="page-header">
     <div class="header-content">
       <div class="header-text">
-        <h1 class="page-title">Gestion des Cartes</h1>
-        <p class="page-subtitle">Gérez efficacement les cartes physiques et virtuelles de votre plateforme Fajma</p>
+        <h1 class="page-title">{{ pageTitle }}</h1>
+        <p class="page-subtitle">{{ pageSubtitle }}</p>
       </div>
       <div class="header-actions">
-        <!-- <button mat-raised-button color="primary" class="fajma-btn-primary add-card-btn"
-                (click)="addCard()"
-                *ngIf="canCreateCard">
+        <!-- Bouton Nouvelle Carte (uniquement en mode active) -->
+        <!-- <button mat-raised-button color="primary" class="add-card-btn" 
+                (click)="addCard()" *ngIf="mode === 'active'">
           <mat-icon>add_card</mat-icon>
           Nouvelle Carte
         </button> -->
+        
+        <!-- Bouton Retour pour les autres modes -->
+        <button mat-raised-button class="back-btn" 
+                (click)="router.navigate(['/cards'])" *ngIf="mode !== 'active'">
+          <mat-icon>arrow_back</mat-icon>
+          Retour aux actives
+        </button>
+        
         <button mat-raised-button (click)="refreshData()" [disabled]="isLoading" class="refresh-btn">
           <mat-icon>refresh</mat-icon>
           Actualiser
@@ -22,14 +30,14 @@
     </div>
   </div>
 
-  <!-- Statistiques Rapides style Dashboard -->
-  <div class="stats-section">
+  <!-- Cartes Statistiques - AFFICHÉES UNIQUEMENT EN MODE ACTIVE -->
+  <div class="stats-section" *ngIf="mode === 'active'">
     <div class="stats-grid">
-      <mat-card class="fajma-card stat-card">
-        <mat-card-content class="fajma-card-content">
+      <mat-card class="stat-card">
+        <mat-card-content>
           <div class="stat-header">
             <div class="stat-info">
-              <h3 class="stat-value">{{ cardStats.total | number }}</h3>
+              <h3 class="stat-value">{{ cardStats.total }}</h3>
               <p class="stat-title">Total Cartes</p>
             </div>
             <div class="stat-icon-container">
@@ -51,11 +59,11 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="fajma-card stat-card stat-success">
-        <mat-card-content class="fajma-card-content">
+      <mat-card class="stat-card stat-success">
+        <mat-card-content>
           <div class="stat-header">
             <div class="stat-info">
-              <h3 class="stat-value">{{ cardStats.activated | number }}</h3>
+              <h3 class="stat-value">{{ cardStats.activated }}</h3>
               <p class="stat-title">Cartes Actives</p>
             </div>
             <div class="stat-icon-container">
@@ -71,34 +79,28 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="fajma-card stat-card stat-warning">
-        <mat-card-content class="fajma-card-content">
+      <mat-card class="stat-card stat-warning">
+        <mat-card-content>
           <div class="stat-header">
             <div class="stat-info">
-              <h3 class="stat-value">{{ cardStats.blocked + cardStats.deactivated | number }}</h3>
-              <p class="stat-title">Cartes Inactives</p>
+              <h3 class="stat-value">{{ cardStats.blocked }}</h3>
+              <p class="stat-title">Cartes Bloquées</p>
             </div>
             <div class="stat-icon-container">
               <mat-icon class="stat-icon">block</mat-icon>
             </div>
           </div>
           <div class="stat-footer">
-            <div class="stat-details">
-              <span class="stat-detail blocked">
-                <mat-icon class="detail-icon">block</mat-icon>
-                {{ cardStats.blocked }} bloquées
-              </span>
-              <span class="stat-detail deactivated">
-                <mat-icon class="detail-icon">pause_circle</mat-icon>
-                {{ cardStats.deactivated }} désactivées
-              </span>
+            <div class="action-link" (click)="getBlocked()">
+              <mat-icon class="action-icon">arrow_forward</mat-icon>
+              <span>Voir les bloquées</span>
             </div>
           </div>
         </mat-card-content>
       </mat-card>
 
-      <mat-card class="fajma-card stat-card stat-info">
-        <mat-card-content class="fajma-card-content">
+      <mat-card class="stat-card stat-info">
+        <mat-card-content>
           <div class="stat-header">
             <div class="stat-info">
               <h3 class="stat-value">{{ formatCurrency(cardStats.totalBalance) }}</h3>
@@ -119,10 +121,10 @@
     </div>
   </div>
 
-  <!-- Alertes Cartes Expirées/Expirantes -->
-  <div class="alerts-section" *ngIf="getExpiringCards().length > 0 || getExpiredCards().length > 0">
-    <mat-card class="fajma-card alert-card" *ngIf="getExpiredCards().length > 0">
-      <mat-card-content class="fajma-card-content">
+  <!-- Alertes Cartes Expirées/Expirantes - UNIQUEMENT EN MODE ACTIVE -->
+  <div class="alerts-section" *ngIf="mode === 'active' && (getExpiringCards().length > 0 || getExpiredCards().length > 0)">
+    <mat-card class="alert-card" *ngIf="getExpiredCards().length > 0">
+      <mat-card-content>
         <div class="alert-content alert-error">
           <mat-icon class="alert-icon">schedule</mat-icon>
           <div class="alert-text">
@@ -137,8 +139,8 @@
       </mat-card-content>
     </mat-card>
 
-    <mat-card class="fajma-card alert-card" *ngIf="getExpiringCards().length > 0">
-      <mat-card-content class="fajma-card-content">
+    <mat-card class="alert-card" *ngIf="getExpiringCards().length > 0">
+      <mat-card-content>
         <div class="alert-content alert-warning">
           <mat-icon class="alert-icon">warning</mat-icon>
           <div class="alert-text">
@@ -154,9 +156,9 @@
     </mat-card>
   </div>
 
-  <!-- Barre d'Outils style Dashboard -->
-  <mat-card class="fajma-card toolbar-card">
-    <mat-card-content class="fajma-card-content">
+  <!-- Barre d'Outils -->
+  <mat-card class="toolbar-card">
+    <mat-card-content>
       <div class="toolbar-content">
         <!-- Section Recherche -->
         <div class="search-section">
@@ -171,31 +173,60 @@
           </form>
         </div>
 
-        <!-- Actions de groupe -->
+        <!-- Actions de groupe - ADAPTÉES SELON LE MODE -->
         <div class="bulk-actions" *ngIf="selectedCards.length > 0">
           <div class="bulk-actions-info">
             <mat-icon class="bulk-icon">checklist</mat-icon>
             <span class="selected-count">{{ selectedCards.length }} sélectionnée(s)</span>
           </div>
           <div class="bulk-actions-buttons">
-            <button mat-raised-button color="primary" (click)="bulkActivate()"
-                    matTooltip="Activer les cartes sélectionnées"
-                    *ngIf="canManageCards">
-              <mat-icon>check_circle</mat-icon>
-              Activer
-            </button>
-            <button mat-raised-button color="accent" (click)="bulkBlock()"
-                    matTooltip="Bloquer les cartes sélectionnées"
-                    *ngIf="canManageCards">
-              <mat-icon>block</mat-icon>
-              Bloquer
-            </button>
-            <button mat-raised-button color="warn" (click)="bulkDelete()"
-                    matTooltip="Supprimer les cartes sélectionnées"
-                    *ngIf="canManageCards">
-              <mat-icon>delete</mat-icon>
-              Supprimer
-            </button>
+            <!-- Actions pour mode ACTIVE -->
+            <ng-container *ngIf="mode === 'active'">
+              <button mat-raised-button color="warn" (click)="bulkBlock()">
+                <mat-icon>block</mat-icon>
+                Bloquer
+              </button>
+              <button mat-raised-button color="accent" (click)="bulkDeactivate()">
+                <mat-icon>pause_circle</mat-icon>
+                Désactiver
+              </button>
+            </ng-container>
+
+            <!-- Actions pour mode BLOCKED -->
+            <ng-container *ngIf="mode === 'blocked'">
+              <button mat-raised-button color="primary" (click)="bulkActivate()">
+                <mat-icon>check_circle</mat-icon>
+                Activer
+              </button>
+              <button mat-raised-button color="accent" (click)="bulkDeactivate()">
+                <mat-icon>pause_circle</mat-icon>
+                Désactiver
+              </button>
+            </ng-container>
+
+            <!-- Actions pour mode DEACTIVATED -->
+            <ng-container *ngIf="mode === 'deactivated'">
+              <button mat-raised-button color="primary" (click)="bulkActivate()">
+                <mat-icon>check_circle</mat-icon>
+                Activer
+              </button>
+              <button mat-raised-button color="accent" (click)="bulkDelete()">
+                <mat-icon>archive</mat-icon>
+                Archiver
+              </button>
+            </ng-container>
+
+            <!-- Actions pour mode ARCHIVED -->
+            <ng-container *ngIf="mode === 'archived'">
+              <button mat-raised-button color="primary" (click)="bulkRestore()">
+                <mat-icon>restore</mat-icon>
+                Restaurer
+              </button>
+              <button mat-raised-button color="warn" (click)="bulkDelete()">
+                <mat-icon>delete_forever</mat-icon>
+                Supprimer définitivement
+              </button>
+            </ng-container>
           </div>
         </div>
 
@@ -203,33 +234,28 @@
         <div class="view-tools">
           <button mat-raised-button
                   [color]="showFilters ? 'primary' : ''"
-                  (click)="toggleFilters()"
-                  matTooltip="Afficher/masquer les filtres">
+                  (click)="toggleFilters()">
             <mat-icon>filter_list</mat-icon>
             Filtres
           </button>
           <button mat-raised-button
                   [color]="viewMode === 'table' ? 'primary' : ''"
-                  (click)="toggleViewMode()"
-                  matTooltip="Changer de vue (cartes/tableau)">
+                  (click)="toggleViewMode()">
             <mat-icon>{{ viewMode === 'cards' ? 'view_list' : 'view_module' }}</mat-icon>
             {{ viewMode === 'cards' ? 'Tableau' : 'Cartes' }}
           </button>
-          <button mat-raised-button
-                  (click)="exportCards()"
-                  [disabled]="isLoading"
-                  matTooltip="Exporter la liste des cartes">
+          <button mat-raised-button (click)="exportCards()">
             <mat-icon>file_download</mat-icon>
             Exporter
           </button>
         </div>
       </div>
 
-      <!-- Filtres Avancés style Dashboard -->
+      <!-- Filtres Avancés -->
       <div class="filters-section" *ngIf="showFilters">
         <div class="filters-header">
           <h4>Filtres Avancés</h4>
-          <button mat-icon-button (click)="toggleFilters()" matTooltip="Fermer">
+          <button mat-icon-button (click)="toggleFilters()">
             <mat-icon>close</mat-icon>
           </button>
         </div>
@@ -238,12 +264,7 @@
             <mat-form-field appearance="outline">
               <mat-label>Type de carte</mat-label>
               <mat-select formControlName="type">
-                <mat-option value="all">
-                  <div class="select-option">
-                    <!-- <mat-icon>credit_card</mat-icon> -->
-                    <span>Tous les types</span>
-                  </div>
-                </mat-option>
+                <mat-option value="all">Tous les types</mat-option>
                 <mat-option value="physical">
                   <div class="select-option">
                     <mat-icon>credit_card</mat-icon>
@@ -259,31 +280,27 @@
               </mat-select>
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
+            <!-- Filtre de statut adapté selon le mode -->
+            <mat-form-field appearance="outline" *ngIf="mode === 'active'">
               <mat-label>Statut</mat-label>
               <mat-select formControlName="status">
-                <mat-option value="all">
-                  <div class="select-option">
-                    <!-- <mat-icon>list</mat-icon> -->
-                    <span>Tous les statuts</span>
-                  </div>
-                </mat-option>
+                <mat-option value="all">Tous les statuts</mat-option>
                 <mat-option value="activated">
                   <div class="select-option">
                     <mat-icon>check_circle</mat-icon>
                     <span>Activée</span>
                   </div>
                 </mat-option>
-                <mat-option value="deactivated">
-                  <div class="select-option">
-                    <mat-icon>pause_circle</mat-icon>
-                    <span>Désactivée</span>
-                  </div>
-                </mat-option>
                 <mat-option value="blocked">
                   <div class="select-option">
                     <mat-icon>block</mat-icon>
                     <span>Bloquée</span>
+                  </div>
+                </mat-option>
+                <mat-option value="deactivated">
+                  <div class="select-option">
+                    <mat-icon>pause_circle</mat-icon>
+                    <span>Désactivée</span>
                   </div>
                 </mat-option>
               </mat-select>
@@ -296,33 +313,26 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Solde minimum </mat-label>
+              <mat-label>Solde minimum</mat-label>
               <input matInput type="number" formControlName="balanceMin" placeholder="0">
               <mat-icon matSuffix>account_balance_wallet</mat-icon>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Solde maximum </mat-label>
+              <mat-label>Solde maximum</mat-label>
               <input matInput type="number" formControlName="balanceMax" placeholder="1000000">
               <mat-icon matSuffix>account_balance_wallet</mat-icon>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Expire avant le</mat-label>
-              <input matInput [matDatepicker]="expiryPicker" formControlName="expirationDate">
-              <mat-datepicker-toggle matSuffix [for]="expiryPicker"></mat-datepicker-toggle>
-              <mat-datepicker #expiryPicker></mat-datepicker>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Créée depuis le</mat-label>
+              <mat-label>{{ getDateFilterLabel('from') }}</mat-label>
               <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
               <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
               <mat-datepicker #fromPicker></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Créée jusqu'au</mat-label>
+              <mat-label>{{ getDateFilterLabel('to') }}</mat-label>
               <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
               <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
               <mat-datepicker #toPicker></mat-datepicker>
@@ -330,7 +340,7 @@
           </div>
 
           <div class="filter-actions">
-            <button mat-raised-button color="primary" type="button" class="fajma-btn-primary">
+            <button mat-raised-button color="primary" type="button">
               <mat-icon>search</mat-icon>
               Appliquer les filtres
             </button>
@@ -344,6 +354,114 @@
     </mat-card-content>
   </mat-card>
 
+  <!-- Actions Rapides -->
+  <div class="quick-actions-section">
+    <mat-card class="quick-actions-card">
+      <mat-card-content>
+        <div class="quick-actions-grid">
+          <!-- Mode ACTIVE -->
+          <ng-container *ngIf="mode === 'active'">
+            <button mat-raised-button class="quick-action-btn" (click)="getBlocked()">
+              <mat-icon>block</mat-icon>
+              Cartes Bloquées
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getDeactivated()">
+              <mat-icon>pause_circle</mat-icon>
+              Cartes Désactivées
+            </button>
+            <button mat-raised-button class="quick-action-btn expired-btn" (click)="getExpired()">
+              <mat-icon>schedule</mat-icon>
+              Cartes Expirées
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getArchived()">
+              <mat-icon>archive</mat-icon>
+              Cartes Archivées
+            </button>
+          </ng-container>
+
+          <!-- Mode BLOCKED -->
+          <ng-container *ngIf="mode === 'blocked'">
+            <button mat-raised-button class="quick-action-btn" (click)="router.navigate(['/cards'])">
+              <mat-icon>check_circle</mat-icon>
+              Cartes Actives
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getDeactivated()">
+              <mat-icon>pause_circle</mat-icon>
+              Cartes Désactivées
+            </button>
+            <button mat-raised-button class="quick-action-btn expired-btn" (click)="getExpired()">
+              <mat-icon>schedule</mat-icon>
+              Cartes Expirées
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getArchived()">
+              <mat-icon>archive</mat-icon>
+              Cartes Archivées
+            </button>
+          </ng-container>
+
+          <!-- Mode DEACTIVATED -->
+          <ng-container *ngIf="mode === 'deactivated'">
+            <button mat-raised-button class="quick-action-btn" (click)="router.navigate(['/cards'])">
+              <mat-icon>check_circle</mat-icon>
+              Cartes Actives
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getBlocked()">
+              <mat-icon>block</mat-icon>
+              Cartes Bloquées
+            </button>
+            <button mat-raised-button class="quick-action-btn expired-btn" (click)="getExpired()">
+              <mat-icon>schedule</mat-icon>
+              Cartes Expirées
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getArchived()">
+              <mat-icon>archive</mat-icon>
+              Cartes Archivées
+            </button>
+          </ng-container>
+          <!-- Mode EXPIRED (nouveau) -->
+          <ng-container *ngIf="mode === 'expired'">
+            <button mat-raised-button class="quick-action-btn" (click)="router.navigate(['/cards'])">
+              <mat-icon>check_circle</mat-icon>
+              Cartes Actives
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getBlocked()">
+              <mat-icon>block</mat-icon>
+              Cartes Bloquées
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getDeactivated()">
+              <mat-icon>pause_circle</mat-icon>
+              Cartes Désactivées
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getArchived()">
+              <mat-icon>archive</mat-icon>
+              Cartes Archivées
+            </button>
+          </ng-container>
+
+          <!-- Mode ARCHIVED -->
+          <ng-container *ngIf="mode === 'archived'">
+            <button mat-raised-button class="quick-action-btn" (click)="router.navigate(['/cards'])">
+              <mat-icon>check_circle</mat-icon>
+              Cartes Actives
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getBlocked()">
+              <mat-icon>block</mat-icon>
+              Cartes Bloquées
+            </button>
+            <button mat-raised-button class="quick-action-btn expired-btn" (click)="getExpired()">
+              <mat-icon>schedule</mat-icon>
+              Cartes Expirées
+            </button>
+            <button mat-raised-button class="quick-action-btn" (click)="getDeactivated()">
+              <mat-icon>pause_circle</mat-icon>
+              Cartes Désactivées
+            </button>
+          </ng-container>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
   <!-- Composant Card List -->
   <app-card-list
     [cards]="filteredCards"
@@ -351,6 +469,7 @@
     [viewMode]="viewMode"
     [isLoading]="isLoading"
     [userRole]="currentUserRole"
+    [listContext]="mode"
     (cardAction)="onCardAction($event)"
     (selectionChange)="onSelectionChange($event)"
     (selectAll)="onSelectAll()">

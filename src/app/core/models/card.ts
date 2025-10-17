@@ -35,6 +35,57 @@ export interface Card {
   last_transaction_at?: Date | null;
 }
 
+/**
+ * Interface pour la réponse de rechargement de carte
+ */
+export interface RechargeResponse {
+  success: boolean;
+  provider: 'wave' | 'orange_money';
+  status: 'pending' | 'paid' | 'failed';
+  redirect_url?: string; // URL de redirection Wave
+  transaction?: Transaction;
+  card?: Card;
+  new_balance?: number;
+  message?: string;
+  error?: string;
+}
+
+/**
+ * Interface pour les transactions
+ */
+export interface Transaction {
+  id: number;
+  card_id: number;
+  amount: number;
+  type: 'credit' | 'debit' | 'recharge';
+  description: string;
+  merchant?: string;
+  location?: string;
+  status: 'completed' | 'pending' | 'failed';
+  payment_provider?: 'wave' | 'orange_money';
+  payment_reference?: string;
+  created_at: Date;
+  updated_at?: Date;
+}
+
+/**
+ * Interface pour les demandes de rechargement
+ */
+export interface RechargeRequest {
+  amount: number;
+  payment_mean_id: number;
+}
+
+/**
+ * Interface pour les demandes de blocage
+ */
+export interface BlockCardRequest {
+  block_type: 'administrative' | 'request' | 'lost' | 'stolen' | 'suspicious';
+  reason: string;
+  create_new?: boolean;
+}
+
+
 export interface CardStats {
   total: number;
   physical: number;
@@ -72,17 +123,20 @@ export interface CardFilter {
   dateTo?: Date;
 }
 
-export interface Transaction {
-  id: number;
-  card_id: number;
-  amount: number;
-  type: 'credit' | 'debit';
-  description: string;
-  merchant?: string;
-  location?: string;
-  status: 'completed' | 'pending' | 'failed';
-  created_at: Date;
-}
+// export interface Transaction {
+//   id: number;
+//   card_id: number;
+//   amount: number;
+//   type: 'credit' | 'debit';
+//   description: string;
+//   merchant?: string;
+//   location?: string;
+//   status: 'completed' | 'pending' | 'failed';
+//   created_at: Date;
+// }
+
+
+
 
 // Types pour le formulaire
 export type CardType = 'physical' | 'virtual' | 'prepaid';

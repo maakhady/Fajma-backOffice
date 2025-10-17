@@ -1,0 +1,178 @@
+<div class="providers-section" *ngIf="viewMode === 'cards'">
+  <div class="providers-grid">
+    <div *ngFor="let paymentType of paymentTypes" class="provider-container" [class.selected]="isSelected(paymentType)">
+      <div class="provider-selection" (click)="$event.stopPropagation()">
+        <mat-checkbox
+          [checked]="isSelected(paymentType)"
+          (change)="toggleSelection(paymentType, $event)"
+          color="primary">
+        </mat-checkbox>
+      </div>
+
+      <div class="fajma-card fajma-provider-card"
+           [ngClass]="getCardClass(paymentType)"
+           (click)="emitAction('view', paymentType)">
+
+        <div class="status-badge-container">
+          <mat-chip class="status-badge" [ngClass]="paymentType.is_active ? 'badge-active' : 'badge-inactive'">
+            <mat-icon class="badge-icon">{{ getStatusIcon(paymentType.is_active) }}</mat-icon>
+            {{ getStatusText(paymentType.is_active) }}
+          </mat-chip>
+          <mat-chip *ngIf="mode === 'archived'" class="context-badge archived-badge">
+            <mat-icon>archive</mat-icon>
+            Archivé
+          </mat-chip>
+        </div>
+
+        <div class="provider-header">
+          <div class="provider-avatar-section">
+            <div class="provider-avatar-large payment-type-icon" [style.background]="getStatusColor(paymentType.is_active) + '20'">
+              <mat-icon class="avatar-initials-large" [style.color]="getStatusColor(paymentType.is_active)">
+                {{ getPaymentTypeIcon(paymentType.name) }}
+              </mat-icon>
+            </div>
+          </div>
+          <div class="provider-info">
+            <h3 class="provider-name">{{ paymentType.display_name }}</h3>
+            <p class="provider-type-label">{{ paymentType.name }}</p>
+          </div>
+        </div>
+
+        <div class="provider-metrics">
+          <div class="metric-item">
+            <div class="metric-value">{{ formatDate(getDateValue(paymentType)) }}</div>
+            <div class="metric-label">{{ getDateLabel() }}</div>
+          </div>
+        </div>
+
+        <div class="provider-actions">
+          <div class="active-actions" *ngIf="mode === 'active'">
+            <button mat-raised-button class="action-btn details-btn" (click)="emitAction('view', paymentType, $event)">
+              <mat-icon>visibility</mat-icon> <span>Détails</span>
+            </button>
+            <button mat-raised-button class="action-btn edit-btn" (click)="emitAction('edit', paymentType, $event)">
+              <mat-icon>edit</mat-icon> <span>Modifier</span>
+            </button>
+            <button mat-raised-button class="action-btn"
+                    [class.deactivate-btn]="paymentType.is_active" 
+                    [class.activate-btn]="!paymentType.is_active"
+                    (click)="emitAction(paymentType.is_active ? 'deactivate' : 'activate', paymentType, $event)">
+              <mat-icon>{{ paymentType.is_active ? 'pause' : 'play_arrow' }}</mat-icon>
+              <span>{{ paymentType.is_active ? 'Désactiver' : 'Activer' }}</span>
+            </button>
+          </div>
+
+          <div class="inactive-actions" *ngIf="mode === 'inactive'">
+            <button mat-raised-button color="primary" class="action-btn activate-btn" (click)="emitAction('activate', paymentType, $event)">
+              <mat-icon>play_arrow</mat-icon> <span>Activer</span>
+            </button>
+            <button mat-raised-button color="warn" class="action-btn archive-btn" (click)="emitAction('delete', paymentType, $event)">
+              <mat-icon>archive</mat-icon> <span>Archiver</span>
+            </button>
+          </div>
+
+          <div class="archived-actions" *ngIf="mode === 'archived'">
+            <button mat-raised-button color="primary" class="action-btn success-btn" (click)="emitAction('restore', paymentType, $event)">
+              <mat-icon>restore</mat-icon> <span>Restaurer</span>
+            </button>
+            <button mat-raised-button color="warn" class="action-btn delete-btn" (click)="emitAction('forceDelete', paymentType, $event)">
+              <mat-icon>delete_forever</mat-icon> <span>Supprimer</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="provider-menu">
+          <button mat-icon-button [matMenuTriggerFor]="providerMenu" class="menu-trigger" (click)="$event.stopPropagation()">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #providerMenu="matMenu" class="fajma-menu">
+            <button *ngFor="let action of getAvailableActions(paymentType)" mat-menu-item (click)="emitAction(action, paymentType, $event)">
+              <mat-icon [class.delete-action]="getActionColor(action) === 'warn'">{{ getActionIcon(action) }}</mat-icon>
+              <span [class.delete-action]="getActionColor(action) === 'warn'">{{ getActionLabel(action) }}</span>
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-section" *ngIf="viewMode === 'table'">
+  <mat-card class="fajma-card table-card">
+    <div class="table-container">
+      <table mat-table [dataSource]="paymentTypes" class="providers-table">
+
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef>
+            <mat-checkbox (change)="toggleAllSelection($event)"
+                          [checked]="selectedPaymentTypes.length > 0 && selectedPaymentTypes.length === paymentTypes.length"
+                          [indeterminate]="selectedPaymentTypes.length > 0 && selectedPaymentTypes.length < paymentTypes.length"
+                          color="primary">
+            </mat-checkbox>
+          </th>
+          <td mat-cell *matCellDef="let row">
+            <mat-checkbox (click)="$event.stopPropagation()"
+                          (change)="toggleSelection(row, $event)"
+                          [checked]="isSelected(row)"
+                          color="primary">
+            </mat-checkbox>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="icon">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <div class="provider-avatar payment-type-icon" [style.background]="getStatusColor(row.is_active) + '20'">
+              <mat-icon class="avatar-initials" [style.color]="getStatusColor(row.is_active)">{{ getPaymentTypeIcon(row.name) }}</mat-icon>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="display_name">
+          <th mat-header-cell *matHeaderCellDef>Nom</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="structure-cell">
+              <span class="structure-name">{{ row.display_name }}</span>
+              <span class="structure-type">{{ row.name }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="status-chip" [ngClass]="row.is_active ? 'status-active' : 'status-inactive'">
+              <mat-icon class="chip-icon">{{ getStatusIcon(row.is_active) }}</mat-icon>
+              {{ getStatusText(row.is_active) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="created_at">
+          <th mat-header-cell *matHeaderCellDef>Créé le</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="creation-date">{{ formatDate(row.created_at) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            <button mat-icon-button [matMenuTriggerFor]="actionsMenu" class="action-menu-btn" (click)="$event.stopPropagation()">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #actionsMenu="matMenu" class="fajma-menu">
+              <button *ngFor="let action of getAvailableActions(row)" mat-menu-item (click)="emitAction(action, row, $event)">
+                <mat-icon [class.delete-action]="getActionColor(action) === 'warn'">{{ getActionIcon(action) }}</mat-icon>
+                <span [class.delete-action]="getActionColor(action) === 'warn'">{{ getActionLabel(action) }}</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="provider-row" (click)="emitAction('view', row)"></tr>
+      </table>
+    </div>
+  </mat-card>
+</div>

@@ -1,0 +1,32 @@
+/* Import shared styles from the user detail component */
+@import '../../../../users/components/user-detail/user-detail.component.css';
+
+/* Styles specific to the decrypt section */
+.decrypt-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: var(--fajma-gray-100);
+  padding: 16px;
+  border-radius: var(--fajma-radius-md);
+  border: 1px solid var(--fajma-gray-200);
+}
+
+.identifier-value {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--fajma-gray-700);
+  letter-spacing: 2px;
+}
+
+.identifier-value.decrypted {
+  color: var(--fajma-primary-dark);
+}
+
+.decrypt-container button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

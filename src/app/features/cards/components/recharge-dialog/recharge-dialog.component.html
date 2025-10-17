@@ -1,0 +1,121 @@
+<!-- src/app/features/cards/components/recharge-dialog/recharge-dialog.component.html -->
+<div class="recharge-dialog">
+  <!-- En-tête -->
+  <h2 mat-dialog-title>
+    <mat-icon>account_balance_wallet</mat-icon>
+    Recharger la carte
+  </h2>
+
+  <mat-dialog-content>
+    <!-- Information sur la carte -->
+    <div class="card-info">
+      <mat-icon>credit_card</mat-icon>
+      <div class="card-details">
+        <span class="card-number">{{ maskCardNumber(data.card.card_number) }}</span>
+        <span class="card-balance">Solde actuel : {{ formatBalance(data.card.balance) }}</span>
+      </div>
+    </div>
+
+    <!-- Formulaire de rechargement -->
+    <form [formGroup]="rechargeForm" class="recharge-form">
+      
+      <!-- Champ Montant -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Montant (FCFA)</mat-label>
+        <input 
+          matInput 
+          type="number" 
+          formControlName="amount" 
+          placeholder="Ex: 10000" 
+          min="100" 
+          step="100"
+          (input)="onAmountChange()">
+        <mat-icon matPrefix>payments</mat-icon>
+        <mat-hint>Minimum : 100 FCFA</mat-hint>
+        <mat-error *ngIf="rechargeForm.get('amount')?.hasError('required')">
+          Le montant est obligatoire
+        </mat-error>
+        <mat-error *ngIf="rechargeForm.get('amount')?.hasError('min')">
+          Montant minimum : 100 FCFA
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Aperçu du nouveau solde -->
+      <div class="balance-preview" *ngIf="previewBalance !== null">
+        <mat-icon>trending_up</mat-icon>
+        <span>Nouveau solde : <strong>{{ formatBalance(previewBalance) }}</strong></span>
+      </div>
+
+      <!-- Sélection du moyen de paiement Wave -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Moyen de paiement</mat-label>
+        <mat-select 
+          formControlName="payment_mean_id" 
+          (selectionChange)="onPaymentMeanChange()">
+          <mat-option *ngFor="let pm of paymentMeans" [value]="pm.id">
+            <div class="payment-option">
+              <mat-icon class="wave-icon">waves</mat-icon>
+              <div class="payment-info">
+                <span class="payment-name">{{ pm.payment_type?.display_name }}</span>
+                <span class="payment-number">{{ formatPhone(pm.account_identifier) }}</span>
+              </div>
+              <mat-icon 
+                *ngIf="pm.is_default" 
+                class="default-badge" 
+                matTooltip="Moyen par défaut">
+                check_circle
+              </mat-icon>
+            </div>
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>payment</mat-icon>
+        <mat-error *ngIf="rechargeForm.get('payment_mean_id')?.hasError('required')">
+          Sélectionnez un moyen de paiement
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Message d'information Wave -->
+      <div class="wave-info" *ngIf="selectedPaymentMean">
+        <mat-icon>info</mat-icon>
+        <div class="info-content">
+          <p><strong>Paiement via Wave</strong></p>
+          <p>Vous serez redirigé vers la plateforme Wave pour finaliser le paiement de manière sécurisée.</p>
+        </div>
+      </div>
+
+      <!-- Message si aucun moyen de paiement -->
+      <div class="no-payment-means" *ngIf="!isLoading && paymentMeans.length === 0">
+        <mat-icon>error_outline</mat-icon>
+        <p>Vous n'avez aucun moyen de paiement Wave actif.</p>
+        <button mat-button color="primary" (click)="goToPaymentMeans()">
+          <mat-icon>add</mat-icon>
+          Ajouter un moyen Wave
+        </button>
+      </div>
+
+      <!-- État de chargement -->
+      <div class="loading-state" *ngIf="isLoading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Chargement des moyens de paiement...</p>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <!-- Actions du dialogue -->
+  <mat-dialog-actions align="end">
+    <button 
+      mat-button 
+      (click)="onCancel()" 
+      [disabled]="isLoading">
+      Annuler
+    </button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="onRecharge()" 
+      [disabled]="!rechargeForm.valid || isLoading || paymentMeans.length === 0">
+      <mat-icon>payment</mat-icon>
+      Recharger {{ rechargeForm.get('amount')?.value ? formatBalance(rechargeForm.get('amount')?.value) : '' }}
+    </button>
+  </mat-dialog-actions>
+</div>

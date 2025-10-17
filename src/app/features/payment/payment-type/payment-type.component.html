@@ -1,0 +1,276 @@
+<div class="fajma-dashboard-container providers-container"> <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="page-title">{{ pageTitle }}</h1>
+        <p class="page-subtitle">{{ pageSubtitle }}</p>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" class="config-btn" (click)="openConfigurationDialog()">
+            <mat-icon>settings</mat-icon>
+            Configurer les Passerelles
+        </button>
+        <button mat-raised-button color="primary" class="add-btn"
+                (click)="addPaymentType()" *ngIf="mode === 'active'" [disabled]="isLoading">
+          <mat-icon>add</mat-icon>
+          Nouveau Type
+        </button>
+
+        <button mat-raised-button class="back-btn"
+                (click)="router.navigate(['/payment-type'])" *ngIf="mode !== 'active'">
+          <mat-icon>arrow_back</mat-icon>
+          Retour aux actifs
+        </button>
+
+        <button mat-raised-button (click)="refreshData()" [disabled]="isLoading" class="refresh-btn">
+          <mat-icon [class.spinning]="isLoading">refresh</mat-icon>
+          Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-section">
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ paymentTypeStats.total }}</h3>
+              <p class="stat-title">Total</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">payment</mat-icon>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-success">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ paymentTypeStats.active }}</h3>
+              <p class="stat-title">Actifs</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">check_circle</mat-icon>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-info">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ paymentTypeStats.wave_count }}</h3>
+              <p class="stat-title">Wave</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">water</mat-icon>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-warning">
+        <mat-card-content>
+          <div class="stat-header">
+            <div class="stat-info">
+              <h3 class="stat-value">{{ paymentTypeStats.orange_money_count }}</h3>
+              <p class="stat-title">Orange Money</p>
+            </div>
+            <div class="stat-icon-container">
+              <mat-icon class="stat-icon">phone_android</mat-icon>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <mat-card class="toolbar-card">
+    <mat-card-content>
+      <div class="toolbar-content">
+        <div class="search-section">
+          <form [formGroup]="searchForm" class="search-form">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher un type...</mat-label>
+              <input matInput formControlName="searchTerm"
+                     placeholder="Wave, Orange Money..."
+                     autocomplete="off">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+          </form>
+        </div>
+
+        <div class="bulk-actions" *ngIf="selectedPaymentTypes.length > 0">
+          <div class="bulk-actions-info">
+            <mat-icon class="bulk-icon">checklist</mat-icon>
+            <span class="selected-count">{{ selectedPaymentTypes.length }} sélectionné(s)</span>
+          </div>
+          <div class="bulk-actions-buttons">
+            <ng-container *ngIf="mode === 'active'">
+              <button mat-raised-button color="warn" (click)="bulkDeactivate()">
+                <mat-icon>pause</mat-icon> Désactiver
+              </button>
+              <button mat-raised-button color="accent" (click)="bulkArchive()">
+                <mat-icon>archive</mat-icon> Archiver
+              </button>
+            </ng-container>
+            <ng-container *ngIf="mode === 'inactive'">
+              <button mat-raised-button color="primary" (click)="bulkActivate()">
+                <mat-icon>play_arrow</mat-icon> Activer
+              </button>
+              <button mat-raised-button color="accent" (click)="bulkArchive()">
+                <mat-icon>archive</mat-icon> Archiver
+              </button>
+            </ng-container>
+            <ng-container *ngIf="mode === 'archived'">
+              <button mat-raised-button color="primary" (click)="bulkRestore()">
+                <mat-icon>restore</mat-icon> Restaurer
+              </button>
+              <button mat-raised-button color="warn" (click)="bulkForceDelete()">
+                <mat-icon>delete_forever</mat-icon> Supprimer
+              </button>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="view-tools">
+          <button mat-raised-button [color]="showFilters ? 'primary' : ''" (click)="toggleFilters()">
+            <mat-icon>filter_list</mat-icon> Filtres
+          </button>
+          <button mat-raised-button [color]="viewMode === 'table' ? 'primary' : ''" (click)="toggleViewMode()">
+            <mat-icon>{{ viewMode === 'cards' ? 'view_list' : 'view_module' }}</mat-icon>
+            {{ viewMode === 'cards' ? 'Tableau' : 'Cartes' }}
+          </button>
+          <button mat-raised-button (click)="exportPaymentTypes()" [disabled]="isLoading || filteredPaymentTypes.length === 0">
+            <mat-icon>file_download</mat-icon> Exporter
+          </button>
+        </div>
+      </div>
+
+      <div class="filters-section" *ngIf="showFilters">
+        <div class="filters-header">
+          <h4>Filtres Avancés</h4>
+          <button mat-icon-button (click)="toggleFilters()"><mat-icon>close</mat-icon></button>
+        </div>
+        <form [formGroup]="filterForm" class="filters-form">
+          <div class="filters-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Type de paiement</mat-label>
+              <mat-select formControlName="name">
+                <mat-option value="all">Tous</mat-option>
+                <mat-option value="wave">Wave</mat-option>
+                <mat-option value="orange_money">Orange Money</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" *ngIf="mode === 'active'">
+              <mat-label>Statut</mat-label>
+              <mat-select formControlName="is_active">
+                <mat-option value="all">Tous</mat-option>
+                <mat-option value="true">Actifs</mat-option>
+                <mat-option value="false">Inactifs</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ getDateFilterLabel('from') }}</mat-label>
+              <input matInput [matDatepicker]="pickerFrom" formControlName="dateFrom">
+              <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+              <mat-datepicker #pickerFrom></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ getDateFilterLabel('to') }}</mat-label>
+              <input matInput [matDatepicker]="pickerTo" formControlName="dateTo">
+              <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+              <mat-datepicker #pickerTo></mat-datepicker>
+            </mat-form-field>
+          </div>
+          <div class="filter-actions">
+            <button mat-raised-button type="button" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon> Effacer tout
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="quick-actions-section">
+  <mat-card class="quick-actions-card">
+    <mat-card-content>
+      <div class="quick-actions-grid">
+
+        <button mat-raised-button class="quick-action-btn" *ngIf="mode !== 'active'" 
+                (click)="router.navigate(['/payment-type'])">
+          <mat-icon>check_circle</mat-icon>
+          <span>Types Actifs</span>
+        </button>
+
+        <button mat-raised-button class="quick-action-btn" *ngIf="mode !== 'inactive'" 
+                (click)="router.navigate(['/payment-type/inactive'])">
+          <mat-icon>pause</mat-icon>
+          <span>Types Inactifs</span>
+        </button>
+
+        <button mat-raised-button class="quick-action-btn" *ngIf="mode !== 'archived'" 
+                (click)="router.navigate(['/payment-type/archived'])">
+          <mat-icon>archive</mat-icon>
+          <span>Types Archivés</span>
+        </button>
+
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+  <div class="fajma-content-area">
+    <div class="loading-section" *ngIf="isLoading">
+        <mat-card class="fajma-card loading-card">
+            <mat-card-content class="fajma-card-content">
+                <div class="loading-content">
+                    <mat-progress-spinner color="primary" mode="indeterminate" diameter="60"></mat-progress-spinner>
+                    <h3>Chargement en cours...</h3>
+                    <p>Veuillez patienter pendant la récupération des données.</p>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+
+    <div class="empty-section" *ngIf="!isLoading && filteredPaymentTypes.length === 0">
+        <mat-card class="fajma-card empty-card">
+            <mat-card-content class="fajma-card-content">
+                <div class="empty-content">
+                    <mat-icon class="empty-icon">{{ searchForm.get('searchTerm')?.value ? 'search_off' : 'payment' }}</mat-icon>
+                    <h3>{{ searchForm.get('searchTerm')?.value ? 'Aucun résultat' : 'Aucun type de paiement' }}</h3>
+                    <p>
+                      {{ searchForm.get('searchTerm')?.value ? 'Essayez de modifier vos critères de recherche.' : (mode === 'archived' ? 'Aucun type de paiement archivé.' : (mode === 'inactive' ? 'Aucun type de paiement inactif.' : 'Commencez par créer votre premier type de paiement.')) }}
+                    </p>
+                    <button mat-raised-button color="primary" class="add-provider-empty"
+                            *ngIf="mode === 'active' && !searchForm.get('searchTerm')?.value"
+                            (click)="addPaymentType()">
+                        <mat-icon>add</mat-icon>
+                        Créer un type de paiement
+                    </button>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+
+    <app-payment-type-list
+      *ngIf="!isLoading && filteredPaymentTypes.length > 0"
+      [paymentTypes]="filteredPaymentTypes"
+      [selectedPaymentTypes]="selectedPaymentTypes"
+      [viewMode]="viewMode"
+      [mode]="mode"
+      [userRole]="currentUserRole"
+      (paymentTypeAction)="onPaymentTypeAction($event)"
+      (selectionChange)="onSelectionChange($event)">
+    </app-payment-type-list>
+  </div>
+
+</div>

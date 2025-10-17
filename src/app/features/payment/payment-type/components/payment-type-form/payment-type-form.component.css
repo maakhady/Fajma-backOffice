@@ -1,0 +1,73 @@
+/* src/app/features/payment-types/components/payment-type-form/payment-type-form.component.css */
+/* Ce composant hérite des styles de base de .fajma-card de styles.css */
+
+.payment-type-form-card {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0; /* Le padding est géré par les sections internes */
+  overflow: hidden; /* Important pour les coins arrondis du header/footer */
+}
+
+/* En-tête du formulaire */
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-md);
+  padding: var(--fajma-spacing-lg) var(--fajma-spacing-xl);
+  background-color: var(--fajma-gray-50);
+  border-bottom: 1px solid var(--fajma-gray-200);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-sm);
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--fajma-gray-800);
+}
+
+.title mat-icon {
+  font-size: 28px;
+  height: 28px;
+  width: 28px;
+}
+
+/* Contenu et grille du formulaire */
+.form-content {
+  padding: var(--fajma-spacing-lg) var(--fajma-spacing-xl);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--fajma-spacing-lg);
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Style pour les options du select avec icône */
+.select-option {
+  display: flex;
+  align-items: center;
+  gap: var(--fajma-spacing-sm);
+}
+
+/* Actions en bas de page */
+.form-actions-bottom {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  justify-content: flex-end;
+  padding: var(--fajma-spacing-md) var(--fajma-spacing-xl);
+  border-top: 1px solid var(--fajma-gray-200);
+  background-color: var(--fajma-gray-50);
+}
+
+/* Spinner sur le bouton de soumission */
+.on-button-spinner {
+    display: inline-block;
+    margin-left: var(--fajma-spacing-sm);
+}

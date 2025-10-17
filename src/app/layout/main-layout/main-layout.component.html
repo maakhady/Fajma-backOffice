@@ -2,7 +2,6 @@
 <div class="fajma-layout">
   <!-- Header Toolbar -->
   <mat-toolbar class="fajma-header" color="primary">
-    <!-- Menu Toggle -->
     <button
       mat-icon-button
       (click)="toggleSidenav()"
@@ -11,21 +10,15 @@
       <mat-icon>menu</mat-icon>
     </button>
 
-    <!-- Logo & Title -->
     <div class="fajma-logo-section">
       <div class="fajma-title-section">
         <h1 class="fajma-title">FAJ'MA</h1>
-        <span class="fajma-subtitle">Service Adminstratif Financier</span>
+        <span class="fajma-subtitle">Service Administratif Financier</span>
       </div>
     </div>
 
-    <!-- Spacer -->
     <div class="header-spacer"></div>
 
-
-    
-
-    <!-- User Menu -->
     <button
       mat-icon-button
       [matMenuTriggerFor]="userMenu"
@@ -56,7 +49,6 @@
           </div>
         </div>
         
-        <!-- Fallback si pas d'utilisateur -->
         <div class="user-info" *ngIf="!currentUser">
           <div class="user-avatar">
             <mat-icon>account_circle</mat-icon>
@@ -70,24 +62,60 @@
 
       <!-- Navigation Menu -->
       <mat-nav-list class="fajma-nav-list">
-        <a
-          mat-list-item
-          *ngFor="let item of navigationItems"
-          [routerLink]="item.route"
-          [class.active-nav-item]="isActiveRoute(item.route)"
-          (click)="isMobile && sidenav.close()">
+        <ng-container *ngFor="let item of navigationItems">
+          <!-- Élément parent (avec ou sans enfants) -->
+          <a
+            mat-list-item
+            (click)="toggleNavItem(item)"
+            [class.active-nav-item]="item.route && isActiveRoute(item.route)"
+            [class.parent-active]="isParentActive(item)"
+            [class.has-children]="item.children && item.children.length > 0">
 
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.label }}</span>
+            <div class="nav-item-content">
+              <mat-icon class="nav-item-icon">{{ item.icon }}</mat-icon>
+              <span class="nav-item-label">{{ item.label }}</span>
 
-          <!-- Badge pour notifications -->
-          <span
-            *ngIf="item.badge && item.badge > 0"
-            class="nav-badge"
-            matListItemMeta>
-            {{ item.badge }}
-          </span>
-        </a>
+              <!-- Badge pour notifications -->
+              <span
+                *ngIf="item.badge && item.badge > 0"
+                class="nav-badge">
+                {{ item.badge }}
+              </span>
+
+              <!-- Icône d'expansion pour les éléments avec enfants -->
+              <mat-icon 
+                *ngIf="item.children && item.children.length > 0"
+                class="expand-icon">
+                {{ item.expanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+          </a>
+
+          <!-- Sous-menu (enfants) -->
+          <div 
+            *ngIf="item.children && item.children.length > 0" 
+            class="submenu-container"
+            [class.expanded]="item.expanded">
+            <a
+              mat-list-item
+              *ngFor="let child of item.children"
+              (click)="navigateToChild(child)"
+              [class.active-nav-item]="child.route && isActiveRoute(child.route)"
+              class="submenu-item">
+
+              <div class="nav-item-content">
+                <mat-icon class="submenu-icon">{{ child.icon }}</mat-icon>
+                <span class="nav-item-label">{{ child.label }}</span>
+
+                <span
+                  *ngIf="child.badge && child.badge > 0"
+                  class="nav-badge">
+                  {{ child.badge }}
+                </span>
+              </div>
+            </a>
+          </div>
+        </ng-container>
 
         <!-- Divider -->
         <mat-divider class="nav-divider"></mat-divider>
@@ -98,12 +126,14 @@
           (click)="logout()"
           [class.loading]="isLoggingOut"
           class="logout-item">
-          <mat-icon matListItemIcon>
-            {{ isLoggingOut ? 'hourglass_empty' : 'logout' }}
-          </mat-icon>
-          <span matListItemTitle>
-            {{ isLoggingOut ? 'Déconnexion...' : 'Déconnexion' }}
-          </span>
+          <div class="nav-item-content">
+            <mat-icon class="nav-item-icon">
+              {{ isLoggingOut ? 'hourglass_empty' : 'logout' }}
+            </mat-icon>
+            <span class="nav-item-label">
+              {{ isLoggingOut ? 'Déconnexion...' : 'Déconnexion' }}
+            </span>
+          </div>
         </a>
       </mat-nav-list>
     </mat-sidenav>
@@ -113,46 +143,8 @@
       <div class="content-wrapper">
         <router-outlet></router-outlet>
       </div>
-
-      <!-- Footer -->
-      <!-- <footer class="fajma-footer">
-        <div class="footer-content">
-          <span>&copy; 2025 FAJMA - Administration Gestion des Wallets</span>
-          <span class="footer-version">v1.0.0</span>
-        </div>
-      </footer> -->
     </mat-sidenav-content>
   </mat-sidenav-container>
-
-  <!-- Notification Menu -->
-  <mat-menu #notificationMenu="matMenu" class="notification-menu">
-    <div class="notification-header" mat-menu-item disabled>
-      <h3>Notifications</h3>
-      <span class="notification-count">{{ unreadNotificationCount }} nouvelles</span>
-    </div>
-
-    <div
-      *ngFor="let notification of notifications"
-      mat-menu-item
-      [class.notification-unread]="!notification.read"
-      (click)="markNotificationAsRead(notification.id)">
-
-      <div class="notification-item">
-        <mat-icon [class]="'notification-icon ' + notification.type">
-          {{ notification.icon }}
-        </mat-icon>
-        <div class="notification-content">
-          <p class="notification-message">{{ notification.message }}</p>
-          <span class="notification-time">{{ notification.time }}</span>
-        </div>
-      </div>
-    </div>
-
-    <mat-divider></mat-divider>
-    <div mat-menu-item class="notification-footer">
-      <button mat-button color="primary">Voir toutes les notifications</button>
-    </div>
-  </mat-menu>
 
   <!-- User Menu -->
   <mat-menu #userMenu="matMenu">
@@ -173,8 +165,6 @@
       <mat-icon>security</mat-icon>
       <span>Réinitialiser Mot de Passe</span>
     </button>
-
-  
 
     <mat-divider></mat-divider>
 

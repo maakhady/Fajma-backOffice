@@ -1,0 +1,62 @@
+/* src/app/features/payment-type/components/payment-type-detail/payment-type-detail.component.css */
+
+/* On importe 99% des styles depuis le détail utilisateur pour une cohérence parfaite ! */
+@import '../../../../users/components/user-detail/user-detail.component.css';
+
+/* ============================================= */
+/* SURCHARGES & AJOUTS SPÉCIFIQUES               */
+/* ============================================= */
+
+/* Pour la grille de la configuration */
+.config-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  background-color: var(--fajma-gray-50);
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-md);
+  padding: var(--fajma-spacing-md);
+}
+
+.config-item {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--fajma-gray-200);
+}
+.config-item:last-child {
+  border-bottom: none;
+}
+
+.config-key {
+  font-size: 12px;
+  color: var(--fajma-gray-600);
+  font-weight: 500;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.config-value {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  color: var(--fajma-gray-900);
+  background: var(--fajma-white);
+  padding: 8px;
+  border-radius: var(--fajma-radius-sm);
+  word-break: break-all;
+}
+
+.config-value.sensitive {
+  color: var(--fajma-accent);
+  font-style: italic;
+}
+
+/* Ajustement pour une grille sur 2 colonnes sur les grands écrans */
+@media (min-width: 768px) {
+  .detail-grid {
+      grid-template-columns: repeat(2, 1fr);
+  }
+  .detail-item-full {
+      grid-column: 1 / -1;
+  }
+}

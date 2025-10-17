@@ -1,10 +1,19 @@
-/* src/app/features/users/components/user-list.component.css */
+/* src/app/features/users/components/user-list.component.css - */
+/* 
+  Les styles communs sont dans shared-dashboard.css
+  Ce fichier contient UNIQUEMENT les styles spécifiques aux UTILISATEURS
+*/
 
+/* ==========================================================================
+   CONTAINER PRINCIPAL
+   ========================================================================== */
 .user-list-container {
   margin-top: var(--fajma-spacing-lg);
 }
 
-/* ===== STYLES TABLEAU UTILISATEURS ===== */
+/* ==========================================================================
+   TABLEAU - STYLES SPÉCIFIQUES AUX UTILISATEURS
+   ========================================================================== */
 .table-card {
   margin-bottom: var(--fajma-spacing-xl);
 }
@@ -27,7 +36,7 @@
   font-size: 0.9rem;
 }
 
-/* === COLONNE SÉLECTION - COMPAT MDC === */
+/* Colonne sélection (compat MDC) */
 .users-table th.mat-mdc-header-cell:first-child,
 .users-table td.mat-mdc-cell:first-child {
   width: 52px;
@@ -47,7 +56,38 @@
   transform: translateX(2px);
 }
 
-/* Avatar utilisateur dans le tableau */
+/* ==========================================================================
+   LIGNES DU TABLEAU SELON LE CONTEXTE
+   ========================================================================== */
+.user-row.row-inactive {
+  background: rgba(158, 158, 158, 0.05);
+  opacity: 0.85;
+}
+
+.user-row.row-archived {
+  background: rgba(255, 152, 0, 0.05);
+  border-left: 3px solid #FF9800;
+}
+
+.user-row.row-archived:hover {
+  background: rgba(255, 152, 0, 0.1);
+  box-shadow: 2px 0 0 #FF9800;
+}
+
+.user-row.row-deleted {
+  background: rgba(244, 67, 54, 0.05);
+  border-left: 3px solid #f44336;
+  opacity: 0.8;
+}
+
+.user-row.row-deleted:hover {
+  background: rgba(244, 67, 54, 0.1);
+  box-shadow: 2px 0 0 #f44336;
+}
+
+/* ==========================================================================
+   AVATAR UTILISATEUR
+   ========================================================================== */
 .user-avatar {
   width: 40px;
   height: 40px;
@@ -65,6 +105,12 @@
   transform: scale(1.05);
 }
 
+.user-avatar.avatar-deleted,
+.user-avatar-large.avatar-deleted {
+  filter: grayscale(70%);
+  opacity: 0.7;
+}
+
 .avatar-initials {
   font-size: 14px;
   font-weight: 600;
@@ -72,7 +118,9 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-/* Cellule nom utilisateur */
+/* ==========================================================================
+   COLONNES DU TABLEAU - SPÉCIFIQUES UTILISATEURS
+   ========================================================================== */
 .user-name-cell {
   display: flex;
   flex-direction: column;
@@ -91,7 +139,6 @@
   text-transform: lowercase;
 }
 
-/* Contact info dans tableau */
 .contact-info {
   display: flex;
   align-items: center;
@@ -110,7 +157,9 @@
   color: var(--fajma-gray-700);
 }
 
-/* Chips pour rôles et statuts */
+/* ==========================================================================
+   CHIPS RÔLES & STATUTS - COULEURS SPÉCIFIQUES UTILISATEURS
+   ========================================================================== */
 .role-chip,
 .status-chip {
   display: inline-flex;
@@ -143,7 +192,7 @@
   border: 1px solid rgba(158, 158, 158, 0.3);
 }
 
-/* Chips de rôle */
+/* Chips de rôle - COULEURS SPÉCIFIQUES */
 .role-patient {
   background: rgba(102, 187, 106, 0.1);
   color: var(--fajma-primary);
@@ -168,7 +217,9 @@
   border: 1px solid rgba(255, 152, 0, 0.3);
 }
 
-/* Menu d'actions */
+/* ==========================================================================
+   ACTIONS DU TABLEAU
+   ========================================================================== */
 .action-menu-btn {
   color: var(--fajma-gray-600);
   transition: all 0.2s ease;
@@ -192,13 +243,43 @@
   color: var(--fajma-accent) !important;
 }
 
-/* Pagination */
+/* Menu contextuel selon le mode */
+.mat-mdc-menu-panel.context-archived {
+  border-top: 3px solid #FF9800;
+}
+
+.mat-mdc-menu-panel.context-deleted {
+  border-top: 3px solid #f44336;
+}
+
+.mat-mdc-menu-panel.context-inactive {
+  border-top: 3px solid var(--fajma-gray-400);
+}
+
+/* ==========================================================================
+   PAGINATION
+   ========================================================================== */
 .fajma-paginator {
   border-top: 1px solid var(--fajma-gray-200);
   background: var(--fajma-gray-50);
   border-radius: 0 0 var(--fajma-radius-lg) var(--fajma-radius-lg);
 }
-/* ===== VUE CARTES UTILISATEURS STYLE FAJMA ===== */
+
+.pagination-card {
+  margin-top: var(--fajma-spacing-lg);
+  background: var(--fajma-gray-50) !important;
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: var(--fajma-radius-lg);
+}
+
+.pagination-card .fajma-paginator {
+  background: transparent !important;
+  border: none;
+}
+
+/* ==========================================================================
+   VUE CARTES - GRILLE UTILISATEURS
+   ========================================================================== */
 .cards-section {
   margin-top: var(--fajma-spacing-lg);
 }
@@ -215,6 +296,33 @@
   animation: fadeInUp 0.4s ease-out;
 }
 
+/* Animation séquentielle */
+.user-container:nth-child(1) { animation-delay: 0.05s; }
+.user-container:nth-child(2) { animation-delay: 0.1s; }
+.user-container:nth-child(3) { animation-delay: 0.15s; }
+.user-container:nth-child(4) { animation-delay: 0.2s; }
+.user-container:nth-child(5) { animation-delay: 0.25s; }
+.user-container:nth-child(6) { animation-delay: 0.3s; }
+.user-container:nth-child(7) { animation-delay: 0.35s; }
+.user-container:nth-child(8) { animation-delay: 0.4s; }
+
+/* Indicateurs visuels selon le contexte */
+.user-container[data-context="archived"] {
+  border-left: 2px solid #FF9800;
+  padding-left: 8px;
+}
+
+.user-container[data-context="deleted"] {
+  border-left: 2px solid #f44336;
+  padding-left: 8px;
+}
+
+.user-container[data-context="inactive"] {
+  border-left: 2px solid var(--fajma-gray-400);
+  padding-left: 8px;
+}
+
+/* Anti-chevauchement (checkbox / menu / badge) */
 .user-selection {
   position: absolute;
   top: var(--fajma-spacing-sm);
@@ -226,7 +334,27 @@
   box-shadow: var(--fajma-shadow-light);
 }
 
-/* Carte utilisateur style professionnel */
+.user-menu {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 40;
+}
+
+.user-menu.readonly .menu-trigger {
+  opacity: 0.7;
+}
+
+.status-badge-container {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 20;
+}
+
+/* ==========================================================================
+   CARTE UTILISATEUR FAJMA
+   ========================================================================== */
 .fajma-user-card {
   background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
   border-radius: var(--fajma-radius-lg);
@@ -264,14 +392,63 @@
   transform: scaleX(1);
 }
 
-/* Badge de statut en haut */
-.status-badge-container {
-  position: absolute;
-  top: 56px;
-  right: 12px;
-  z-index: 20;
+/* ==========================================================================
+   CARTES SELON LE CONTEXTE
+   ========================================================================== */
+.fajma-user-card.card-archived {
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.02) 0%, var(--fajma-white) 100%);
+  border-left: 4px solid #FF9800;
 }
 
+.fajma-user-card.card-archived::before {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+}
+
+.fajma-user-card.card-archived:hover {
+  transform: translateY(-4px) scale(1.01);
+}
+
+.fajma-user-card.card-deleted {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.02) 0%, var(--fajma-white) 100%);
+  border-left: 4px solid #f44336;
+  opacity: 0.9;
+}
+
+.fajma-user-card.card-deleted::before {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+}
+
+.fajma-user-card.card-deleted:hover {
+  transform: translateY(-4px) scale(1.01);
+}
+
+/* Effet de rayures pour les cartes supprimées */
+.fajma-user-card.card-deleted::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(244, 67, 54, 0.02) 10px,
+    rgba(244, 67, 54, 0.02) 20px
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.fajma-user-card.card-deleted:hover::after {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   BADGES DE STATUT
+   ========================================================================== */
 .status-badge {
   font-size: 0.7rem !important;
   height: 24px !important;
@@ -301,7 +478,44 @@
   border: 1px solid rgba(158, 158, 158, 0.3) !important;
 }
 
-/* En-tête de la carte */
+/* Badges de contexte */
+.context-badge {
+  font-size: 0.65rem !important;
+  height: 20px !important;
+  margin-left: var(--fajma-spacing-xs) !important;
+}
+
+.archived-badge {
+  background: rgba(255, 152, 0, 0.1) !important;
+  color: #FF9800 !important;
+  border: 1px solid rgba(255, 152, 0, 0.3) !important;
+}
+
+.deleted-badge {
+  background: rgba(244, 67, 54, 0.1) !important;
+  color: #f44336 !important;
+  border: 1px solid rgba(244, 67, 54, 0.3) !important;
+}
+
+.readonly-badge {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(244, 67, 54, 0.1);
+  color: #f44336;
+  padding: 4px 12px;
+  border-radius: var(--fajma-radius-md);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  z-index: 15;
+}
+
+/* ==========================================================================
+   EN-TÊTE DE LA CARTE UTILISATEUR
+   ========================================================================== */
 .user-header {
   display: flex;
   align-items: flex-start;
@@ -408,7 +622,9 @@
   letter-spacing: 0.5px;
 }
 
-/* Informations de contact */
+/* ==========================================================================
+   INFORMATIONS DE CONTACT
+   ========================================================================== */
 .user-contact-info {
   margin-bottom: var(--fajma-spacing-lg);
 }
@@ -442,7 +658,9 @@
   font-weight: 500;
 }
 
-/* Métriques utilisateur */
+/* ==========================================================================
+   MÉTRIQUES UTILISATEUR
+   ========================================================================== */
 .user-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
@@ -479,11 +697,47 @@
   font-weight: 600;
 }
 
-/* Actions utilisateur */
+/* ==========================================================================
+   ACTIONS UTILISATEUR SELON LE CONTEXTE
+   ========================================================================== */
 .user-actions {
   margin-top: auto;
   padding-top: var(--fajma-spacing-md);
   border-top: 1px solid var(--fajma-gray-200);
+}
+
+.user-actions.actions-context-archived {
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.05) 0%, var(--fajma-white) 100%);
+  border-top-color: rgba(255, 152, 0, 0.3);
+}
+
+.user-actions.actions-context-inactive {
+  background: linear-gradient(135deg, rgba(158, 158, 158, 0.05) 0%, var(--fajma-white) 100%);
+}
+
+.user-actions.actions-context-deleted {
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.05) 0%, var(--fajma-white) 100%);
+  border-top-color: rgba(244, 67, 54, 0.3);
+}
+
+.active-actions,
+.inactive-actions,
+.archived-actions,
+.deleted-actions {
+  display: flex;
+  gap: var(--fajma-spacing-sm);
+  flex-wrap: wrap;
+}
+
+.inactive-actions,
+.archived-actions {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.deleted-actions {
+  align-items: center;
+  justify-content: center;
 }
 
 .action-btn {
@@ -512,6 +766,32 @@
   height: 16px !important;
 }
 
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(50%);
+}
+
+.action-btn.loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.action-btn.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
 /* Boutons spécifiques */
 .details-btn {
   background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%) !important;
@@ -528,19 +808,32 @@
   color: var(--fajma-white) !important;
 }
 
-.deactivate-btn {
+.suspend-btn {
   background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
   color: var(--fajma-white) !important;
 }
 
-/* Menu contextuel */
-.user-menu {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  z-index: 40;
+.restore-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: var(--fajma-white) !important;
 }
 
+.force-delete-btn {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.archive-btn {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.logs-btn {
+  background: linear-gradient(135deg, #607D8B 0%, #455A64 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+/* Menu contextuel */
 .menu-trigger {
   background: rgba(255, 255, 255, 0.95) !important;
   color: var(--fajma-gray-600) !important;
@@ -555,278 +848,9 @@
   transform: scale(1.1) !important;
 }
 
-/* ===== ÉTATS DE CHARGEMENT ET VIDE ===== */
-.loading-section,
-.empty-section {
-  margin: var(--fajma-spacing-xl) 0;
-}
-
-.loading-card,
-.empty-card {
-  text-align: center;
-  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
-}
-
-.loading-content,
-.empty-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--fajma-spacing-md);
-  padding: var(--fajma-spacing-xl);
-}
-
-.loading-icon,
-.empty-icon {
-  font-size: 4rem !important;
-  width: 4rem !important;
-  height: 4rem !important;
-  color: var(--fajma-gray-400);
-  margin-bottom: var(--fajma-spacing-md);
-}
-
-.loading-icon {
-  animation: spin 2s linear infinite;
-}
-
-.empty-icon {
-  animation: pulse 2s infinite;
-}
-
-.loading-content h3,
-.empty-content h3 {
-  color: var(--fajma-gray-700);
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 600;
-}
-
-.loading-content p,
-.empty-content p {
-  color: var(--fajma-gray-600);
-  margin: 0;
-  line-height: 1.5;
-  max-width: 400px;
-}
-
-.add-user-empty {
-  margin-top: var(--fajma-spacing-md);
-}
-
-/* ===== PAGINATION POUR VUE CARTES ===== */
-.pagination-card {
-  margin-top: var(--fajma-spacing-lg);
-  background: var(--fajma-gray-50) !important;
-  border: 1px solid var(--fajma-gray-200);
-  border-radius: var(--fajma-radius-lg);
-}
-
-.pagination-card .fajma-paginator {
-  background: transparent !important;
-  border: none;
-}
-
-
-
-
-/* Classes de contexte pour les lignes du tableau */
-.user-row.row-inactive {
-  background: rgba(158, 158, 158, 0.05);
-  opacity: 0.85;
-}
-
-.user-row.row-archived {
-  background: rgba(255, 152, 0, 0.05);
-  border-left: 3px solid #FF9800;
-}
-
-.user-row.row-deleted {
-  background: rgba(244, 67, 54, 0.05);
-  border-left: 3px solid #f44336;
-  opacity: 0.8;
-}
-
-/* Classes de contexte pour les cartes */
-.fajma-user-card.card-archived {
-  background: linear-gradient(135deg, rgba(255, 152, 0, 0.02) 0%, var(--fajma-white) 100%);
-  border-left: 4px solid #FF9800;
-}
-
-.fajma-user-card.card-archived::before {
-  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
-}
-
-.fajma-user-card.card-deleted {
-  background: linear-gradient(135deg, rgba(244, 67, 54, 0.02) 0%, var(--fajma-white) 100%);
-  border-left: 4px solid #f44336;
-  opacity: 0.9;
-}
-
-.fajma-user-card.card-deleted::before {
-  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
-}
-
-/* Avatar pour utilisateurs supprimés/archivés */
-.user-avatar.avatar-deleted,
-.user-avatar-large.avatar-deleted {
-  filter: grayscale(70%);
-  opacity: 0.7;
-}
-
-/* Badges de contexte spéciaux */
-.context-badge {
-  font-size: 0.65rem !important;
-  height: 20px !important;
-  margin-left: var(--fajma-spacing-xs) !important;
-}
-
-.archived-badge {
-  background: rgba(255, 152, 0, 0.1) !important;
-  color: #FF9800 !important;
-  border: 1px solid rgba(255, 152, 0, 0.3) !important;
-}
-
-.deleted-badge {
-  background: rgba(244, 67, 54, 0.1) !important;
-  color: #f44336 !important;
-  border: 1px solid rgba(244, 67, 54, 0.3) !important;
-}
-
-/* Actions selon le contexte */
-.user-actions.actions-context-archived {
-  background: linear-gradient(135deg, rgba(255, 152, 0, 0.05) 0%, var(--fajma-white) 100%);
-  border-top-color: rgba(255, 152, 0, 0.3);
-}
-
-.user-actions.actions-context-inactive {
-  background: linear-gradient(135deg, rgba(158, 158, 158, 0.05) 0%, var(--fajma-white) 100%);
-}
-
-.user-actions.actions-context-deleted {
-  background: linear-gradient(135deg, rgba(244, 67, 54, 0.05) 0%, var(--fajma-white) 100%);
-  border-top-color: rgba(244, 67, 54, 0.3);
-}
-
-/* Boutons spécifiques aux modes */
-.restore-btn {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.force-delete-btn {
-  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.archive-btn {
-  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.suspend-btn {
-  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.logs-btn {
-  background: linear-gradient(135deg, #607D8B 0%, #455A64 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-/* Groupes d'actions par contexte */
-.active-actions {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  flex-wrap: wrap;
-}
-
-.inactive-actions {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.archived-actions {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.deleted-actions {
-  display: flex;
-  gap: var(--fajma-spacing-sm);
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-}
-
-/* États vides adaptatifs */
-.empty-icon.empty-archived {
-  color: #FF9800;
-  animation: pulse 2s infinite;
-}
-
-.empty-icon.empty-inactive {
-  color: var(--fajma-gray-500);
-}
-
-.empty-icon.empty-deleted {
-  color: #f44336;
-}
-
-.empty-icon.empty-active {
-  color: var(--fajma-primary);
-}
-
-
-/* Boutons spécifiques avec dégradés (style copié de provider-list) */
-.details-btn {
-  background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.edit-btn {
-  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.activate-btn {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-/* Le bouton "Suspendre" utilise le même style que "Désactiver" */
-.suspend-btn {
-  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-/* Boutons contextuels pour les modes archivés/supprimés */
-.restore-btn {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.force-delete-btn {
-  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.archive-btn {
-  background: linear-gradient(135deg, #ff6600ff 0%, #ff6600ff 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-.logs-btn {
-  background: linear-gradient(135deg, #607D8B 0%, #455A64 100%) !important;
-  color: var(--fajma-white) !important;
-}
-
-/* Navigation pour états vides */
+/* ==========================================================================
+   NAVIGATION POUR ÉTATS VIDES
+   ========================================================================== */
 .empty-navigation {
   margin-top: var(--fajma-spacing-md);
   display: flex;
@@ -835,7 +859,21 @@
   flex-wrap: wrap;
 }
 
-/* Messages de chargement adaptatifs */
+/* ==========================================================================
+   DÉSACTIVER LA SÉLECTION EN MODE DELETED
+   ========================================================================== */
+.user-list-container.context-deleted .user-selection {
+  display: none;
+}
+
+.user-list-container.context-deleted .users-table th.mat-mdc-header-cell:first-child,
+.user-list-container.context-deleted .users-table td.mat-mdc-cell:first-child {
+  display: none;
+}
+
+/* ==========================================================================
+   ÉTATS DE CHARGEMENT ADAPTATIFS
+   ========================================================================== */
 .loading-content.context-archived .loading-icon {
   color: #FF9800;
 }
@@ -848,81 +886,18 @@
   color: var(--fajma-gray-500);
 }
 
-/* Désactiver la sélection en mode deleted */
-.user-list-container.context-deleted .user-selection {
-  display: none;
+/* ==========================================================================
+   SÉLECTION VISUELLE DES UTILISATEURS
+   ========================================================================== */
+.user-container.selected .fajma-user-card {
+  border: 2px solid var(--fajma-primary);
+  box-shadow: 0 0 0 4px rgba(102, 187, 106, 0.1), var(--fajma-shadow-strong);
+  transform: translateY(-4px);
 }
 
-.user-list-container.context-deleted .users-table th.mat-mdc-header-cell:first-child,
-.user-list-container.context-deleted .users-table td.mat-mdc-cell:first-child {
-  display: none;
-}
-
-/* Effet visuel pour cartes archivées/supprimées */
-.fajma-user-card.card-archived:hover,
-.fajma-user-card.card-deleted:hover {
-  transform: translateY(-4px) scale(1.01);
-}
-
-/* Hover spécifique pour ligne archivée */
-.user-row.row-archived:hover {
-  background: rgba(255, 152, 0, 0.1);
-  box-shadow: 2px 0 0 #FF9800;
-}
-
-.user-row.row-deleted:hover {
-  background: rgba(244, 67, 54, 0.1);
-  box-shadow: 2px 0 0 #f44336;
-}
-
-/* Menu contextuel en lecture seule pour deleted */
-.user-menu.readonly .menu-trigger {
-  opacity: 0.7;
-}
-
-/* Badge "Lecture seule" pour mode deleted */
-.readonly-badge {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(244, 67, 54, 0.1);
-  color: #f44336;
-  padding: 4px 12px;
-  border-radius: var(--fajma-radius-md);
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  border: 1px solid rgba(244, 67, 54, 0.3);
-  z-index: 15;
-}
-
-/* Animation pour éléments supprimés */
-.fajma-user-card.card-deleted::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: repeating-linear-gradient(
-    45deg,
-    transparent,
-    transparent 10px,
-    rgba(244, 67, 54, 0.02) 10px,
-    rgba(244, 67, 54, 0.02) 20px
-  );
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.fajma-user-card.card-deleted:hover::after {
-  opacity: 1;
-}
-
-
-/* ===== ANIMATIONS ===== */
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -944,7 +919,9 @@
   50% { opacity: 0.5; }
 }
 
-/* ===== RESPONSIVE DESIGN ===== */
+/* ==========================================================================
+   RESPONSIVE SPÉCIFIQUE AUX UTILISATEURS
+   ========================================================================== */
 @media (max-width: 1024px) {
   .users-grid {
     grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
@@ -988,12 +965,26 @@
     gap: var(--fajma-spacing-sm);
   }
 
-  .user-actions {
+  .user-actions,
+  .active-actions,
+  .inactive-actions,
+  .archived-actions,
+  .deleted-actions {
     flex-direction: column;
   }
 
   .action-btn {
     min-width: auto;
+  }
+
+  .readonly-badge {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+  }
+
+  .context-badge {
+    font-size: 0.6rem !important;
+    height: 18px !important;
   }
 }
 
@@ -1002,17 +993,17 @@
     top: 8px;
     left: 8px;
   }
-  
+
   .user-menu {
     top: 8px;
     right: 8px;
   }
-  
+
   .status-badge-container {
     top: 44px;
     right: 8px;
   }
-  
+
   .fajma-user-card {
     padding-top: 54px;
   }
@@ -1056,25 +1047,20 @@
     height: 32px !important;
     font-size: 0.75rem !important;
   }
-}
 
-/* ===== ACCESSIBILITÉ ===== */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .empty-navigation {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .empty-navigation button {
+    width: 100%;
   }
 }
 
-/* ===== SÉLECTION D'ÉTAT ===== */
-.user-container.selected .fajma-user-card {
-  border: 2px solid var(--fajma-primary);
-  box-shadow: 0 0 0 4px rgba(102, 187, 106, 0.1), var(--fajma-shadow-strong);
-  transform: translateY(-4px);
-}
-
-/* ===== FOCUS STATES ===== */
+/* ==========================================================================
+   ACCESSIBILITÉ
+   ========================================================================== */
 .fajma-user-card:focus-visible {
   outline: 2px solid var(--fajma-primary);
   outline-offset: 2px;
@@ -1085,7 +1071,40 @@
   outline-offset: 2px;
 }
 
-/* ===== PRINT STYLES ===== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   SCROLLBAR CUSTOMIZATION
+   ========================================================================== */
+.table-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: var(--fajma-gray-100);
+  border-radius: var(--fajma-radius-sm);
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: var(--fajma-gray-400);
+  border-radius: var(--fajma-radius-sm);
+  transition: background 0.2s ease;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: var(--fajma-gray-500);
+}
+
+/* ==========================================================================
+   PRINT STYLES SPÉCIFIQUES UTILISATEURS
+   ========================================================================== */
 @media print {
   .user-selection,
   .user-menu,
@@ -1105,134 +1124,3 @@
   }
 }
 
-@media (max-width: 768px) {
-  .active-actions,
-  .inactive-actions,
-  .archived-actions,
-  .deleted-actions {
-    flex-direction: column;
-  }
-
-  .readonly-badge {
-    font-size: 0.65rem;
-    padding: 3px 8px;
-  }
-
-  .context-badge {
-    font-size: 0.6rem !important;
-    height: 18px !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .empty-navigation {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .empty-navigation button {
-    width: 100%;
-  }
-}
-
-/* Indicateurs visuels pour différenciation rapide */
-.user-container[data-context="archived"] {
-  border-left: 2px solid #FF9800;
-  padding-left: 8px;
-}
-
-.user-container[data-context="deleted"] {
-  border-left: 2px solid #f44336;
-  padding-left: 8px;
-}
-
-.user-container[data-context="inactive"] {
-  border-left: 2px solid var(--fajma-gray-400);
-  padding-left: 8px;
-}
-
-/* Animation d'entrée séquentielle ajustée */
-.user-container:nth-child(1) { animation-delay: 0.05s; }
-.user-container:nth-child(2) { animation-delay: 0.1s; }
-.user-container:nth-child(3) { animation-delay: 0.15s; }
-.user-container:nth-child(4) { animation-delay: 0.2s; }
-.user-container:nth-child(5) { animation-delay: 0.25s; }
-.user-container:nth-child(6) { animation-delay: 0.3s; }
-.user-container:nth-child(7) { animation-delay: 0.35s; }
-.user-container:nth-child(8) { animation-delay: 0.4s; }
-
-/* Styles pour Material Menu adaptatifs */
-.mat-mdc-menu-panel.context-archived {
-  border-top: 3px solid #FF9800;
-}
-
-.mat-mdc-menu-panel.context-deleted {
-  border-top: 3px solid #f44336;
-}
-
-.mat-mdc-menu-panel.context-inactive {
-  border-top: 3px solid var(--fajma-gray-400);
-}
-
-/* État de chargement pour actions */
-.action-btn.loading {
-  position: relative;
-  color: transparent !important;
-  pointer-events: none;
-}
-
-.action-btn.loading::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
-  border: 2px solid transparent;
-  border-top-color: currentColor;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-/* Tooltip pour actions désactivées en mode deleted */
-.action-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  filter: grayscale(50%);
-}
-
-/* ===== VARIABLES CSS FAJMA ===== */
-:root {
-  --fajma-primary: #66bb6a;
-  --fajma-primary-dark: #43a047;
-  --fajma-primary-light: #81c784;
-  --fajma-accent: #ff5722;
-  --fajma-white: #ffffff;
-  --fajma-black: #000000;
-  --fajma-gray-50: #fafafa;
-  --fajma-gray-100: #f5f5f5;
-  --fajma-gray-200: #eeeeee;
-  --fajma-gray-300: #e0e0e0;
-  --fajma-gray-400: #bdbdbd;
-  --fajma-gray-500: #9e9e9e;
-  --fajma-gray-600: #757575;
-  --fajma-gray-700: #616161;
-  --fajma-gray-800: #424242;
-  --fajma-gray-900: #212121;
-
-  --fajma-spacing-xs: 4px;
-  --fajma-spacing-sm: 8px;
-  --fajma-spacing-md: 16px;
-  --fajma-spacing-lg: 24px;
-  --fajma-spacing-xl: 32px;
-
-  --fajma-radius-sm: 4px;
-  --fajma-radius-md: 8px;
-  --fajma-radius-lg: 12px;
-  --fajma-radius-xl: 16px;
-
-  --fajma-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --fajma-shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --fajma-shadow-strong: 0 10px 25px rgba(0, 0, 0, 0.15);
-}

@@ -11,10 +11,7 @@
 .provider-form-card {
   max-width: 800px;
   margin: 0 auto;
-  border-radius: var(--fajma-radius);
   padding: 0; /* Le padding sera géré par les sections internes */
-  box-shadow: var(--fajma-shadow);
-  overflow: hidden; /* Important pour les coins arrondis */
   animation: slideInUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 

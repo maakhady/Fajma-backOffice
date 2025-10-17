@@ -1,0 +1,64 @@
+<mat-card class="fajma-card payment-type-form-card">
+  <div class="form-header">
+    <h2 class="title">
+      <mat-icon>{{ isEdit ? 'edit_note' : 'add_circle' }}</mat-icon>
+      <span>{{ isEdit ? 'Modifier le type de paiement' : 'Nouveau type de paiement' }}</span>
+    </h2>
+  </div>
+
+  <form [formGroup]="form" class="form-content" (ngSubmit)="submit()">
+    <div class="form-grid">
+
+      <mat-form-field appearance="outline" class="form-field" [class.is-invalid]="isInvalid('display_name')">
+        <mat-label>Nom d'affichage *</mat-label>
+        <input matInput formControlName="display_name" placeholder="Ex: Virement Bancaire" autocomplete="off" />
+        <mat-icon matSuffix color="primary">label</mat-icon>
+        <mat-error *ngIf="form.get('display_name')?.hasError('required')">Ce champ est requis.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field" [class.is-invalid]="isInvalid('name')">
+        <mat-label>Nom (code technique) *</mat-label>
+        <input matInput formControlName="name" placeholder="Ex: bank_transfer" autocomplete="off" />
+        <mat-icon matSuffix color="primary">code</mat-icon>
+        <mat-hint>En minuscules, sans espaces (ex: cash_on_delivery)</mat-hint>
+        <mat-error *ngIf="form.get('name')?.hasError('required')">Le code est requis.</mat-error>
+        <mat-error *ngIf="form.get('name')?.hasError('pattern')">Format invalide (lettres minuscules, chiffres et _).</mat-error>
+      </mat-form-field>
+      
+      <mat-form-field appearance="outline" class="form-field full-width" [class.is-invalid]="isInvalid('is_active')">
+        <mat-label>Statut *</mat-label>
+        <mat-select formControlName="is_active">
+          <mat-option *ngFor="let status of statuses" [value]="status.value">
+            {{ status.label }}
+          </mat-option>
+        </mat-select>
+        <mat-error>Veuillez sélectionner un statut.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Description</mat-label>
+        <textarea matInput
+                  formControlName="description"
+                  cdkTextareaAutosize
+                  #autosize="cdkTextareaAutosize"
+                  cdkAutosizeMinRows="3"
+                  cdkAutosizeMaxRows="6"
+                  placeholder="Décrivez brièvement ce type de paiement..."></textarea>
+        <mat-icon matSuffix color="primary">description</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="form-actions-bottom">
+      <button mat-stroked-button type="button" (click)="cancel()" [disabled]="isSubmitting">
+        Annuler
+      </button>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isSubmitting">
+        <mat-icon>{{ isEdit ? 'save' : 'add' }}</mat-icon>
+        <span *ngIf="!isSubmitting">{{ isEdit ? 'Enregistrer les modifications' : 'Créer le type' }}</span>
+        <span *ngIf="isSubmitting">{{ isEdit ? 'Enregistrement...' : 'Création...' }}</span>
+        <mat-spinner *ngIf="isSubmitting" diameter="20" class="on-button-spinner"></mat-spinner>
+      </button>
+    </div>
+  </form>
+</mat-card>

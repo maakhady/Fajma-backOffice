@@ -1,0 +1,467 @@
+/* src/app/features/payment/pages/success/success.component.css */
+
+/* ========== CONTENEUR PRINCIPAL ========== */
+.payment-result-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  50% {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  }
+}
+
+/* ========== LOADER ========== */
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  color: white;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loader-container p {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* ========== CARTE PRINCIPALE ========== */
+.result-card {
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========== ICÔNE DE SUCCÈS ========== */
+.result-icon-wrapper {
+  position: relative;
+  margin-bottom: 25px;
+  display: inline-block;
+}
+
+.success-circle {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scaleIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.result-icon {
+  font-size: 60px;
+  width: 60px;
+  height: 60px;
+  color: white;
+  animation: checkmark 0.8s ease-in-out 0.2s both;
+}
+
+@keyframes checkmark {
+  0% {
+    transform: scale(0) rotate(-45deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(0deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.success-animation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 120px;
+  border: 3px solid #4caf50;
+  border-radius: 50%;
+  animation: ripple 1.5s ease-out infinite;
+  opacity: 0;
+}
+
+@keyframes ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ========== TITRES ET MESSAGES ========== */
+.result-title {
+  color: #2e7d32;
+  margin: 0 0 15px 0;
+  font-size: 28px;
+  font-weight: 700;
+  animation: fadeIn 0.6s ease-out 0.3s both;
+}
+
+.result-message {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 30px;
+  line-height: 1.6;
+  animation: fadeIn 0.6s ease-out 0.4s both;
+}
+
+.result-message strong {
+  color: #2e7d32;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========== DIVIDER ========== */
+.divider {
+  margin: 30px 0;
+  opacity: 0.2;
+}
+
+/* ========== DÉTAILS DE LA TRANSACTION ========== */
+.result-details {
+  text-align: left;
+  animation: fadeIn 0.6s ease-out 0.5s both;
+}
+
+.details-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.details-title mat-icon {
+  color: #1976d2;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.detail-item:hover {
+  background: #eeeeee;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.detail-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-label mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #999;
+}
+
+.detail-value {
+  font-weight: 600;
+  color: #333;
+  font-size: 15px;
+  word-break: break-word;
+}
+
+.detail-value.amount {
+  color: #2e7d32;
+  font-size: 18px;
+}
+
+.detail-value.provider {
+  color: #1976d2;
+}
+
+.detail-value.status-success {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #4caf50;
+}
+
+.status-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* ========== MESSAGE DE CONFIRMATION ========== */
+.confirmation-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #e3f2fd;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: left;
+  animation: fadeIn 0.6s ease-out 0.6s both;
+}
+
+.confirmation-message mat-icon {
+  color: #1976d2;
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.confirmation-message p {
+  margin: 0;
+  color: #1565c0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ========== ACTIONS SECONDAIRES ========== */
+.secondary-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeIn 0.6s ease-out 0.7s both;
+}
+
+.action-btn {
+  min-width: 160px;
+}
+
+.action-btn mat-icon {
+  margin-right: 8px;
+}
+
+/* ========== ACTIONS PRINCIPALES ========== */
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: fadeIn 0.6s ease-out 0.8s both;
+}
+
+.primary-btn,
+.secondary-btn,
+.text-btn {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  box-shadow: 0 4px 15px rgba(25, 118, 210, 0.3);
+}
+
+.primary-btn:hover {
+  box-shadow: 0 6px 20px rgba(25, 118, 210, 0.4);
+  transform: translateY(-2px);
+}
+
+.secondary-btn {
+  background: linear-gradient(135deg, #424242 0%, #212121 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.secondary-btn:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  transform: translateY(-2px);
+}
+
+.text-btn {
+  color: #666;
+}
+
+.text-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.result-actions button mat-icon {
+  margin-right: 8px;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .payment-result-container {
+    padding: 15px;
+  }
+
+  .result-card {
+    padding: 30px 20px;
+  }
+
+  .success-circle {
+    width: 80px;
+    height: 80px;
+  }
+
+  .result-icon {
+    font-size: 50px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .result-title {
+    font-size: 24px;
+  }
+
+  .result-message {
+    font-size: 14px;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .secondary-actions {
+    flex-direction: column;
+  }
+
+  .action-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .result-card {
+    padding: 25px 15px;
+  }
+
+  .success-circle {
+    width: 70px;
+    height: 70px;
+  }
+
+  .result-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .result-title {
+    font-size: 20px;
+  }
+
+  .details-title {
+    font-size: 16px;
+  }
+
+  .detail-item {
+    padding: 12px;
+  }
+
+  .divider {
+    margin: 20px 0;
+  }
+}
+
+/* ========== PRINT STYLES ========== */
+@media print {
+  .payment-result-container {
+    background: white;
+    padding: 0;
+  }
+
+  .result-card {
+    box-shadow: none;
+    max-width: 100%;
+  }
+
+  .result-actions,
+  .secondary-actions {
+    display: none;
+  }
+
+  .success-animation {
+    display: none;
+  }
+}

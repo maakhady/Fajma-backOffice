@@ -195,7 +195,7 @@
         </div>
 
         <!-- Carte Prestataire FAJMA avec classe contextuelle -->
-        <div class="fajma-provider-card" 
+        <div class="fajma-card fajma-provider-card" 
              [ngClass]="getProviderCardClass(provider)" 
              (click)="onProviderAction('view', provider)">
 
@@ -324,7 +324,7 @@
                 <mat-icon>visibility</mat-icon>
                 <span>Détails</span>
               </button>
-              <button mat-raised-button color="warn" class="action-btn force-delete-btn"
+              <button mat-raised-button color="warn" class="action-btn delete-btn"
                       (click)="quickForceDelete(provider); $event.stopPropagation()">
                 <mat-icon>delete_forever</mat-icon>
                 <span>Supprimer</span>

@@ -1,0 +1,13 @@
+/* src/app/features/payment/payment-mean/payment-mean.component.css */
+
+/* Le style de base est hérité de shared-dashboard.css */
+
+/* Animation pour l'icône de rafraîchissement */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}

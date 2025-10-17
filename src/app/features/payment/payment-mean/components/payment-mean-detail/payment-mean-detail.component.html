@@ -1,0 +1,89 @@
+<div class="user-detail-dialog">
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">payment</mat-icon>
+      <div class="header-title">
+        <h2 mat-dialog-title>Détails du Moyen de Paiement</h2>
+        <p class="transaction-id" *ngIf="paymentMean.user">{{ getFullName(paymentMean) }}</p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="onClose()" class="close-btn"><mat-icon>close</mat-icon></button>
+  </div>
+
+  <div class="status-banner" [ngClass]="paymentMean.status === 'active' ? 'success' : 'error'">
+    <mat-icon>{{ paymentMean.status === 'active' ? 'check_circle' : 'pause_circle' }}</mat-icon>
+    <span>{{ getStatusText(paymentMean.status) }}</span>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <div class="tab-content">
+      <section class="detail-section">
+        <h3 class="section-title"><mat-icon>badge</mat-icon>Informations principales</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="label">Utilisateur</span>
+            <span class="value">{{ getFullName(paymentMean) }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Type</span>
+            <span class="value">{{ paymentMean.payment_type?.display_name || 'N/A' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Statut par défaut</span>
+            <span class="value">{{ paymentMean.is_default ? 'Oui' : 'Non' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <section class="detail-section">
+        <h3 class="section-title"><mat-icon>enhanced_encryption</mat-icon>Identifiant du Compte</h3>
+        <div class="decrypt-container">
+          <div class="identifier-value" *ngIf="!decryptedIdentifier">
+            {{ '•••• •••• ••••' }}
+          </div>
+          <div class="identifier-value decrypted" *ngIf="decryptedIdentifier">
+            {{ decryptedIdentifier }}
+          </div>
+          <button mat-flat-button color="primary" (click)="decryptIdentifier()" [disabled]="isDecrypting || !!decryptedIdentifier">
+            <mat-spinner *ngIf="isDecrypting" diameter="20"></mat-spinner>
+            <mat-icon *ngIf="!isDecrypting && !decryptedIdentifier">visibility</mat-icon>
+            <mat-icon *ngIf="decryptedIdentifier">visibility_off</mat-icon>
+            <span>{{ isDecrypting ? 'Déchiffrement...' : (decryptedIdentifier ? 'Chiffrer' : 'Déchiffrer') }}</span>
+          </button>
+        </div>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <section class="detail-section">
+        <h3 class="section-title"><mat-icon>dns</mat-icon>Informations système</h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="label">Date de liaison</span>
+            <span class="value">{{ formatDate(paymentMean.linked_date) }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Dernière mise à jour</span>
+            <span class="value">{{ formatDate(paymentMean.updated_at) }}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <div class="actions-left">
+      <button mat-button (click)="onClose()">Fermer</button>
+    </div>
+    <div class="actions-right">
+        <button *ngIf="canEdit" mat-raised-button class="action-btn edit-btn" (click)="onAction('edit')"><mat-icon>edit</mat-icon> Modifier</button>
+        <button *ngIf="canActivate" mat-raised-button class="action-btn activate-btn" (click)="onAction('activate')"><mat-icon>play_arrow</mat-icon> Activer</button>
+        <button *ngIf="canDeactivate" mat-raised-button class="action-btn deactivate-btn" (click)="onAction('deactivate')"><mat-icon>pause</mat-icon> Désactiver</button>
+        <button *ngIf="canArchive" mat-raised-button color="warn" class="action-btn archive-btn" (click)="onAction('delete')"><mat-icon>archive</mat-icon> Archiver</button>
+        <button *ngIf="canRestore" mat-raised-button class="action-btn restore-btn" (click)="onAction('restore')"><mat-icon>restore</mat-icon> Restaurer</button>
+        <button *ngIf="canForceDelete" mat-raised-button class="action-btn force-delete-btn" (click)="onAction('forceDelete')"><mat-icon>delete_forever</mat-icon> Supprimer</button>
+    </div>
+  </mat-dialog-actions>
+</div>

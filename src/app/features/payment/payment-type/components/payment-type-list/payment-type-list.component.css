@@ -1,0 +1,73 @@
+/* src/app/features/payment-type/components/payment-type-list/payment-type-list.component.css
+  STRATÉGIE D'UNIFORMISATION :
+  1. On importe TOUS les styles du composant de liste des prestataires.
+  2. On ajoute ensuite de minuscules surcharges UNIQUEMENT pour ce qui diffère.
+  Résultat : 99% du style est partagé et maintenu en un seul endroit.
+*/
+
+@import '../../../../providers-fajma/components/provider-list/provider-list.component.css';
+/* ==========================================================================
+   SURCHARGES SPÉCIFIQUES AUX TYPES DE PAIEMENT
+   ========================================================================== */
+
+/* SURCHARGE 1 : Adapter la structure de l'avatar pour afficher une icône plus grande.
+   On cible la classe .payment-type-icon que nous avons ajoutée dans le HTML.
+*/
+.fajma-provider-card .provider-avatar-large.payment-type-icon {
+  /* On retire le dégradé pour laisser le background de la couleur du statut */
+  background-image: none;
+}
+
+.provider-avatar-large.payment-type-icon .avatar-initials-large {
+  font-size: 2.5rem; /* Icône plus grande que les initiales en texte */
+  font-weight: normal;
+  text-shadow: none;
+}
+
+.providers-table .provider-avatar.payment-type-icon {
+  background-image: none;
+}
+
+.provider-avatar.payment-type-icon .avatar-initials {
+    font-size: 1.5rem; /* Icône plus grande dans le tableau aussi */
+    font-weight: normal;
+}
+
+
+/* SURCHARGE 2 : Style pour le badge de statut dans la carte "métriques".
+   Ce style n'existait pas dans provider-list.
+*/
+.provider-metrics .metric-value .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    color: var(--fajma-white);
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: var(--fajma-shadow-light);
+    white-space: nowrap;
+}
+  
+.provider-metrics .metric-value .status-badge .status-icon {
+    font-size: 1rem;
+    width: 1rem;
+    height: 1rem;
+}
+.archive-btn {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); 
+  color: #fff;
+}
+
+.delete-btn {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); 
+  color: #fff;
+}
+.success-btn {
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%); 
+  color: #fff;
+}
+/*
+  Et c'est tout ! Le reste est hérité de provider-list.component.css.
+*/

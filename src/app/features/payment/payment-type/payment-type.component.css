@@ -1,0 +1,105 @@
+/* src/app/features/payment-type/payment-type.component.css (Version Uniformisée et Allégée) */
+
+/* ==========================================================================
+   SPÉCIFIQUE : NAVIGATION "PILLS"
+   ========================================================================== */
+.header-pills {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center; /* Pour un meilleur affichage sur mobile */
+}
+
+.pill-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  /* Utilisation des variables globales pour la cohérence */
+  background: var(--fajma-gray-100);
+  border: 1px solid var(--fajma-gray-200);
+  border-radius: 50px;
+  color: var(--fajma-gray-800);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.pill-button:hover {
+  background: var(--fajma-gray-200);
+  border-color: var(--fajma-primary);
+  transform: translateY(-2px);
+}
+
+.pill-button.active {
+  background: var(--fajma-primary);
+  color: var(--fajma-white);
+  border-color: var(--fajma-primary);
+  box-shadow: var(--fajma-shadow-medium);
+}
+
+.pill-button mat-icon {
+  font-size: 1.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* ==========================================================================
+   SPÉCIFIQUE : BADGES DANS LES PILLS
+   ========================================================================== */
+.badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pill-button .badge-success {
+  background: var(--fajma-primary-dark);
+  color: var(--fajma-white);
+}
+
+.pill-button .badge-warning {
+  background: #FF9800;
+  color: var(--fajma-white);
+}
+
+.pill-button .badge-secondary {
+  background: var(--fajma-gray-500);
+  color: var(--fajma-white);
+}
+
+/* Quand le pill est actif, le badge est plus subtil */
+.pill-button.active .badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--fajma-white);
+}
+
+
+/* ==========================================================================
+   SPÉCIFIQUE : AJUSTEMENTS RESPONSIVE
+   ========================================================================== */
+
+/* Animation de la flèche des filtres, peut rester ici si non utilisée ailleurs */
+.filter-toggle-btn .chevron {
+  transition: transform 0.3s ease;
+}
+
+.filter-toggle-btn .chevron.rotated {
+  transform: rotate(180deg);
+}
+
+/* Animation de rafraîchissement */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}

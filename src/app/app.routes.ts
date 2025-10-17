@@ -33,6 +33,25 @@ export const routes: Routes = [
   },
 
   // ========================================
+  // 🆕 ROUTES DE CALLBACK PAIEMENT WAVE
+  // ========================================
+  {
+    path: 'payment/success',
+    loadComponent: () => import('./features/payment/pages/success/success.component').then(m => m.PaymentSuccessComponent)
+  },
+  {
+    path: 'payment/error',
+    loadComponent: () => import('./features/payment/pages/error/error.component').then(m => m.PaymentErrorComponent)
+  },
+
+
+  {
+    path: 'scan-card/:id',
+    loadComponent: () => import('./features/scan-card-page/scan-card-page.component').then(m => m.ScanCardPageComponent)
+  },
+
+
+  // ========================================
   // ROUTES PROTÉGÉES (nécessitent authentification)
   // ========================================
   {
@@ -76,13 +95,43 @@ export const routes: Routes = [
       },
       {
         path: 'cards',
-        loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent),
-        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent),
+            canActivate: [AdminGuard],
+            data: { mode: 'active' }
+          },
+          {
+            path: 'blocked',
+            loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent),
+            canActivate: [AdminGuard],
+            data: { mode: 'blocked' }
+          },
+          {
+            path: 'deactivated',
+            loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent),
+            canActivate: [AdminGuard],
+            data: { mode: 'deactivated' }
+          },
+          {
+            path: 'expired',
+            loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent),
+            canActivate: [AdminGuard],
+            data: { mode: 'expired' }
+          },
+          {
+            path: 'archived',
+            loadComponent: () => import('./features/cards/cards.component').then(m => m.CardsComponent),
+            canActivate: [AdminGuard], // Garde supplémentaire
+            data: { mode: 'archived' }
+          }
+        ]
       },
       {
         path: 'transactions',
         loadComponent: () => import('./features/transactions/transactions.component').then(m => m.TransactionsComponent),
-        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
+        canActivate: [AdminGuard] // PROTECTION: admin requis
       },
       {
         path: 'providers',
@@ -106,9 +155,51 @@ export const routes: Routes = [
         ]
       },
       {
+        path:'payment-type',
+        canActivate: [AdminGuard], //  PROTECTION: admin requis
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/payment/payment-type/payment-type.component').then(m => m.PaymentTypeComponent),
+            data: { mode: 'active' } // Mode par défaut
+          },
+          {
+            path: 'inactive',
+            loadComponent: () => import('./features/payment/payment-type/payment-type.component').then(m => m.PaymentTypeComponent),
+            data: { mode: 'inactive' }
+          },
+          {
+            path: 'archived',
+            loadComponent: () => import('./features/payment/payment-type/payment-type.component').then(m => m.PaymentTypeComponent),
+            data: { mode: 'archived' }
+          },
+        ]
+      },
+      {
+        path:'payments',
+        canActivate: [AdminGuard], //  PROTECTION: admin requis
+        children: [
+          {
+              path: '',
+              loadComponent: () => import('./features/payment/payment-mean/payment-mean.component').then(m => m.PaymentMeanComponent),
+              data: { mode: 'active' } // Mode par défaut
+            },
+            {
+              path: 'inactive',
+              loadComponent: () => import('./features/payment/payment-mean/payment-mean.component').then(m => m.PaymentMeanComponent),
+              data: { mode: 'inactive' }
+            },
+            {
+              path: 'archived',
+              loadComponent: () => import('./features/payment/payment-mean/payment-mean.component').then(m => m.PaymentMeanComponent),
+              data: { mode: 'archived' }
+            },
+        ]
+      },
+      {
         path: 'reports',
         loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent),
-        canActivate: [AdminGuard] // ⚠️ PROTECTION: admin requis
+        canActivate: [AdminGuard] //  PROTECTION: admin requis
       },
       {
         path: 'settings',

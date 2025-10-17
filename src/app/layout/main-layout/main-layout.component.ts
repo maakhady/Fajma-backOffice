@@ -23,9 +23,11 @@ type UserRole = 'admin' | 'medecin' | 'patient' | 'prestataire';
 interface NavigationItem {
   icon: string;
   label: string;
-  route: string;
+  route?: string;
   badge?: number;
   roles?: UserRole[];
+  children?: NavigationItem[];
+  expanded?: boolean;
 }
 
 interface NotificationItem {
@@ -43,7 +45,7 @@ interface NotificationItem {
   imports: [
     CommonModule,
     RouterOutlet,
-    RouterLink,
+    // RouterLink,
     MatSidenavModule,
     MatToolbarModule,
     MatIconModule,
@@ -67,46 +69,27 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   currentRoute = '/dashboard';
   isLoggingOut = false;
 
-  // Navigation avec types améliorés
+  // Navigation avec types améliorés et sous-menus
   private readonly allNavigationItems: NavigationItem[] = [
     { icon: 'dashboard', label: 'Tableau de Bord', route: '/dashboard' },
     { icon: 'people', label: 'Utilisateurs', route: '/users', roles: ['admin'] },
     { icon: 'credit_card', label: 'Cartes Santé', route: '/cards', roles: ['admin'] },
     { icon: 'local_hospital', label: 'Prestataires', route: '/providers', roles: ['admin'] },
+    {
+      icon: 'payments',
+      label: 'Paiements',
+      roles: ['admin'],
+      expanded: false,
+      children: [
+        { icon: 'payment', label: 'Moyens de Paiement', route: '/payments', roles: ['admin'] },
+        { icon: 'wallet', label: 'Types de Paiement', route: '/payment-type', roles: ['admin'] }
+      ]
+    },
     { icon: 'account_balance_wallet', label: 'Transactions', route: '/transactions', roles: ['admin'] },
-    // { icon: 'local_hospital', label: 'Prestataires', route: '/providers', roles: ['admin'] },
-    { icon: 'assessment', label: 'Rapports', route: '/reports', roles: ['admin'] },
-    // { icon: 'settings', label: 'Paramètres', route: '/settings' }
+    { icon: 'assessment', label: 'Rapports', route: '/reports', roles: ['admin'] }
   ];
 
   navigationItems: NavigationItem[] = [];
-
-  notifications: NotificationItem[] = [
-    {
-      id: '1',
-      icon: 'person_add',
-      message: 'Nouveau prestataire en attente de validation',
-      time: 'Il y a 5 min',
-      type: 'info',
-      read: false
-    },
-    {
-      id: '2',
-      icon: 'warning',
-      message: 'Échec de transaction Wave Money - 25,000 FCFA',
-      time: 'Il y a 12 min',
-      type: 'warning',
-      read: false
-    },
-    {
-      id: '3',
-      icon: 'check_circle',
-      message: 'Recharge Orange Money réussie - 15,000 FCFA',
-      time: 'Il y a 20 min',
-      type: 'success',
-      read: true
-    }
-  ];
 
   constructor(
     private breakpointObserver: BreakpointObserver,
@@ -118,13 +101,11 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Vérification immédiate avec redirection si nécessaire
     if (!this.authService.isAuthenticated() || !this.authService.isAdmin()) {
       this.redirectToLogin();
       return;
     }
 
-    // Écouter les changements d'utilisateur
     this.authService.currentUser$
       .pipe(takeUntil(this.destroy$))
       .subscribe(user => {
@@ -137,9 +118,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /**
-   * Initialise la layout responsive
-   */
   private initializeResponsiveLayout(): void {
     this.breakpointObserver.observe(['(max-width: 768px)'])
       .pipe(takeUntil(this.destroy$))
@@ -149,25 +127,19 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * Suit la route actuelle pour la navigation
-   */
   private trackCurrentRoute(): void {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
     ).subscribe((event: NavigationEnd) => {
       this.currentRoute = event.url;
+      this.updateExpandedState();
     });
   }
 
-  /**
-   * Gère les changements d'utilisateur
-   */
   private handleUserChange(user: User | null): void {
     this.currentUser = user;
 
-    // Redirection si l'utilisateur n'est plus admin
     if (user && user.role !== 'admin') {
       console.warn('Utilisateur non-admin détecté:', user.role);
       this.redirectToAccessDenied(user.role, 'role_changed');
@@ -177,25 +149,16 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     this.updateNavigationItems();
   }
 
-  /**
-   * Redirige vers la page de connexion
-   */
   private redirectToLogin(): void {
     this.router.navigate(['/login']);
   }
 
-  /**
-   * Redirige vers la page d'accès refusé
-   */
   private redirectToAccessDenied(userRole: string, reason: string): void {
     this.router.navigate(['/acces-refuse'], {
       queryParams: { userRole, reason }
     });
   }
 
-  /**
-   * Met à jour les éléments de navigation selon le rôle
-   */
   private updateNavigationItems(): void {
     if (!this.currentUser) {
       this.navigationItems = [];
@@ -204,15 +167,53 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
     this.navigationItems = this.allNavigationItems.filter(item => {
       if (!item.roles || item.roles.length === 0) {
-        return true; // Accessible à tous
+        return true;
       }
       return item.roles.includes(this.currentUser!.role as UserRole);
+    });
+
+    this.updateExpandedState();
+  }
+
+  /**
+   * Met à jour l'état d'expansion basé sur la route actuelle
+   */
+  private updateExpandedState(): void {
+    this.navigationItems.forEach(item => {
+      if (item.children) {
+        item.expanded = item.children.some(child => 
+          child.route && this.currentRoute.startsWith(child.route)
+        );
+      }
     });
   }
 
   /**
-   * Bascule l'état du sidenav
+   * Bascule l'expansion d'un élément parent
    */
+  toggleNavItem(item: NavigationItem): void {
+    if (item.children && item.children.length > 0) {
+      item.expanded = !item.expanded;
+    } else if (item.route) {
+      this.router.navigate([item.route]);
+      if (this.isMobile) {
+        this.sidenav.close();
+      }
+    }
+  }
+
+  /**
+   * Navigue vers une route enfant
+   */
+  navigateToChild(child: NavigationItem): void {
+    if (child.route) {
+      this.router.navigate([child.route]);
+      if (this.isMobile) {
+        this.sidenav.close();
+      }
+    }
+  }
+
   toggleSidenav(): void {
     if (this.isMobile) {
       this.sidenav.toggle();
@@ -221,33 +222,22 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Vérifie si une route est active
-   */
   isActiveRoute(route: string): boolean {
     return this.currentRoute === route;
   }
 
   /**
-   * Compte les notifications non lues
+   * Vérifie si un élément parent contient la route active
    */
-  get unreadNotificationCount(): number {
-    return this.notifications.filter(n => !n.read).length;
-  }
-
-  /**
-   * Marque une notification comme lue
-   */
-  markNotificationAsRead(notificationId: string): void {
-    const notification = this.notifications.find(n => n.id === notificationId);
-    if (notification) {
-      notification.read = true;
+  isParentActive(item: NavigationItem): boolean {
+    if (item.children) {
+      return item.children.some(child => 
+        child.route && this.currentRoute.startsWith(child.route)
+      );
     }
+    return false;
   }
 
-  /**
-   * Demande confirmation et effectue la déconnexion
-   */
   logout(): void {
     if (this.isLoggingOut) return;
 
@@ -269,12 +259,8 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Effectue la déconnexion
-   */
   private performLogout(): void {
     this.isLoggingOut = true;
-
     this.showLogoutProgress();
 
     this.authService.logout()
@@ -288,9 +274,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * Affiche le progrès de déconnexion
-   */
   private showLogoutProgress(): void {
     Swal.fire({
       title: 'Déconnexion en cours...',
@@ -305,9 +288,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Affiche le succès de la déconnexion
-   */
   private showLogoutSuccess(): void {
     Swal.fire({
       title: 'Déconnexion réussie !',
@@ -323,9 +303,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Gère les erreurs de déconnexion
-   */
   private handleLogoutError(error: any): void {
     const errorMessage = error?.message || 'Erreur inconnue';
     console.error('Erreur lors de la déconnexion:', errorMessage, error);
@@ -344,18 +321,12 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Navigue vers le profil utilisateur
-   */
   navigateToProfile(): void {
     if (this.currentUser) {
       this.router.navigate(['/profile']);
     }
   }
 
-  /**
-   * Retourne le nom d'affichage de l'utilisateur
-   */
   get displayName(): string {
     if (!this.currentUser) return 'Utilisateur';
 
@@ -364,9 +335,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       : this.currentUser.email;
   }
 
-  /**
-   * Retourne le rôle d'affichage de l'utilisateur
-   */
   get displayRole(): string {
     if (!this.currentUser) return '';
 
@@ -380,16 +348,10 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     return roleLabels[this.currentUser.role as UserRole] || this.currentUser.role;
   }
 
-  /**
-   * Vérifie si l'utilisateur a un rôle spécifique
-   */
   hasRole(role: UserRole): boolean {
     return this.authService.hasRole(role);
   }
 
-  /**
-   * Vérifie si l'utilisateur est admin
-   */
   isAdmin(): boolean {
     return this.authService.isAdmin();
   }

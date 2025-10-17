@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>Configurer une Passerelle de Paiement</h2>
+<mat-dialog-content class="selection-content">
+  <p>Choisissez la passerelle que vous souhaitez configurer ou mettre à jour.</p>
+  
+  <div class="gateway-options">
+    <button mat-stroked-button class="gateway-option" [mat-dialog-close]="'wave'">
+      <mat-icon class="wave-icon">water</mat-icon>
+      <span>Configurer Wave</span>
+    </button>
+
+    <button mat-stroked-button class="gateway-option" [mat-dialog-close]="'orange_money'">
+      <mat-icon class="om-icon">phone_android</mat-icon>
+      <span>Configurer Orange Money</span>
+    </button>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Annuler</button>
+</mat-dialog-actions>

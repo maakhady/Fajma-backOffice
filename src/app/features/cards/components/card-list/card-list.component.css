@@ -1,384 +1,1115 @@
-/* src/app/features/cards/components/card-list/card-list.component.css */
+/* src/app/features/cards/components/card-list/card-list.component.css - */
+/* 
+  Les styles communs sont dans shared-dashboard.css
+  Ce fichier contient UNIQUEMENT les styles spécifiques aux CARTES MÉDICALES
+*/
 
-.card-list-container { margin-top: var(--fajma-spacing-lg); }
+/* ==========================================================================
+   CONTAINER PRINCIPAL
+   ========================================================================== */
+.card-list-container { 
+  margin-top: var(--fajma-spacing-lg); 
+}
 
-/* ===================== TABLEAU ===================== */
-.table-card { margin-bottom: var(--fajma-spacing-xl); }
-.table-container { overflow-x: auto; max-height: 600px; }
+/* ==========================================================================
+   TABLEAU - STYLES SPÉCIFIQUES AUX CARTES
+   ========================================================================== */
+.table-card { 
+  margin-bottom: var(--fajma-spacing-xl); 
+}
 
-.cards-table { width: 100%; background: var(--fajma-white); }
-.cards-table .mat-mdc-header-cell{
+.table-container { 
+  overflow-x: auto; 
+  max-height: 600px; 
+}
+
+.cards-table { 
+  width: 100%; 
+  background: var(--fajma-white); 
+}
+
+.cards-table .mat-mdc-header-cell {
   background: var(--fajma-gray-50);
-  font-weight: 600; color: var(--fajma-gray-800);
+  font-weight: 600; 
+  color: var(--fajma-gray-800);
   border-bottom: 2px solid var(--fajma-gray-200);
   font-size: 0.9rem;
 }
 
-.card-row { transition: all .2s ease; cursor: pointer; }
-.card-row:hover { background: var(--fajma-gray-50); transform: translateX(2px); }
-
-/* === Colonne sélection (compat MDC) === */
-.cards-table th.mat-mdc-header-cell.select-col,
-.cards-table td.mat-mdc-cell.select-col{
-  width: 56px; min-width: 56px; max-width: 56px;
-  text-align: center; padding: 0 10px !important;
+.card-row { 
+  transition: all .2s ease; 
+  cursor: pointer; 
 }
-.cards-table .select-col .mat-mdc-checkbox{ margin: 0; }
-.cards-table .mdc-checkbox__background{ width: 18px; height: 18px; }
 
-/* ===================== Tableau – visuel mini carte ===================== */
-.card-visual-mini{
-  width: 50px; height: 32px; border-radius: 6px;
-  display:flex; align-items:center; justify-content:center;
-  position:relative; box-shadow: var(--fajma-shadow-light);
+.card-row:hover { 
+  background: var(--fajma-gray-50); 
+  transform: translateX(2px); 
+}
+
+/* Colonne sélection (compat MDC) */
+.cards-table th.mat-mdc-header-cell.select-col,
+.cards-table td.mat-mdc-cell.select-col {
+  width: 56px; 
+  min-width: 56px; 
+  max-width: 56px;
+  text-align: center; 
+  padding: 0 10px !important;
+}
+
+.cards-table .select-col .mat-mdc-checkbox { 
+  margin: 0; 
+}
+
+.cards-table .mdc-checkbox__background { 
+  width: 18px; 
+  height: 18px; 
+}
+
+/* ==========================================================================
+   VISUEL MINI CARTE (dans le tableau)
+   ========================================================================== */
+.card-visual-mini {
+  width: 50px; 
+  height: 32px; 
+  border-radius: 6px;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  position: relative; 
+  box-shadow: var(--fajma-shadow-light);
   transition: all .2s ease;
 }
-.card-visual-mini:hover{ transform: scale(1.05); }
-.card-visual-mini.physical-card{
-  background: linear-gradient(135deg,#1976d2 0%,#1565c0 100%); color:#fff;
-}
-.card-visual-mini.virtual-card{
-  background: linear-gradient(135deg,#7b1fa2 0%,#6a1b9a 100%); color:#fff;
-  border: 2px dashed rgba(255,255,255,.3);
-}
-.card-visual-mini.blocked{ filter: grayscale(100%); opacity: .6; }
-.card-type-icon{ font-size: 16px; }
-.card-chip{
-  position:absolute; top:4px; left:4px; width:12px; height:8px;
-  background: linear-gradient(45deg,#ffd700,#ffed4e);
-  border-radius:2px; box-shadow:0 1px 2px rgba(0,0,0,.2);
+
+.card-visual-mini:hover { 
+  transform: scale(1.05); 
 }
 
-/* ===================== Tableau – colonnes ===================== */
-.card-number-cell{ display:flex; flex-direction:column; gap: var(--fajma-spacing-xs); }
-.card-number{
-  font-family:'Monaco','Menlo','Ubuntu Mono',monospace;
-  font-weight:600; color:var(--fajma-gray-800); font-size:.95rem;
-}
-.card-type-label{
-  color:var(--fajma-gray-600); font-size:.75rem; text-transform:uppercase; letter-spacing:.5px;
+/* Types de cartes - COULEURS SPÉCIFIQUES */
+.card-visual-mini.physical-card {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); 
+  color: #fff;
 }
 
-.holder-cell{ display:flex; align-items:center; gap: var(--fajma-spacing-sm); }
-.holder-avatar{
-  width:32px; height:32px; border-radius:50%;
-  background:linear-gradient(135deg,var(--fajma-primary) 0%,var(--fajma-primary-dark) 100%);
-  display:flex; align-items:center; justify-content:center; color:#fff;
-  font-weight:600; font-size:.8rem; flex-shrink:0;
-}
-.holder-info{ display:flex; flex-direction:column; gap:2px; }
-.holder-name{ font-weight:600; color:var(--fajma-gray-800); font-size:.9rem; }
-.holder-email{ color:var(--fajma-gray-600); font-size:.75rem; }
-
-/* Chips type & statut */
-.type-chip,.status-chip{
-  display:inline-flex; align-items:center; gap: var(--fajma-spacing-xs);
-  padding:6px 12px; border-radius: var(--fajma-radius-md);
-  font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.5px;
-}
-.chip-icon{ font-size:14px!important; width:14px!important; height:14px!important; }
-
-.type-physical{ background:rgba(25,118,210,.1); color:#1976d2; border:1px solid rgba(25,118,210,.3); }
-.type-virtual{  background:rgba(123,31,162,.1); color:#7b1fa2; border:1px solid rgba(123,31,162,.3); }
-
-.status-activated{   background:rgba(76,175,80,.1);  color:#4CAF50; border:1px solid rgba(76,175,80,.3); }
-.status-deactivated{ background:rgba(158,158,158,.1); color:var(--fajma-gray-600); border:1px solid rgba(158,158,158,.3); }
-.status-blocked{     background:rgba(244,67,54,.1);  color:#f44336; border:1px solid rgba(244,67,54,.3); }
-.status-chip.expired{  background:rgba(255,87,34,.1); color:#ff5722; border:1px solid rgba(255,87,34,.3); }
-.status-chip.expiring{ background:rgba(255,152,0,.1); color:#ff9800; border:1px solid rgba(255,152,0,.3); }
-
-.balance-amount{
-  font-family:'Monaco','Menlo','Ubuntu Mono',monospace;
-  font-weight:600; color:var(--fajma-primary); font-size:.95rem;
+.card-visual-mini.virtual-card {
+  background: linear-gradient(135deg, #7b1fa2 0%, #6a1b9a 100%); 
+  color: #fff;
+  border: 2px dashed rgba(255, 255, 255, .3);
 }
 
-/* Expiration */
-.expiry-cell{ display:flex; align-items:center; gap: var(--fajma-spacing-xs); font-size:.85rem; font-weight:500; }
-.expiry-icon{ font-size:16px!important; width:16px!important; height:16px!important; }
-.expiry-cell.valid{ color:var(--fajma-gray-700); }
-.expiry-cell.expiring-soon{ color:#ff9800; }
-.expiry-cell.expired{ color:#f44336; }
-
-/* Actions du tableau */
-.action-menu-btn{ color:var(--fajma-gray-600); transition:all .2s ease; }
-.action-menu-btn:hover{ color:var(--fajma-primary); background:rgba(102,187,106,.1); }
-.fajma-menu{ border-radius:var(--fajma-radius-md)!important; box-shadow:var(--fajma-shadow-strong)!important; }
-.delete-action, .delete-action mat-icon{ color: var(--fajma-accent)!important; }
-
-/* Pagination */
-.fajma-paginator{
-  border-top:1px solid var(--fajma-gray-200);
-  background:var(--fajma-gray-50);
-  border-radius:0 0 var(--fajma-radius-lg) var(--fajma-radius-lg);
+.card-visual-mini.blocked { 
+  filter: grayscale(100%); 
+  opacity: .6; 
 }
 
-/* ===================== VUE CARTES ===================== */
-.cards-section{ margin-top: var(--fajma-spacing-lg); }
-.cards-grid{
-  display:grid; grid-template-columns: repeat(auto-fill,minmax(400px,1fr));
-  gap: var(--fajma-spacing-xl); padding: var(--fajma-spacing-md) 0;
+.card-type-icon { 
+  font-size: 16px; 
 }
-.card-container{ position:relative; animation: fadeInUp .4s ease-out both; }
+
+.card-chip {
+  position: absolute; 
+  top: 4px; 
+  left: 4px; 
+  width: 12px; 
+  height: 8px;
+  background: linear-gradient(45deg, #ffd700, #ffed4e);
+  border-radius: 2px; 
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+}
+
+/* ==========================================================================
+   COLONNES DU TABLEAU - SPÉCIFIQUES CARTES
+   ========================================================================== */
+.card-number-cell { 
+  display: flex; 
+  flex-direction: column; 
+  gap: var(--fajma-spacing-xs); 
+}
+
+.card-number {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-weight: 600; 
+  color: var(--fajma-gray-800); 
+  font-size: .95rem;
+}
+
+.card-type-label {
+  color: var(--fajma-gray-600); 
+  font-size: .75rem; 
+  text-transform: uppercase; 
+  letter-spacing: .5px;
+}
+
+.holder-cell { 
+  display: flex; 
+  align-items: center; 
+  gap: var(--fajma-spacing-sm); 
+}
+
+.holder-avatar {
+  width: 32px; 
+  height: 32px; 
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  color: #fff;
+  font-weight: 600; 
+  font-size: .8rem; 
+  flex-shrink: 0;
+}
+
+.holder-info { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 2px; 
+}
+
+.holder-name { 
+  font-weight: 600; 
+  color: var(--fajma-gray-800); 
+  font-size: .9rem; 
+}
+
+.holder-email { 
+  color: var(--fajma-gray-600); 
+  font-size: .75rem; 
+}
+
+/* ==========================================================================
+   CHIPS TYPE & STATUT - COULEURS SPÉCIFIQUES CARTES
+   ========================================================================== */
+.type-chip, .status-chip {
+  display: inline-flex; 
+  align-items: center; 
+  gap: var(--fajma-spacing-xs);
+  padding: 6px 12px; 
+  border-radius: var(--fajma-radius-md);
+  font-size: .75rem; 
+  font-weight: 600; 
+  text-transform: uppercase; 
+  letter-spacing: .5px;
+}
+
+.chip-icon { 
+  font-size: 14px !important; 
+  width: 14px !important; 
+  height: 14px !important; 
+}
+
+/* Types de cartes */
+.type-physical { 
+  background: rgba(25, 118, 210, .1); 
+  color: #1976d2; 
+  border: 1px solid rgba(25, 118, 210, .3); 
+}
+
+.type-virtual {  
+  background: rgba(123, 31, 162, .1); 
+  color: #7b1fa2; 
+  border: 1px solid rgba(123, 31, 162, .3); 
+}
+
+/* Statuts de cartes */
+.status-activated {   
+  background: rgba(76, 175, 80, .1);  
+  color: #4CAF50; 
+  border: 1px solid rgba(76, 175, 80, .3); 
+}
+
+.status-deactivated { 
+  background: rgba(158, 158, 158, .1); 
+  color: var(--fajma-gray-600); 
+  border: 1px solid rgba(158, 158, 158, .3); 
+}
+
+.status-blocked {     
+  background: rgba(244, 67, 54, .1);  
+  color: #f44336; 
+  border: 1px solid rgba(244, 67, 54, .3); 
+}
+
+.status-chip.expired {  
+  background: rgba(255, 87, 34, .1); 
+  color: #ff5722; 
+  border: 1px solid rgba(255, 87, 34, .3); 
+}
+
+.status-chip.expiring { 
+  background: rgba(255, 152, 0, .1); 
+  color: #ff9800; 
+  border: 1px solid rgba(255, 152, 0, .3); 
+}
+
+/* ==========================================================================
+   SOLDE & EXPIRATION
+   ========================================================================== */
+.balance-amount {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-weight: 600; 
+  color: var(--fajma-primary); 
+  font-size: .95rem;
+}
+
+.expiry-cell { 
+  display: flex; 
+  align-items: center; 
+  gap: var(--fajma-spacing-xs); 
+  font-size: .85rem; 
+  font-weight: 500; 
+}
+
+.expiry-icon { 
+  font-size: 16px !important; 
+  width: 16px !important; 
+  height: 16px !important; 
+}
+
+.expiry-cell.valid { 
+  color: var(--fajma-gray-700); 
+}
+
+.expiry-cell.expiring-soon { 
+  color: #ff9800; 
+}
+
+.expiry-cell.expired { 
+  color: #f44336; 
+}
+
+/* ==========================================================================
+   ACTIONS DU TABLEAU
+   ========================================================================== */
+.action-menu-btn { 
+  color: var(--fajma-gray-600); 
+  transition: all .2s ease; 
+}
+
+.action-menu-btn:hover { 
+  color: var(--fajma-primary); 
+  background: rgba(102, 187, 106, .1); 
+}
+
+.fajma-menu { 
+  border-radius: var(--fajma-radius-md) !important; 
+  box-shadow: var(--fajma-shadow-strong) !important; 
+}
+
+.delete-action, 
+.delete-action mat-icon { 
+  color: var(--fajma-accent) !important; 
+}
+
+/* ==========================================================================
+   PAGINATION
+   ========================================================================== */
+.fajma-paginator {
+  border-top: 1px solid var(--fajma-gray-200);
+  background: var(--fajma-gray-50);
+  border-radius: 0 0 var(--fajma-radius-lg) var(--fajma-radius-lg);
+}
+
+/* ==========================================================================
+   VUE CARTES - GRILLE
+   ========================================================================== */
+.cards-section { 
+  margin-top: var(--fajma-spacing-lg); 
+}
+
+.cards-grid {
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: var(--fajma-spacing-xl); 
+  padding: var(--fajma-spacing-md) 0;
+}
+
+.card-container { 
+  position: relative; 
+  animation: fadeInUp .4s ease-out both; 
+}
 
 /* Anti-chevauchement (checkbox / menu / QR) */
-.card-selection{
-  position:absolute; top:10px; left:10px;
-  z-index:5; background:rgba(255,255,255,.95);
-  border-radius:999px; padding:4px; box-shadow: var(--fajma-shadow-light);
+.card-selection {
+  position: absolute; 
+  top: 10px; 
+  left: 10px;
+  z-index: 5; 
+  background: rgba(255, 255, 255, .95);
+  border-radius: 999px; 
+  padding: 4px; 
+  box-shadow: var(--fajma-shadow-light);
 }
-.card-menu{
-  position:absolute; top:10px; right:10px;
-  z-index:6; /* au-dessus de la checkbox et du QR */
-}
-.card-qr{ position:relative; z-index:1; }
 
-/* Carte */
-.fajma-medical-card{
-  background:linear-gradient(135deg,var(--fajma-white) 0%,var(--fajma-gray-50) 100%);
-  border-radius: var(--fajma-radius-lg); box-shadow: var(--fajma-shadow-medium);
-  border:1px solid var(--fajma-gray-200); padding: var(--fajma-spacing-lg);
-  cursor:pointer; transition: all .3s ease; position:relative; overflow:hidden; min-height:320px;
+.card-menu {
+  position: absolute; 
+  top: 10px; 
+  right: 10px;
+  z-index: 6;
 }
-.fajma-medical-card::before{
-  content:''; position:absolute; top:0; left:0; right:0; height:4px;
-  background:linear-gradient(135deg,var(--fajma-primary) 0%,var(--fajma-primary-dark) 100%);
-  transform:scaleX(0); transition: transform .3s ease;
-}
-.fajma-medical-card:hover{ transform: translateY(-8px); box-shadow: var(--fajma-shadow-strong); }
-.fajma-medical-card:hover::before{ transform: scaleX(1); }
 
-.fajma-medical-card.virtual-card.activated{
-  background: linear-gradient(135deg, rgba(123,31,162,.02) 0%, var(--fajma-white) 100%);
+.card-qr { 
+  position: relative; 
+  z-index: 1; 
 }
-.fajma-medical-card.blocked{
+
+/* ==========================================================================
+   CARTE MÉDICALE FAJMA (Vue Cartes)
+   ========================================================================== */
+.fajma-medical-card {
+  background: linear-gradient(135deg, var(--fajma-white) 0%, var(--fajma-gray-50) 100%);
+  border-radius: var(--fajma-radius-lg); 
+  box-shadow: var(--fajma-shadow-medium);
+  border: 1px solid var(--fajma-gray-200); 
+  padding: var(--fajma-spacing-lg); 
+  cursor: pointer; 
+  transition: all .3s ease; 
+  position: relative; 
+  overflow: hidden; 
+  min-height: 320px;
+}
+
+.fajma-medical-card::before {
+  content: ''; 
+  position: absolute; 
+  top: 0; 
+  left: 0; 
+  right: 0; 
+  height: 4px;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  transform: scaleX(0); 
+  transition: transform .3s ease;
+}
+
+.fajma-medical-card:hover { 
+  transform: translateY(-8px); 
+  box-shadow: var(--fajma-shadow-strong); 
+}
+
+.fajma-medical-card:hover::before { 
+  transform: scaleX(1); 
+}
+
+/* États spécifiques des cartes */
+.fajma-medical-card.virtual-card.activated {
+  background: linear-gradient(135deg, rgba(123, 31, 162, .02) 0%, var(--fajma-white) 100%);
+}
+
+.fajma-medical-card.blocked {
   filter: grayscale(30%);
-  background: linear-gradient(135deg, rgba(244,67,54,.02) 0%, var(--fajma-white) 100%);
+  background: linear-gradient(135deg, rgba(244, 67, 54, .02) 0%, var(--fajma-white) 100%);
 }
-.fajma-medical-card.deactivated{ opacity:.8; }
 
-/* En-tête */
-.card-header{
-  display:flex; justify-content:space-between; align-items:flex-start; position: relative; padding-right: 96px;
-  margin-bottom: var(--fajma-spacing-lg); padding-bottom: var(--fajma-spacing-md);
-  border-bottom:2px solid var(--fajma-gray-200);
+.fajma-medical-card.deactivated { 
+  opacity: .8; 
 }
-.card-holder-info{ display:flex; align-items:center; gap: var(--fajma-spacing-md); flex:1; }
 
-.holder-avatar-large{
-  width:64px; height:64px; border-radius:50%;
-  background:linear-gradient(135deg,var(--fajma-primary) 0%,var(--fajma-primary-dark) 100%);
-  display:flex; align-items:center; justify-content:center; color:#fff;
-  box-shadow: var(--fajma-shadow-medium); flex-shrink:0; position:relative; overflow:hidden;
+/* ==========================================================================
+   EN-TÊTE DE LA CARTE
+   ========================================================================== */
+.card-header {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: flex-start; 
+  position: relative; 
+  padding-right: 46px;
+  padding-left: 28px; 
+  margin-bottom: var(--fajma-spacing-lg); 
+  padding-bottom: var(--fajma-spacing-md);
+  border-bottom: 2px solid var(--fajma-gray-200);
 }
-.avatar-image{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
-.avatar-initials-large{ font-size:1.5rem; font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,.2); }
 
-.holder-details{ flex:1; }
-.holder-name-large{
-  margin:0 0 var(--fajma-spacing-xs) 0; font-size:1.3rem; font-weight:600;
-  color:var(--fajma-gray-800); text-shadow:0 1px 2px rgba(0,0,0,.05);
+.card-holder-info { 
+  display: flex; 
+  align-items: center; 
+  gap: var(--fajma-spacing-md); 
+  flex: 1; 
 }
-.card-id{ margin:0; font-family:'Monaco','Menlo','Ubuntu Mono',monospace; font-size:.9rem; color:var(--fajma-gray-600); font-weight:500; }
 
-.card-qr{
-  display:flex; align-items:center; justify-content:center;
-  width:80px; height:80px; background:var(--fajma-white);
-  border-radius: var(--fajma-radius-md); box-shadow: var(--fajma-shadow-light);
-  border:2px solid var(--fajma-gray-200); flex-shrink:0;
+.holder-avatar-large {
+  width: 64px; 
+  height: 64px; 
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%);
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  color: #fff;
+  box-shadow: var(--fajma-shadow-medium); 
+  flex-shrink: 0; 
+  position: relative; 
+  overflow: hidden;
 }
-.qr-code{ width:70px; height:70px; border-radius:4px; }
 
-/* Infos */
-.card-info-grid{
-  display:grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
-  gap: var(--fajma-spacing-md); margin-bottom: var(--fajma-spacing-lg);
+.avatar-image { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+  border-radius: 50%; 
 }
-.info-item{ display:flex; flex-direction:column; gap: var(--fajma-spacing-xs); }
-.info-item label{
-  font-size:.75rem; font-weight:600; color:var(--fajma-gray-600);
-  text-transform:uppercase; letter-spacing:.5px;
-}
-.info-value{ display:flex; align-items:center; gap: var(--fajma-spacing-xs); font-size:.9rem; font-weight:500; color:var(--fajma-gray-800); }
-.info-icon{ font-size:16px!important; width:16px!important; height:16px!important; color:var(--fajma-primary); }
-.info-value.balance-highlight{ font-family:'Monaco','Menlo','Ubuntu Mono',monospace; font-size:1.1rem; font-weight:700; color:var(--fajma-primary); }
-.info-value.status-activated{ color:#4CAF50; }
-.info-value.status-blocked{ color:#f44336; }
-.info-value.status-deactivated{ color:var(--fajma-gray-600); }
-.info-value.valid{ color:var(--fajma-gray-700); }
-.info-value.expiring-soon{ color:#ff9800; font-weight:600; }
-.info-value.expired{ color:#f44336; font-weight:600; }
 
-/* Actions */
-.card-actions-bar{
-  display:grid; grid-template-columns: repeat(auto-fit,minmax(80px,1fr));
-  gap: var(--fajma-spacing-sm); margin-bottom: var(--fajma-spacing-md);
+.avatar-initials-large { 
+  font-size: 1.5rem; 
+  font-weight: 700; 
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .2); 
+}
+
+.holder-details { 
+  flex: 1; 
+}
+
+.holder-name-large {
+  margin: 0 0 var(--fajma-spacing-xs) 0; 
+  font-size: 1.3rem; 
+  font-weight: 600;
+  color: var(--fajma-gray-800); 
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+
+.card-id { 
+  margin: 0; 
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace; 
+  font-size: .9rem; 
+  color: var(--fajma-gray-600); 
+  font-weight: 500; 
+}
+
+/* QR Code spécifique */
+.card-qr {
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  width: 80px; 
+  height: 80px; 
+  background: var(--fajma-white);
+  border-radius: var(--fajma-radius-md); 
+  box-shadow: var(--fajma-shadow-light);
+  border: 2px solid var(--fajma-gray-200); 
+  flex-shrink: 0;
+}
+
+.qr-code { 
+  width: 70px; 
+  height: 70px; 
+  border-radius: 4px; 
+}
+
+/* ==========================================================================
+   INFOS DE LA CARTE
+   ========================================================================== */
+.card-info-grid {
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--fajma-spacing-md); 
+  margin-bottom: var(--fajma-spacing-lg);
+}
+
+.info-item { 
+  display: flex; 
+  flex-direction: column; 
+  gap: var(--fajma-spacing-xs); 
+}
+
+.info-item label {
+  font-size: .75rem; 
+  font-weight: 600; 
+  color: var(--fajma-gray-600);
+  text-transform: uppercase; 
+  letter-spacing: .5px;
+}
+
+.info-value { 
+  display: flex; 
+  align-items: center; 
+  gap: var(--fajma-spacing-xs); 
+  font-size: .9rem; 
+  font-weight: 500; 
+  color: var(--fajma-gray-800); 
+}
+
+.info-icon { 
+  font-size: 16px !important; 
+  width: 16px !important; 
+  height: 16px !important; 
+  color: var(--fajma-primary); 
+}
+
+.info-value.balance-highlight { 
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace; 
+  font-size: 1.1rem; 
+  font-weight: 700; 
+  color: var(--fajma-primary); 
+}
+
+/* Statuts dans info-value */
+.info-value.status-activated { 
+  color: #4CAF50; 
+}
+
+.info-value.status-blocked { 
+  color: #f44336; 
+}
+
+.info-value.status-deactivated { 
+  color: var(--fajma-gray-600); 
+}
+
+.info-value.valid { 
+  color: var(--fajma-gray-700); 
+}
+
+.info-value.expiring-soon { 
+  color: #ff9800; 
+  font-weight: 600; 
+}
+
+.info-value.expired { 
+  color: #f44336; 
+  font-weight: 600; 
+}
+
+/* ==========================================================================
+   BARRE D'ACTIONS DES CARTES
+   ========================================================================== */
+.card-actions-bar {
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: var(--fajma-spacing-sm); 
+  margin-bottom: var(--fajma-spacing-md);
   padding: var(--fajma-spacing-md);
-  background:linear-gradient(135deg,var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
-  border-radius: var(--fajma-radius-md); border:1px solid var(--fajma-gray-200);
-}
-.card-actions-bar.actions-blocked{ background:linear-gradient(135deg,rgba(244,67,54,.05) 0%, var(--fajma-white) 100%); border-color: rgba(244,67,54,.2); }
-
-.action-btn{
-  display:flex; flex-direction:column; align-items:center; gap: var(--fajma-spacing-xs);
-  padding: var(--fajma-spacing-sm); border-radius: var(--fajma-radius-sm);
-  font-size:.75rem; font-weight:500; text-transform:none; transition:all .2s ease; min-height:48px;
-}
-.action-btn mat-icon{ font-size:18px!important; width:18px!important; height:18px!important; }
-.action-btn:hover{ transform: translateY(-2px); box-shadow: var(--fajma-shadow-medium); }
-
-.pay-btn{       background:linear-gradient(135deg,var(--fajma-primary) 0%,var(--fajma-primary-dark) 100%); color:#fff; }
-.balance-btn{   background:linear-gradient(135deg,#2196f3 0%,#1976d2 100%); color:#fff; }
-.history-btn{   background:linear-gradient(135deg,#ff9800 0%,#f57c00 100%); color:#fff; }
-.settings-btn{  background:linear-gradient(135deg,var(--fajma-gray-600) 0%,var(--fajma-gray-700) 100%); color:#fff; }
-.emergency-btn{ background:linear-gradient(135deg,#f44336 0%,#d32f2f 100%); color:#fff; }
-
-/* Badges */
-.card-badges{ display:flex; gap: var(--fajma-spacing-xs); margin-bottom: var(--fajma-spacing-sm); flex-wrap:wrap; }
-.status-badge,.type-badge,.expiry-badge{
-  display:flex; align-items:center; gap: var(--fajma-spacing-xs);
-  padding:4px 8px; border-radius: var(--fajma-radius-sm);
-  font-size:.7rem; font-weight:600; text-transform:uppercase; letter-spacing:.3px;
-}
-.badge-icon{ font-size:12px!important; width:12px!important; height:12px!important; }
-.badge-activated{   background:rgba(76,175,80,.1);  color:#4CAF50; border:1px solid rgba(76,175,80,.3); }
-.badge-blocked{     background:rgba(244,67,54,.1);  color:#f44336; border:1px solid rgba(244,67,54,.3); }
-.badge-deactivated{ background:rgba(158,158,158,.1); color:var(--fajma-gray-600); border:1px solid rgba(158,158,158,.3); }
-.badge-physical{    background:rgba(25,118,210,.1); color:#1976d2; border:1px solid rgba(25,118,210,.3); }
-.badge-virtual{     background:rgba(123,31,162,.1); color:#7b1fa2; border:1px solid rgba(123,31,162,.3); }
-.badge-expired{     background:rgba(244,67,54,.1); color:#f44336; border:1px solid rgba(244,67,54,.3); }
-.badge-expiring-soon{ background:rgba(255,152,0,.1); color:#ff9800; border:1px solid rgba(255,152,0,.3); }
-
-/* Menu des cartes */
-.menu-trigger{
-  background:rgba(255,255,255,.9); color:var(--fajma-gray-600);
-  box-shadow: var(--fajma-shadow-light); transition: all .2s ease;
-}
-.menu-trigger:hover{ background:#fff; color:var(--fajma-primary); transform: scale(1.1); }
-
-/* ===================== États chargement / vide ===================== */
-.loading-section,.empty-section{ margin: var(--fajma-spacing-xl) 0; }
-.loading-card,.empty-card{ text-align:center; background:linear-gradient(135deg,var(--fajma-white) 0%,var(--fajma-gray-50) 100%); }
-.loading-content,.empty-content{
-  display:flex; flex-direction:column; align-items:center; gap: var(--fajma-spacing-md); padding: var(--fajma-spacing-xl);
-}
-.loading-icon,.empty-icon{
-  font-size:4rem!important; width:4rem!important; height:4rem!important; color:var(--fajma-gray-400); margin-bottom: var(--fajma-spacing-md);
-}
-.loading-icon{ animation: spin 2s linear infinite; }
-.empty-icon{ animation: pulse 2s infinite; }
-.loading-content h3,.empty-content h3{ color:var(--fajma-gray-700); margin:0; font-size:1.3rem; font-weight:600; }
-.loading-content p,.empty-content p{ color:var(--fajma-gray-600); margin:0; line-height:1.5; max-width:400px; }
-.add-card-empty{ margin-top: var(--fajma-spacing-md); }
-
-/* ===================== Animations ===================== */
-@keyframes fadeInUp{ from{opacity:0; transform: translateY(20px);} to{opacity:1; transform:translateY(0);} }
-@keyframes spin{ 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
-@keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.5} }
-
-/* ===================== Responsive ===================== */
-@media (max-width:1024px){
-  .cards-grid{ grid-template-columns: repeat(auto-fill,minmax(350px,1fr)); gap: var(--fajma-spacing-lg); }
-  .card-info-grid{ grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); }
-}
-@media (max-width:768px){
-  .cards-grid{ grid-template-columns: 1fr; gap: var(--fajma-spacing-md); }
-  .table-container{ font-size:.8rem; }
-  .fajma-medical-card{ margin:0 var(--fajma-spacing-xs); padding: var(--fajma-spacing-md); }
-  .cards-table .mat-mdc-header-cell{ font-size:.8rem; padding: var(--fajma-spacing-sm); }
-  .card-header{ flex-direction:column; gap: var(--fajma-spacing-md); text-align:center; }
-  .card-holder-info{ flex-direction:column; text-align:center; }
-  .card-info-grid{ grid-template-columns:1fr; gap: var(--fajma-spacing-sm); }
-  .card-actions-bar{ grid-template-columns: repeat(2,1fr); }
-}
-@media (max-width:480px){
-  .card-list-container{ margin-top: var(--fajma-spacing-md); }
-  .cards-grid{ gap: var(--fajma-spacing-sm); }
-  .fajma-medical-card{ min-height:auto; padding: var(--fajma-spacing-sm); }
-  .holder-avatar-large{ width:48px; height:48px; }
-  .avatar-initials-large{ font-size:1.2rem; }
-  .holder-name-large{ font-size:1.1rem; }
-  .card-qr{ width:60px; height:60px; }
-  .qr-code{ width:50px; height:50px; }
-  .card-actions-bar{ grid-template-columns:1fr; gap: var(--fajma-spacing-xs); }
-  .action-btn{ flex-direction:row; justify-content:center; min-height:40px; padding: var(--fajma-spacing-xs) var(--fajma-spacing-sm); }
-  .card-selection{ top:8px; left:8px; }
-  .card-menu{ top:8px; right:8px; }
+  background: linear-gradient(135deg, var(--fajma-gray-50) 0%, var(--fajma-white) 100%);
+  border-radius: var(--fajma-radius-md); 
+  border: 1px solid var(--fajma-gray-200);
 }
 
-/* ===================== Accessibilité & états ===================== */
-.fajma-medical-card:focus-visible,
-.action-btn:focus-visible{ outline:2px solid var(--fajma-primary); outline-offset:2px; }
-.mat-mdc-raised-button:focus-visible{ box-shadow: var(--fajma-shadow-medium), 0 0 0 2px var(--fajma-primary); }
-
-.action-btn:disabled{ opacity:.6; pointer-events:none; filter:grayscale(50%); }
-.fajma-medical-card.loading{ position:relative; pointer-events:none; }
-.fajma-medical-card.loading::after{
-  content:''; position:absolute; inset:0; background:rgba(255,255,255,.8);
-  display:flex; align-items:center; justify-content:center; border-radius: var(--fajma-radius-lg);
+.card-actions-bar.actions-blocked { 
+  background: linear-gradient(135deg, rgba(244, 67, 54, .05) 0%, var(--fajma-white) 100%); 
+  border-color: rgba(244, 67, 54, .2); 
 }
 
-/* Sélection visuelle des cartes */
-.card-container.selected .fajma-medical-card{
-  border:2px solid var(--fajma-primary);
-  box-shadow:0 0 0 4px rgba(102,187,106,.1), var(--fajma-shadow-strong);
+.action-btn {
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  gap: var(--fajma-spacing-xs);
+  padding: var(--fajma-spacing-sm); 
+  border-radius: var(--fajma-radius-sm);
+  font-size: .75rem; 
+  font-weight: 500; 
+  text-transform: none; 
+  transition: all .2s ease; 
+  min-height: 48px;
+}
+
+.action-btn mat-icon { 
+  font-size: 18px !important; 
+  width: 18px !important; 
+  height: 18px !important; 
+}
+
+.action-btn:hover { 
+  transform: translateY(-2px); 
+  box-shadow: var(--fajma-shadow-medium); 
+}
+
+/* Boutons d'actions spécifiques */
+.details-btn {
+  background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%); 
+  color: #fff;
+}
+
+.success-btn {
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%); 
+  color: #fff;
+}
+
+.block-btn {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); 
+  color: #fff;
+}
+
+.archive-btn {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); 
+  color: #fff;
+}
+
+.delete-btn {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); 
+  color: #fff;
+}
+
+/* ==========================================================================
+   BADGES DES CARTES
+   ========================================================================== */
+.card-badges { 
+  display: flex; 
+  gap: var(--fajma-spacing-xs); 
+  margin-bottom: var(--fajma-spacing-sm); 
+  flex-wrap: wrap; 
+}
+
+.status-badge, .type-badge, .expiry-badge {
+  display: flex; 
+  align-items: center; 
+  gap: var(--fajma-spacing-xs);
+  padding: 4px 8px; 
+  border-radius: var(--fajma-radius-sm);
+  font-size: .7rem; 
+  font-weight: 600; 
+  text-transform: uppercase; 
+  letter-spacing: .3px;
+}
+
+.badge-icon { 
+  font-size: 12px !important; 
+  width: 12px !important; 
+  height: 12px !important; 
+}
+
+.badge-activated {   
+  background: rgba(76, 175, 80, .1);  
+  color: #4CAF50; 
+  border: 1px solid rgba(76, 175, 80, .3); 
+}
+
+.badge-blocked {     
+  background: rgba(244, 67, 54, .1);  
+  color: #f44336; 
+  border: 1px solid rgba(244, 67, 54, .3); 
+}
+
+.badge-deactivated { 
+  background: rgba(158, 158, 158, .1); 
+  color: var(--fajma-gray-600); 
+  border: 1px solid rgba(158, 158, 158, .3); 
+}
+
+.badge-physical {    
+  background: rgba(25, 118, 210, .1); 
+  color: #1976d2; 
+  border: 1px solid rgba(25, 118, 210, .3); 
+}
+
+.badge-virtual {     
+  background: rgba(123, 31, 162, .1); 
+  color: #7b1fa2; 
+  border: 1px solid rgba(123, 31, 162, .3); 
+}
+
+.badge-expired {     
+  background: rgba(244, 67, 54, .1); 
+  color: #f44336; 
+  border: 1px solid rgba(244, 67, 54, .3); 
+}
+
+.badge-expiring-soon { 
+  background: rgba(255, 152, 0, .1); 
+  color: #ff9800; 
+  border: 1px solid rgba(255, 152, 0, .3); 
+}
+
+/* ==========================================================================
+   MENU DES CARTES
+   ========================================================================== */
+.menu-trigger {
+  background: rgba(255, 255, 255, .9); 
+  color: var(--fajma-gray-600);
+  box-shadow: var(--fajma-shadow-light); 
+  transition: all .2s ease;
+}
+
+.menu-trigger:hover { 
+  background: #fff; 
+  color: var(--fajma-primary); 
+  transform: scale(1.1); 
+}
+
+/* ==========================================================================
+   SÉLECTION VISUELLE DES CARTES
+   ========================================================================== */
+.card-container.selected .fajma-medical-card {
+  border: 2px solid var(--fajma-primary);
+  box-shadow: 0 0 0 4px rgba(102, 187, 106, .1), var(--fajma-shadow-strong);
   transform: translateY(-4px);
 }
-.card-container.selected .card-selection .mat-mdc-checkbox{
+
+.card-container.selected .card-selection .mat-mdc-checkbox {
   --mdc-checkbox-selected-icon-color: var(--fajma-primary);
 }
 
-/* ===================== Material & divers ===================== */
-.mat-mdc-table{ background: var(--fajma-white)!important; }
-.mat-mdc-header-row{ background: var(--fajma-gray-50)!important; }
-.mat-mdc-row{ transition: all .2s ease!important; }
-.mat-mdc-row:hover{ background: var(--fajma-gray-50)!important; }
+/* ==========================================================================
+   RESPONSIVE SPÉCIFIQUE AUX CARTES
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .cards-grid { 
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+    gap: var(--fajma-spacing-lg); 
+  }
 
-.mat-mdc-paginator{ background: var(--fajma-gray-50)!important; color: var(--fajma-gray-700)!important; }
-.mat-mdc-icon-button{ color: var(--fajma-gray-600)!important; }
-.mat-mdc-icon-button:hover{ background-color: rgba(102,187,106,.1)!important; color: var(--fajma-primary)!important; }
-
-.mat-mdc-tooltip{
-  background: var(--fajma-gray-800)!important; color:#fff!important;
-  font-size:.8rem!important; border-radius: var(--fajma-radius-sm)!important; padding:6px 8px!important;
-}
-.mat-mdc-menu-panel{
-  background:#fff!important; border-radius: var(--fajma-radius-md)!important;
-  box-shadow: var(--fajma-shadow-strong)!important;
-}
-.mat-mdc-menu-item{ color:var(--fajma-gray-800)!important; padding:12px 16px!important; transition: all .2s ease!important; }
-.mat-mdc-menu-item:hover{ background: var(--fajma-gray-50)!important; }
-.mat-mdc-menu-item.delete-action:hover{ background: rgba(244,67,54,.1)!important; }
-
-.table-container::-webkit-scrollbar{ width:8px; height:8px; }
-.table-container::-webkit-scrollbar-track{ background: var(--fajma-gray-100); border-radius: var(--fajma-radius-sm); }
-.table-container::-webkit-scrollbar-thumb{ background: var(--fajma-gray-400); border-radius: var(--fajma-radius-sm); transition: background .2s ease; }
-.table-container::-webkit-scrollbar-thumb:hover{ background: var(--fajma-gray-500); }
-
-/* ===================== Preferences ===================== */
-@media (prefers-reduced-motion: reduce){
-  *{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
-}
-@media (prefers-color-scheme: dark){ .card-list-container{ color-scheme: light; } } /* on force clair */
-
-/* ===================== Impression ===================== */
-@media print{
-  .card-selection,.card-menu,.card-actions-bar,.action-menu-btn{ display:none!important; }
-  .fajma-medical-card{ break-inside: avoid; box-shadow:none!important; border:1px solid var(--fajma-gray-300)!important; background:#fff!important; color:#000!important; }
-  .cards-grid{ grid-template-columns: repeat(2,1fr)!important; gap:20px!important; }
-  .card-badges{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card-info-grid { 
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+  }
 }
 
-/* ===================== Variables (fallback) ===================== */
-:root{
-  --fajma-primary:#66bb6a; --fajma-primary-dark:#43a047; --fajma-primary-light:#81c784;
-  --fajma-accent:#ff5722; --fajma-white:#fff; --fajma-black:#000;
-  --fajma-gray-50:#fafafa; --fajma-gray-100:#f5f5f5; --fajma-gray-200:#eeeeee;
-  --fajma-gray-300:#e0e0e0; --fajma-gray-400:#bdbdbd; --fajma-gray-500:#9e9e9e;
-  --fajma-gray-600:#757575; --fajma-gray-700:#616161; --fajma-gray-800:#424242; --fajma-gray-900:#212121;
-  --fajma-spacing-xs:4px; --fajma-spacing-sm:8px; --fajma-spacing-md:16px; --fajma-spacing-lg:24px; --fajma-spacing-xl:32px; --fajma-spacing-xxl:48px;
-  --fajma-radius-sm:4px; --fajma-radius-md:8px; --fajma-radius-lg:12px; --fajma-radius-xl:16px;
-  --fajma-shadow-light:0 1px 3px rgba(0,0,0,.1);
-  --fajma-shadow-medium:0 4px 6px rgba(0,0,0,.1);
-  --fajma-shadow-strong:0 10px 25px rgba(0,0,0,.15);
-  --fajma-shadow-protective:0 20px 40px rgba(0,0,0,.1);
+@media (max-width: 768px) {
+  .cards-grid { 
+    grid-template-columns: 1fr; 
+    gap: var(--fajma-spacing-md); 
+  }
+
+  .table-container { 
+    font-size: .8rem; 
+  }
+
+  .fajma-medical-card { 
+    margin: 0 var(--fajma-spacing-xs); 
+    padding: var(--fajma-spacing-md); 
+  }
+
+  .cards-table .mat-mdc-header-cell { 
+    font-size: .8rem; 
+    padding: var(--fajma-spacing-sm); 
+  }
+
+  .card-header { 
+    flex-direction: column; 
+    gap: var(--fajma-spacing-md); 
+    text-align: center; 
+    padding-right: 0;
+    padding-left: 24px;
+  }
+
+  .card-holder-info { 
+    flex-direction: column; 
+    text-align: center; 
+  }
+
+  .card-info-grid { 
+    grid-template-columns: 1fr; 
+    gap: var(--fajma-spacing-sm); 
+  }
+
+  .card-actions-bar { 
+    grid-template-columns: repeat(2, 1fr); 
+  }
+
+   .card-selection {
+    top: 6px;
+    left: 6px;
+  } 
+
+}
+
+@media (max-width: 480px) {
+  .card-list-container { 
+    margin-top: var(--fajma-spacing-md); 
+  }
+
+  .cards-grid { 
+    gap: var(--fajma-spacing-sm); 
+  }
+
+  .fajma-medical-card { 
+    min-height: auto; 
+    padding: var(--fajma-spacing-sm); 
+  }
+
+  .holder-avatar-large { 
+    width: 48px; 
+    height: 48px; 
+  }
+
+  .avatar-initials-large { 
+    font-size: 1.2rem; 
+  }
+
+  .holder-name-large { 
+    font-size: 1.1rem; 
+  }
+
+  .card-qr { 
+    width: 60px; 
+    height: 60px; 
+  }
+
+  .qr-code { 
+    width: 50px; 
+    height: 50px; 
+  }
+
+  .card-actions-bar { 
+    grid-template-columns: 1fr; 
+    gap: var(--fajma-spacing-xs); 
+  }
+
+  .action-btn { 
+    flex-direction: row; 
+    justify-content: center; 
+    min-height: 40px; 
+    padding: var(--fajma-spacing-xs) var(--fajma-spacing-sm); 
+  }
+
+  .card-selection { 
+    top: 4px; 
+    left: 4px; 
+  }
+
+  .card-menu { 
+    top: 8px; 
+    right: 8px; 
+    transform: scale(0.85);
+  }
+  .card-header {
+    flex-direction: column; 
+    gap: var(--fajma-spacing-md); 
+    text-align: center; 
+    padding-right: 0;
+    padding-left: 16px; 
+  }
+}
+
+/* ==========================================================================
+   ACCESSIBILITÉ & ÉTATS
+   ========================================================================== */
+.fajma-medical-card:focus-visible,
+.action-btn:focus-visible { 
+  outline: 2px solid var(--fajma-primary); 
+  outline-offset: 2px; 
+}
+
+.action-btn:disabled { 
+  opacity: .6; 
+  pointer-events: none; 
+  filter: grayscale(50%); 
+}
+
+.fajma-medical-card.loading { 
+  position: relative; 
+  pointer-events: none; 
+}
+
+.fajma-medical-card.loading::after {
+  content: ''; 
+  position: absolute; 
+  inset: 0; 
+  background: rgba(255, 255, 255, .8);
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  border-radius: var(--fajma-radius-lg);
+}
+
+/* ==========================================================================
+   SCROLLBAR CUSTOMIZATION
+   ========================================================================== */
+.table-container::-webkit-scrollbar { 
+  width: 8px; 
+  height: 8px; 
+}
+
+.table-container::-webkit-scrollbar-track { 
+  background: var(--fajma-gray-100); 
+  border-radius: var(--fajma-radius-sm); 
+}
+
+.table-container::-webkit-scrollbar-thumb { 
+  background: var(--fajma-gray-400); 
+  border-radius: var(--fajma-radius-sm); 
+  transition: background .2s ease; 
+}
+
+.table-container::-webkit-scrollbar-thumb:hover { 
+  background: var(--fajma-gray-500); 
+}
+
+/* ==========================================================================
+   PRINT STYLES SPÉCIFIQUES CARTES
+   ========================================================================== */
+@media print {
+  .card-selection,
+  .card-menu,
+  .card-actions-bar,
+  .action-menu-btn { 
+    display: none !important; 
+  }
+
+  .fajma-medical-card { 
+    break-inside: avoid; 
+    box-shadow: none !important; 
+    border: 1px solid var(--fajma-gray-300) !important; 
+    background: #fff !important; 
+    color: #000 !important; 
+  }
+
+  .cards-grid { 
+    grid-template-columns: repeat(2, 1fr) !important; 
+    gap: 20px !important; 
+  }
+
+  .card-badges { 
+    -webkit-print-color-adjust: exact; 
+    print-color-adjust: exact; 
+  }
+}
+/* ==========================================================================
+   AFFICHAGE SOLDE - MASQUÉ/VISIBLE - NOUVEAU
+   ========================================================================== */
+
+/* Solde masqué - Style sécurisé */
+.balance-masked {
+  position: relative;
+  user-select: none;
+  cursor: pointer !important;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
+  padding: var(--fajma-spacing-sm) var(--fajma-spacing-md);
+  background: rgba(158, 158, 158, 0.1);
+  border-radius: var(--fajma-radius-sm);
+  border: 1px dashed var(--fajma-gray-400);
+}
+
+.balance-masked:hover {
+  background: rgba(102, 187, 106, 0.1);
+  border-color: var(--fajma-primary);
+  transform: scale(1.05);
+}
+
+.balance-masked .balance-toggle-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--fajma-gray-600);
+  animation: pulse 2s infinite;
+}
+
+/* Solde visible - Style temporaire */
+.balance-visible {
+  position: relative;
+  cursor: pointer !important;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fajma-spacing-xs);
+  padding: var(--fajma-spacing-sm) var(--fajma-spacing-md);
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: var(--fajma-radius-sm);
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.balance-visible:hover {
+  background: rgba(76, 175, 80, 0.15);
+  transform: scale(1.05);
+}
+
+.balance-visible .balance-toggle-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--fajma-primary);
+}
+
+/* Animation pour le solde visible */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Bouton Solde dans la barre d'actions */
+.action-btn.balance-btn {
+  background: linear-gradient(135deg, var(--fajma-primary) 0%, var(--fajma-primary-dark) 100%) !important;
+  color: var(--fajma-white) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.action-btn.balance-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.action-btn.balance-btn:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Bouton Solde quand visible (state actif) */
+.action-btn.balance-btn.balance-visible {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  animation: pulse-button 2s infinite;
+}
+
+@keyframes pulse-button {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 152, 0, 0);
+  }
+}
+
+/* Bouton Désactiver */
+.action-btn.deactivate-btn {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%) !important;
+  color: var(--fajma-white) !important;
+}
+
+.action-btn.deactivate-btn:hover {
+  background: linear-gradient(135deg, #F57C00 0%, #E64A19 100%) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .balance-masked,
+  .balance-visible {
+    font-size: 0.85rem;
+    padding: var(--fajma-spacing-xs) var(--fajma-spacing-sm);
+  }
+
+  .balance-toggle-icon {
+    font-size: 14px !important;
+    width: 14px !important;
+    height: 14px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .action-btn.balance-btn span {
+    display: none;
+  }
+}
+
+/* Print - Masquer les soldes */
+@media print {
+  .balance-visible {
+    display: none !important;
+  }
+  
+  .balance-masked::after {
+    content: '[Masqué]';
+  }
 }

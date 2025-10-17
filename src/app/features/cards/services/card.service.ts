@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
 import { map, catchError, tap, shareReplay, finalize } from 'rxjs/operators';
-import { Card, CardFilter, CardStats, CardUtils } from '../../../core/models/card';
+import { Card, CardFilter, CardStats, CardUtils, RechargeResponse, RechargeRequest, BlockCardRequest, Transaction } from '../../../core/models/card';
 import { environment } from '../../../../environments/environment';
 
 // ========== INTERFACES API ==========
@@ -13,6 +13,7 @@ export interface ApiResponse<T> {
   cards?: T;
   card?: Card;
   expired_cards?: Card[];
+  transactions?: Transaction[];
   message?: string;
   error?: string;
   success?: number;
@@ -44,16 +45,16 @@ export interface CardBalance {
   card_status?: string;
 }
 
-export interface BlockCardRequest {
-  block_type: 'administrative' | 'request' | 'lost' | 'stolen' | 'suspicious';
-  reason: string;
-  create_new?: boolean;
-}
+// export interface BlockCardRequest {
+//   block_type: 'administrative' | 'request' | 'lost' | 'stolen' | 'suspicious';
+//   reason: string;
+//   create_new?: boolean;
+// }
 
-export interface RechargeRequest {
-  amount: number;
-  payment_mean_id: number;
-}
+// export interface RechargeRequest {
+//   amount: number;
+//   payment_mean_id: number;
+// }
 
 export interface BulkActionRequest {
   card_ids: number[];
@@ -178,6 +179,18 @@ export class CardService {
       );
   }
 
+  /**
+   * ✅ MÉTHODE AJOUTÉE
+   * Récupère les transactions pour une carte spécifique.
+   */
+  getCardTransactions(cardId: number): Observable<Transaction[]> {
+    return this.http.get<ApiResponse<Transaction[]>>(`${this.apiUrl}/${cardId}/transactions`).pipe(
+      map(response => response.transactions || []),
+      catchError(this.handleError)
+    );
+  }
+
+
   getCardBalance(id: number): Observable<CardBalance> {
     return this.http.get<CardBalance>(`${this.apiUrl}/${id}/balance`)
       .pipe(catchError(this.handleError));
@@ -213,6 +226,7 @@ export class CardService {
       );
   }
 
+   
   // ========== GESTION DES STATUTS (ADMIN) ==========
 
   activate(id: number, reason?: string): Observable<Card> {
@@ -257,14 +271,13 @@ export class CardService {
 
   // ========== CYCLE DE VIE DES CARTES ==========
 
-  recharge(id: number, request: RechargeRequest): Observable<Card> {
-    return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/${id}/recharge`, request)
-      .pipe(
-        map(this.mapOne),
-        tap(() => this.invalidateCache()),
-        catchError(this.handleError)
-      );
-  }
+  recharge(id: number, request: RechargeRequest): Observable<RechargeResponse> {
+  return this.http.post<RechargeResponse>(`${this.apiUrl}/${id}/recharge`, request)
+    .pipe(
+      tap(() => this.invalidateCache()),
+      catchError(this.handleError)
+    );
+}
 
   renew(id: number): Observable<Card> {
     return this.http.post<ApiResponse<Card>>(`${this.apiUrl}/${id}/renew`, {})

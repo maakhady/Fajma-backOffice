@@ -1,0 +1,79 @@
+<div class="fajma-card payment-type-form-card">
+  <div class="form-header">
+    <h2 class="title"><mat-icon>settings</mat-icon><span>{{ title }}</span></h2>
+  </div>
+
+  <form [formGroup]="configForm" class="form-content" (ngSubmit)="submit()">
+    <ng-container *ngIf="data.gateway === 'wave'">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Clé API (API Key) **</mat-label>
+          <input matInput formControlName="api_key">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>URL de succès **</mat-label>
+          <input matInput formControlName="success_url" placeholder="https://...">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>URL d'erreur **</mat-label>
+          <input matInput formControlName="error_url" placeholder="https://...">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Secret du Webhook</mat-label>
+          <input matInput formControlName="webhook_secret">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>URL de base de l'API</mat-label>
+          <input matInput formControlName="base_url">
+        </mat-form-field>
+
+        <div class="full-width">
+          <mat-slide-toggle formControlName="enable_balance">Activer la consultation de solde</mat-slide-toggle>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="data.gateway === 'orange_money'">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Clé API **</mat-label>
+          <input matInput formControlName="api_key">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Clé Secrète API **</mat-label>
+          <input matInput formControlName="api_secret">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>ID Marchand **</mat-label>
+          <input matInput formControlName="merchant_id">
+        </mat-form-field>
+
+         <mat-form-field appearance="outline">
+          <mat-label>Nom Marchand **</mat-label>
+          <input matInput formControlName="merchant_name">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Environnement **</mat-label>
+          <mat-select formControlName="environment">
+            <mat-option value="sandbox">Sandbox (Test)</mat-option>
+            <mat-option value="production">Production (Live)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </ng-container>
+
+    <div class="form-actions-bottom">
+      <button mat-stroked-button type="button" (click)="cancel()">Annuler</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="isSubmitting">
+        <mat-icon>save</mat-icon> <span>Enregistrer la Configuration</span>
+      </button>
+    </div>
+  </form>
+</div>

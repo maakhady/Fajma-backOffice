@@ -1,0 +1,52 @@
+<div class="fajma-form-dialog">
+  <div class="dialog-header">
+    <h2 mat-dialog-title>{{ title }}</h2>
+    <button mat-icon-button (click)="onCancel()" class="close-btn" [disabled]="isSaving">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <form [formGroup]="form" id="payment-mean-form" (ngSubmit)="save()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="form-field-full">
+          <mat-label>Type de paiement</mat-label>
+          <mat-select formControlName="payment_type_id">
+            <mat-option *ngFor="let type of paymentTypes$ | async" [value]="type.id">
+              {{ type.display_name }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('payment_type_id')?.hasError('required')">
+            Le type de paiement est requis.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field-full">
+          <mat-label>Identifiant du compte (ex: 771234567)</mat-label>
+          <input matInput formControlName="account_identifier" placeholder="Numéro de téléphone ou identifiant" required>
+          <mat-icon matSuffix>phone_iphone</mat-icon>
+          <mat-error *ngIf="form.get('account_identifier')?.hasError('required')">
+            L'identifiant est requis.
+          </mat-error>
+           <mat-error *ngIf="form.get('account_identifier')?.hasError('minlength')">
+            L'identifiant doit comporter au moins 9 chiffres.
+          </mat-error>
+        </mat-form-field>
+
+        <div class="form-field-full toggle-field">
+            <mat-slide-toggle formControlName="is_default" color="primary">
+                Définir comme moyen de paiement par défaut
+            </mat-slide-toggle>
+        </div>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button (click)="onCancel()" [disabled]="isSaving">Annuler</button>
+    <button mat-raised-button color="primary" type="submit" form="payment-mean-form" [disabled]="form.invalid || isSaving">
+      <mat-spinner *ngIf="isSaving" diameter="20" class="button-spinner"></mat-spinner>
+      <span *ngIf="!isSaving">{{ mode === 'create' ? 'Ajouter' : 'Enregistrer' }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>
