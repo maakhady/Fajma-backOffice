@@ -1,59 +1,59 @@
-# FajmaBackoffice
+# Fajma Back-office — Interface d'administration (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.13.
+Interface d'administration du portefeuille électronique Fajma Wallet, permettant la gestion des utilisateurs, des cartes, des transactions et des moyens de paiement. Elle consomme l'API du backend Laravel ([fajma_wallet](https://github.com/maakhady/fajma_wallet)).
 
-## Development server
+> Version de travail personnelle développée dans le cadre de mon stage chez Faj'ma ESANTÉ. La version en production est distincte et propriété de l'entreprise ; ce dépôt ne contient aucune donnée réelle ni identifiant.
 
-To start a local development server, run:
+## Caractéristiques techniques
+
+- **Angular 19** (TypeScript ~5.7) avec architecture en **composants autonomes** (standalone components)
+- **Routage par chargement paresseux** (lazy loading) pour optimiser le temps de chargement initial
+- **Server-Side Rendering (SSR)** via Angular Universal et Express
+- Trois environnements de build configurés : `development`, `staging`, `production`
+
+## Sécurité et routage
+
+Le routage met en œuvre une protection par gardes à deux niveaux :
+
+| Niveau | Garde | Périmètre |
+|---|---|---|
+| Authentification | `AuthGuard` | Toutes les routes du layout principal (dashboard, paramètres) |
+| Autorisation | `AdminGuard` | Fonctionnalités sensibles : utilisateurs, cartes, transactions, fournisseurs, types et moyens de paiement, rapports |
+
+Routes publiques : connexion, mot de passe oublié, vérification OTP, réinitialisation, scan de carte, et **callbacks de paiement Wave** (`/payment/success`, `/payment/error`). Les chemins inconnus sont interceptés et redirigés, avec une page dédiée d'accès refusé.
+
+## Organisation des services
+
+- **Services du cœur** (`core/services`, injectés à la racine) : `AuthService`, `NotificationService`, `WebsocketService` (temps réel), `PaymentMeanService`
+- **Services de fonctionnalités** : chaque module (utilisateurs, cartes, transactions, fournisseurs, rapports, dashboard) encapsule sa logique métier et ses appels API dans un service dédié
+
+## Fonctionnalités
+
+- Tableau de bord avec graphiques (ApexCharts, Chart.js)
+- Gestion complète des entités avec états multiples (actif, inactif, archivé, bloqué, expiré, supprimé)
+- Export de données (xlsx), génération de QR codes, notifications (SweetAlert2)
+- Communication temps réel via WebSocket
+
+## Stack technique
+
+| Couche | Technologies |
+|---|---|
+| Framework | Angular 19, TypeScript |
+| UI | Angular Material, PrimeNG |
+| Graphiques | ApexCharts, Chart.js |
+| SSR | Angular Universal, Express |
+
+## Lancement local
 
 ```bash
+npm install
 ng serve
+# Application disponible sur http://localhost:4200/
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Build de production : `ng build` (artefacts dans `dist/fajma-backoffice/`). Serveur SSR : `npm run serve:ssr:fajma-backoffice`.
 
-## Code scaffolding
+## Auteur
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Mame Khady Laye DIAW** — Développeuse Full-Stack, Dakar
+[GitHub](https://github.com/maakhady) · [LinkedIn](https://linkedin.com/in/mamekhady)
